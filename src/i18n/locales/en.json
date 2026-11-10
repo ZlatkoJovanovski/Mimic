@@ -150,6 +150,20 @@
     "equipmentTitle": "Starting equipment",
     "spellsTitle": "Spells",
     "reviewTitle": "Review",
+    "review": {
+      "loading": "Preparing your character...",
+      "hp": "HP",
+      "ac": "AC",
+      "speed": "Speed",
+      "initiative": "Initiative",
+      "proficiency": "Proficiency",
+      "saves": "Saving throws",
+      "skills": "Skills",
+      "training": "Armor, weapons and tools",
+      "languages": "Languages",
+      "equipment": "Equipment",
+      "spells": "Spells"
+    },
     "save": "Create character",
     "saving": "Saving..."
   },
