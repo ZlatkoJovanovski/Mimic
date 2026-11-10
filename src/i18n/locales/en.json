@@ -1,0 +1,23 @@
+{
+  "app": { "name": "Mimic" },
+  "tabs": {
+    "characters": "Characters",
+    "combat": "Combat",
+    "dice": "Dice",
+    "compendium": "Compendium",
+    "more": "More"
+  },
+  "more": {
+    "journal": "Journal",
+    "homebrew": "Homebrew",
+    "backup": "Backup",
+    "settings": "Settings",
+    "about": "About",
+    "licenses": "Licenses and attribution",
+    "uiKit": "UI kit (dev)"
+  },
+  "placeholder": {
+    "title": "Coming soon",
+    "message": "This section is under construction."
+  }
+}

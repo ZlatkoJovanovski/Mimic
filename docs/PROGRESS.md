@@ -15,15 +15,16 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P0.1 Dependency cleanup and template removal
 - [x] P0.2 Build config: babel, metro, drizzle-kit, jest, eslint
 - [x] P0.3 CI
-- [ ] P0.4 Docs skeleton
-- [ ] P0.5 Theme tokens and provider
-- [ ] P0.6 UI primitives
-- [ ] P0.7 i18n scaffold
-- [ ] P0.8 Navigation shell
+- [x] P0.4 Docs skeleton
+- [x] P0.5 Theme tokens and provider
+- [x] P0.6 UI primitives
+- [x] P0.7 i18n scaffold
+- [x] P0.8 Navigation shell
 
 ## Phase 1: Data layer and SRD import
 
 - [ ] P1.1 Vendor 5e-database
+- [ ] P1.1b Vendor Open5e open content
 - [ ] P1.2 SRD Drizzle schema
 - [ ] P1.3 Normalizers
 - [ ] P1.4 build-srd script

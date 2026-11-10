@@ -5,21 +5,23 @@ This document records the architecture of the Mimic companion app. It is a copy 
 ## 2. Architecture
 
 ### 2.1 Key decisions (each one becomes an ADR in docs/adr/)
-| ADR | Decision | Why |
-|---|---|---|
-| 001 | Two SQLite files: `srd.db` (read-only, prebuilt, shipped as an asset) and `mimic.db` (user data, Drizzle migrations). | The SRD can be replaced wholesale on update without touching user data. No seeding at first run, so cold start is instant. |
-| 002 | User data references SRD content by its stable 5e-database `index` slug in the string form `ContentRef`: `"srd:fireball"` or `"hb:<uuid>"`. Never by numeric id. | Survives SRD rebuilds. Homebrew and SRD share one reference type. |
-| 003 | UUID v4 text primary keys plus `updated_at` (ms) on every user table, and `deleted_at` tombstones on top-level entities. | Merge-safe import and future PocketBase sync with no schema rewrite. |
-| 004 | The rules engine is pure TS in `src/rules`. No imports of react, react-native, expo-*, @/db, or @/stores (enforced by ESLint `no-restricted-imports`). | Testable, and makes a clean thesis chapter. |
-| 005 | Derived values are never stored. Store inputs and choices; compute the sheet with `deriveCharacter(snapshot, lookups)`. | No stale data. One source of truth. |
-| 006 | Server state goes through TanStack Query wrapping repository functions, with explicit invalidation. Zustand is only for ephemeral UI state, wizard drafts and settings. No `useLiveQuery`. | One data pattern for contributors to copy. Optimistic updates for HP taps. |
-| 007 | Styling uses StyleSheet plus theme tokens via `useTheme()`. NativeWind is removed (D1). | Removes babel/metro/css config risk on RN 0.88 + Reanimated 4 + React Compiler. Plain StyleSheet means fewer moving parts for contributors. |
-| 008 | Icons: `expo-symbols` `SymbolView` with Material Symbols on Android, and NativeTabs `md=` icons. | No icon-font dependency. Native look. |
-| 009 | SRD source: 5e-bits/5e-database JSON, vendored at a pinned commit into `data/5e-database/`, normalized by pure functions, built into `assets/db/srd.db` by `scripts/srd/build-srd.ts` (tsx + better-sqlite3). `srd.db` is committed (D6). | Reproducible, offline builds. The app does not need the script at runtime. |
-| 010 | Backups are versioned JSON (`.mimic.json`) validated by Zod, not raw DB files. | Portable, diffable, survives schema changes, and is the same format future sync uses. |
-| 011 | Node-side DB tests use better-sqlite3 + `drizzle-orm/better-sqlite3`, running the same generated SQL migrations as the device. | Real SQL (including FTS5) in Jest without a device. |
+
+| ADR | Decision                                                                                                                                                                                                                                  | Why                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 001 | Two SQLite files: `srd.db` (read-only, prebuilt, shipped as an asset) and `mimic.db` (user data, Drizzle migrations).                                                                                                                     | The SRD can be replaced wholesale on update without touching user data. No seeding at first run, so cold start is instant.                  |
+| 002 | User data references SRD content by its stable 5e-database `index` slug in the string form `ContentRef`: `"srd:fireball"` or `"hb:<uuid>"`. Never by numeric id.                                                                          | Survives SRD rebuilds. Homebrew and SRD share one reference type.                                                                           |
+| 003 | UUID v4 text primary keys plus `updated_at` (ms) on every user table, and `deleted_at` tombstones on top-level entities.                                                                                                                  | Merge-safe import and future PocketBase sync with no schema rewrite.                                                                        |
+| 004 | The rules engine is pure TS in `src/rules`. No imports of react, react-native, expo-*, @/db, or @/stores (enforced by ESLint `no-restricted-imports`).                                                                                    | Testable, and makes a clean thesis chapter.                                                                                                 |
+| 005 | Derived values are never stored. Store inputs and choices; compute the sheet with `deriveCharacter(snapshot, lookups)`.                                                                                                                   | No stale data. One source of truth.                                                                                                         |
+| 006 | Server state goes through TanStack Query wrapping repository functions, with explicit invalidation. Zustand is only for ephemeral UI state, wizard drafts and settings. No `useLiveQuery`.                                                | One data pattern for contributors to copy. Optimistic updates for HP taps.                                                                  |
+| 007 | Styling uses StyleSheet plus theme tokens via `useTheme()`. NativeWind is removed (D1).                                                                                                                                                   | Removes babel/metro/css config risk on RN 0.88 + Reanimated 4 + React Compiler. Plain StyleSheet means fewer moving parts for contributors. |
+| 008 | Icons: `expo-symbols` `SymbolView` with Material Symbols on Android, and NativeTabs `md=` icons.                                                                                                                                          | No icon-font dependency. Native look.                                                                                                       |
+| 009 | SRD source: 5e-bits/5e-database JSON, vendored at a pinned commit into `data/5e-database/`, normalized by pure functions, built into `assets/db/srd.db` by `scripts/srd/build-srd.ts` (tsx + better-sqlite3). `srd.db` is committed (D6). | Reproducible, offline builds. The app does not need the script at runtime.                                                                  |
+| 010 | Backups are versioned JSON (`.mimic.json`) validated by Zod, not raw DB files.                                                                                                                                                            | Portable, diffable, survives schema changes, and is the same format future sync uses.                                                       |
+| 011 | Node-side DB tests use better-sqlite3 + `drizzle-orm/better-sqlite3`, running the same generated SQL migrations as the device.                                                                                                            | Real SQL (including FTS5) in Jest without a device.                                                                                         |
 
 ### 2.2 Folder structure
+
 ```
 assets/db/srd.db                 generated, committed
 data/5e-database/                vendored JSON (pinned commit) + LICENSE + SOURCE.md
@@ -48,11 +50,13 @@ src/
   i18n/                          index.ts locales/en.json locales/<second>.json
   test/                          db.ts (createTestUserDb, createTestSrdDb), fixtures/, render.tsx
 ```
+
 Delete the template's `src/constants`, `src/hooks`, `explore.tsx`, `hint-row`, `external-link`, `collapsible`, `animated-icon` and `scripts/reset-project.js` in P0.1. Move anything reused into `theme/` or `components/ui/`.
 
 ### 2.3 Data model
 
 **srd.db** (built by the script. Every content table has `index TEXT PK`, `name TEXT NOT NULL`, `data TEXT NOT NULL` holding the raw 5e-database JSON, plus the normalized columns listed):
+
 - `srd_meta(key PK, value)`: srd_version, source_commit, built_at, counts JSON.
 - `ability_scores`, `skills(ability)`, `conditions(desc)`, `damage_types`, `magic_schools`, `languages(type)`, `proficiencies(type, ref_index)`, `weapon_properties`, `alignments`.
 - `races(speed, size, ability_bonuses JSON, ability_bonus_choice JSON, language_choice JSON, trait_indexes JSON)`, `subraces(race_index, ability_bonuses JSON, trait_indexes JSON)`, `traits(desc, race_indexes JSON)`.
@@ -68,6 +72,7 @@ Delete the template's `src/constants`, `src/hooks`, `explore.tsx`, `hint-row`, `
 - `srd_search` FTS5 table `(kind UNINDEXED, ref UNINDEXED, name, body)`, `tokenize='unicode61 remove_diacritics 2'`, `prefix='2 3'`. Created by raw SQL in the build script (drizzle-kit cannot create virtual tables).
 
 **mimic.db** (Drizzle `src/db/user/schema.ts`). Every table has `id TEXT PK (uuid)`, `created_at`, `updated_at` (INTEGER ms):
+
 - `campaigns(name, description, deleted_at)`.
 - `characters(campaign_id FK NULL, name, race_ref, subrace_ref NULL, background_ref NULL, custom_background JSON NULL, alignment, xp, str, dex, con, int, wis, cha (base, before racial bonuses), ability_method, hp_current, hp_temp, hp_max_override NULL, death_success, death_fail, inspiration INT, exhaustion INT, concentration_spell_ref NULL, cp, sp, ep, gp, pp, portrait_uri NULL, appearance_notes, deleted_at)`.
 - `character_classes(character_id FK cascade, class_ref, subclass_ref NULL, level, ordinal (0 = starting class), hp_rolls JSON number[], hit_dice_used INT)`.
@@ -88,6 +93,7 @@ Delete the template's `src/constants`, `src/hooks`, `explore.tsx`, `hint-row`, `
 - Settings live in `expo-sqlite/kv-store` (a Zustand persist adapter), not in tables.
 
 ### 2.4 SRD bundling, seeding and migration
+
 - **Build (dev machine):** `npm run srd:build` runs `tsx scripts/srd/build-srd.ts` in these steps:
   1. Apply `drizzle/srd` migrations to a temporary better-sqlite3 file.
   2. Load the vendored JSON.
@@ -103,6 +109,7 @@ Delete the template's `src/constants`, `src/hooks`, `explore.tsx`, `hint-row`, `
 - **Upgrade safety:** SRD content may drop or rename an index between builds. The `ContentRef` resolver returns `{missing: true}` and the UI shows "Unknown SRD item (fireball)" instead of crashing.
 
 ### 2.5 State management
+
 - **Repositories** (`src/db/*/repos`) are plain async functions `(db, args) => domain object`. No React. Unit tested against better-sqlite3.
 - **Query hooks** (`src/features/x/hooks`) wrap repos in `useQuery`/`useMutation`. Keys come from a factory (`characterKeys.detail(id)`). SRD queries use `staleTime: Infinity`. Mutations invalidate exact keys. HP, slot and resource taps use optimistic `setQueryData`.
 - **Sheet data:** `useCharacterSheet(id)` loads the aggregate (character + classes + choices + profs + modifiers + inventory + spells + slots + resources + conditions), loads the SRD records it references (batched `WHERE index IN`), builds `SrdLookups` Maps, and calls `deriveCharacter`. Everything returns a `DerivedSheet` in which each number is `{ value, breakdown: {label, value}[] }`.
@@ -110,6 +117,7 @@ Delete the template's `src/constants`, `src/hooks`, `explore.tsx`, `hint-row`, `
 - **Forms:** React Hook Form + `zodResolver`. Zod schemas live in `features/x/schema.ts` and reuse `src/domain` schemas.
 
 ### 2.6 Navigation map (Expo Router, typed routes)
+
 ```
 _layout.tsx            GestureHandlerRootView > ThemeProvider > DatabaseGate > QueryClientProvider > I18n > Slot
 (tabs)/_layout.tsx     NativeTabs: Characters | Combat | Dice | Compendium | More
@@ -124,26 +132,31 @@ _layout.tsx            GestureHandlerRootView > ThemeProvider > DatabaseGate > Q
 (tabs)/more/_layout.tsx       index · journal/index · journal/[noteId] · homebrew/index · homebrew/[kind]/[id]
                               backup · settings · about · licenses
 ```
+
 The sheet uses an in-screen `SegmentedControl` (horizontal scroll) driven by the `tab` search param. There are no nested top tabs, so no pager-view dependency.
 
 ### 2.7 Theming
+
 - `src/theme/tokens.ts`: `colors.light` / `colors.dark` (surface, surfaceAlt, text, textMuted, primary (deep crimson), accent (gold), success, danger, warning, border, plus hp, slot, concentration semantic colors), `space` (a 4-pt scale), `radius`, `type` (display/title/body/label/mono sizes), `hitSlop`, and `minTouch = 48`.
 - `ThemeProvider` resolves the system, light or dark setting and also feeds Expo Router's `ThemeProvider` (`DarkTheme`/`DefaultTheme` merged with the tokens).
 - Styles use `const styles = useStyles(theme => StyleSheet.create(...))`.
 - Fonts: system fonts for the MVP. An optional OFL display font later.
 
 ### 2.8 Rules engine (src/rules)
+
 - Modules: `abilities` (exists), `proficiency`, `skills` (skill-to-ability constants), `point-buy`, `hp` (average/rolled, CON, modifiers), `armor-class` (none / light / medium (max dex 2) / heavy, shield, Unarmored Defense for barbarian and monk, Draconic Resilience, `set` and `min` modifiers), `attacks` (finesse, ranged, proficiency by category, versatile), `spellcasting` (DC, attack bonus, prepared count, multiclass caster level: full/half/third with rounding rules; Pact Magic kept separate), `slots`, `rests` (`shortRest(state, spend)` and `longRest(state)` return patches), `encumbrance`, `currency` (convert, total in cp, make change), `concentration` (DC = max(10, floor(dmg/2))), `death-saves` (nat 20 / nat 1 / damage at 0), `xp`, `exhaustion`, `multiclass` (prerequisites, proficiencies gained), `combat` (initiative sort with tiebreak by DEX then a random key, turn advance, round count), `dice/` (parser, roller with an injectable RNG), `effects/registry.ts` (SRD feature or trait index → modifiers or flags: dwarven-toughness, unarmored-defense-*, fighting-style-defense/archery/dueling, jack-of-all-trades, remarkable-athlete, draconic-resilience, expertise, and so on), and `character/derive.ts`.
 - Modifier application order: base → `set` (highest wins) → `add` (sum) → `min` (floor). Documented and tested.
 - Tests: table-driven unit tests per module, plus **golden characters**: 8–10 reference characters in `src/test/fixtures/golden/*.json` with hand-verified expected sheets (single class 1, 5, 11, 20; a multiclass caster; a warlock/sorcerer pact combo; a monk; a barbarian; a heavy-armor fighter with Defense). Coverage gate on `src/rules/**`: 95% lines, 90% branches.
 
 ### 2.9 Homebrew and custom content
+
 - One `homebrew` table. `data` uses the same normalized shape as the SRD row of that kind, validated by `src/domain/homebrew.ts` (a Zod discriminated union on `kind`).
 - `ContentRef` resolution goes through `resolveRef(ref)`: `srd:` → srd repo, `hb:` → homebrew repo. Lists merge both and show a "Homebrew" badge.
 - Mechanics: homebrew items and features may carry `modifiers[]` templates. Equipping or attuning an item, or adding a feature, materializes them as `modifiers` rows with `source_ref`, and removing the item removes them.
 - Custom background (name, 2 skills, tools, languages, feature text) is stored inline in `characters.custom_background`. This matters because SRD 5.1 has only Acolyte, one feat and one subclass per class, so custom entry paths are part of the core UX.
 
 ### 2.10 Offline-first, backup and export
+
 - No network code in the MVP. Everything works in airplane mode, and P6.1 verifies this.
 - **Backup format:**
   ```

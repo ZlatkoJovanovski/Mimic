@@ -1,0 +1,62 @@
+import { Pressable, StyleSheet } from 'react-native';
+
+import type { Theme } from '@/theme/tokens';
+import { useStyles } from '@/theme/use-styles';
+
+import { Text } from './Text';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+
+interface Props {
+  label: string;
+  onPress: () => void;
+  variant?: ButtonVariant;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+}
+
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    base: {
+      minHeight: t.minTouch,
+      paddingHorizontal: t.space.xl,
+      borderRadius: t.radius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+    },
+    primary: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
+    secondary: { backgroundColor: 'transparent', borderColor: t.colors.border },
+    danger: { backgroundColor: t.colors.danger, borderColor: t.colors.danger },
+    disabled: { opacity: 0.45 },
+    pressed: { opacity: 0.8 },
+  });
+
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  accessibilityLabel,
+}: Props) {
+  const styles = useStyles(makeStyles);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.base,
+        styles[variant],
+        disabled && styles.disabled,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text variant="label" tone={variant === 'secondary' ? 'default' : 'onPrimary'}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}

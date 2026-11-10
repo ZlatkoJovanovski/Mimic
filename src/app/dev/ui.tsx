@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { View } from 'react-native';
+
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { IconButton } from '@/components/ui/IconButton';
+import { ListItem } from '@/components/ui/ListItem';
+import { Screen } from '@/components/ui/Screen';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Sheet } from '@/components/ui/Sheet';
+import { Stepper } from '@/components/ui/Stepper';
+import { Text } from '@/components/ui/Text';
+import { TextField } from '@/components/ui/TextField';
+import { useSettings, type ColorSchemeSetting } from '@/stores/settings';
+
+// Dev-only showcase of all UI primitives (open via /dev/ui).
+export default function UiShowcase() {
+  const [n, setN] = useState(10);
+  const [seg, setSeg] = useState<'a' | 'b' | 'c'>('a');
+  const [sheet, setSheet] = useState(false);
+  const { control } = useForm({ defaultValues: { name: '' } });
+  const scheme = useSettings((s) => s.colorScheme);
+  const setScheme = useSettings((s) => s.setColorScheme);
+
+  return (
+    <Screen>
+      <Text variant="display">UI kit</Text>
+      <SegmentedControl<ColorSchemeSetting>
+        options={[
+          { value: 'system', label: 'System' },
+          { value: 'light', label: 'Light' },
+          { value: 'dark', label: 'Dark' },
+        ]}
+        value={scheme}
+        onChange={setScheme}
+      />
+      <Card>
+        <Text variant="title">Buttons</Text>
+        <Button label="Primary" onPress={() => {}} />
+        <Button label="Secondary" variant="secondary" onPress={() => {}} />
+        <Button label="Danger" variant="danger" onPress={() => {}} />
+        <Button label="Disabled" disabled onPress={() => {}} />
+        <View style={{ flexDirection: 'row' }}>
+          <IconButton
+            icon={{ ios: 'dice', android: 'casino' }}
+            accessibilityLabel="Roll"
+            onPress={() => {}}
+          />
+          <IconButton
+            icon={{ ios: 'gearshape', android: 'settings' }}
+            accessibilityLabel="Settings"
+            onPress={() => {}}
+          />
+        </View>
+      </Card>
+      <Card>
+        <Text variant="title">Stepper</Text>
+        <Stepper label="Level" value={n} min={1} max={20} onChange={setN} />
+      </Card>
+      <Card>
+        <Text variant="title">Segmented and chips</Text>
+        <SegmentedControl
+          options={[
+            { value: 'a', label: 'Overview' },
+            { value: 'b', label: 'Spells' },
+            { value: 'c', label: 'Inventory' },
+          ]}
+          value={seg}
+          onChange={setSeg}
+        />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="Concentration" selected />
+          <Chip label="Ritual" />
+        </View>
+      </Card>
+      <Card>
+        <Text variant="title">Text field</Text>
+        <TextField control={control} name="name" label="Character name" placeholder="Mimic" />
+      </Card>
+      <Card style={{ padding: 0 }}>
+        <ListItem title="Elara" subtitle="Level 3 Wizard" onPress={() => {}} />
+        <ListItem title="Borin" subtitle="Level 5 Fighter" onPress={() => {}} />
+      </Card>
+      <EmptyState
+        title="Nothing here yet"
+        message="Create your first character."
+        actionLabel="Open sheet"
+        onAction={() => setSheet(true)}
+      />
+      <Sheet visible={sheet} title="Sheet" onClose={() => setSheet(false)}>
+        <Text>Tap outside or press back to close.</Text>
+      </Sheet>
+    </Screen>
+  );
+}
