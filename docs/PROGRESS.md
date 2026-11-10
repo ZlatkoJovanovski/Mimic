@@ -46,7 +46,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 ## Phase 3: Characters, creation wizard and sheet
 
 - [x] P3.1 Rules: core derivations
-- [ ] P3.2 Rules: modifiers and effects registry
+- [x] P3.2 Rules: modifiers and effects registry
 - [ ] P3.3 Rules: deriveCharacter and golden characters
 - [ ] P3.4 Character list
 - [ ] P3.5 Creation draft store and schemas
