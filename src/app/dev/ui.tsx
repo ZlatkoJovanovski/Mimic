@@ -21,6 +21,8 @@ export default function UiShowcase() {
   const [n, setN] = useState(10);
   const [seg, setSeg] = useState<'a' | 'b' | 'c'>('a');
   const [sheet, setSheet] = useState(false);
+  const [concentration, setConcentration] = useState(true);
+  const [ritual, setRitual] = useState(false);
   const { control } = useForm({ defaultValues: { name: '' } });
   const scheme = useSettings((s) => s.colorScheme);
   const setScheme = useSettings((s) => s.setColorScheme);
@@ -72,8 +74,12 @@ export default function UiShowcase() {
           onChange={setSeg}
         />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip label="Concentration" selected />
-          <Chip label="Ritual" />
+          <Chip
+            label="Concentration"
+            selected={concentration}
+            onPress={() => setConcentration((v) => !v)}
+          />
+          <Chip label="Ritual" selected={ritual} onPress={() => setRitual((v) => !v)} />
         </View>
       </Card>
       <Card>
