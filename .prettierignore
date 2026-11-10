@@ -1,0 +1,9 @@
+node_modules
+.expo
+dist
+drizzle
+package-lock.json
+assets
+docs/PLAN.md
+
+coverage
