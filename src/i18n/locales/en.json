@@ -112,6 +112,38 @@
     "documentLine": "{{publisher}}, {{year}}. Licence: {{licence}}.",
     "modified": "Content was reformatted for this app."
   },
+  "levelUp": {
+    "title": "Level up",
+    "intro": "{{name}} is level {{level}}. Choose a class to gain a level in.",
+    "chooseClass": "Class",
+    "pickClass": "Choose a class to continue.",
+    "levelN": "level {{level}}",
+    "continue": "Continue this class",
+    "multiclass": "Multiclass: start a new class",
+    "gains": "{{class}} level {{level}}",
+    "hitPoints": "Hit points (d{{die}})",
+    "average": "Average ({{value}})",
+    "roll": "Roll",
+    "dieResult": "Die result",
+    "rollAgain": "Roll again",
+    "hpGain": "You gain {{gain}} hit points (Constitution {{con}}).",
+    "asiTitle": "Ability Score Improvement",
+    "asiOne": "+2 to one",
+    "asiTwo": "+1 to two",
+    "proficiencies": "New proficiencies: {{list}}",
+    "spells": "You can learn {{cantrips}} new cantrips and {{spells}} new spells. Add them on the Spells tab once it is available.",
+    "confirm": "Level up",
+    "button": "Level up"
+  },
+  "edit": {
+    "title": "Edit character",
+    "alignment": "Alignment",
+    "alignmentPlaceholder": "Chaotic Good",
+    "xp": "Experience points",
+    "notes": "Appearance and notes",
+    "save": "Save changes",
+    "button": "Edit character"
+  },
   "features": {
     "traits": "Racial traits",
     "classFeatures": "Class features",

@@ -1,5 +1,5 @@
 /** Builds the pure rules lookups (src/rules/character/types.ts) from SRD database rows. */
-import { idxs, isRec, num, numOrNull, rec, str } from '@/data/srd-normalize/util';
+import { arr, idxs, isRec, num, numOrNull, rec, str } from '@/data/srd-normalize/util';
 import { getClasses, getClassLevels, getSubclassLevels } from '@/db/srd/repos/classes';
 import type { SrdDb } from '@/db/srd/repos/common';
 import { getManyEquipment } from '@/db/srd/repos/equipment';
@@ -9,6 +9,7 @@ import type { WeaponInfo } from '@/rules/attacks';
 import {
   emptyLookups,
   type CharacterSnapshot,
+  type ClassInfo,
   type ClassLevelInfo,
   type EquipmentInfo,
   type RulesLookups,
@@ -38,6 +39,18 @@ function equipmentInfo(row: ReturnType<typeof getManyEquipment>[number]): Equipm
   };
 }
 
+function multiclassInfo(raw: unknown): ClassInfo['multiclass'] {
+  const m = rec(raw);
+  return {
+    choose: num(m.choose, 0),
+    abilities: arr(m.abilities).map((a) => ({
+      ability: str(rec(a).ability),
+      min: num(rec(a).min),
+    })),
+    proficiencies: arr(m.proficiencies).filter((p): p is string => typeof p === 'string'),
+  };
+}
+
 function weaponInfo(row: ReturnType<typeof getManyEquipment>[number]): WeaponInfo | null {
   const w = rec(row.weapon);
   if (!isRec(row.weapon) || Object.keys(w).length === 0) return null;
@@ -55,7 +68,7 @@ function weaponInfo(row: ReturnType<typeof getManyEquipment>[number]): WeaponInf
   };
 }
 
-function levelInfo(r: ReturnType<typeof getClassLevels>[number]): ClassLevelInfo {
+export function levelInfo(r: ReturnType<typeof getClassLevels>[number]): ClassLevelInfo {
   return {
     classIndex: r.classIndex,
     subclassIndex: r.subclassIndex,
@@ -82,6 +95,7 @@ export function loadRulesLookups(db: SrdDb, s: CharacterSnapshot): RulesLookups 
       hitDie: c.hitDie,
       savingThrows: c.savingThrows,
       proficiencyIndexes: c.proficiencyIndexes,
+      multiclass: multiclassInfo(c.multiclassPrereqs),
       spellcastingAbility: ABILITIES.includes(c.spellcastingAbility ?? '')
         ? (c.spellcastingAbility as AbilityKey)
         : null,

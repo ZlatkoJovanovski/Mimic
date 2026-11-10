@@ -80,6 +80,15 @@ export default function CharacterSheet() {
               {t('sheet.saves')}
             </Text>
             <SavesList sheet={sheet} open={setTarget} />
+            <Button
+              label={t('levelUp.button')}
+              onPress={() => router.push(`/characters/${id}/level-up` as Href)}
+            />
+            <Button
+              label={t('edit.button')}
+              variant="secondary"
+              onPress={() => router.push(`/characters/${id}/edit` as Href)}
+            />
           </>
         ) : null}
 

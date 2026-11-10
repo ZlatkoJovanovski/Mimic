@@ -56,7 +56,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P3.9 Sheet: overview and skills tabs
 - [x] P3.10 Sheet: HP, combat tab and conditions
 - [x] P3.11 Sheet: features, proficiencies and modifiers
-- [ ] P3.12 Edit and level-up
+- [x] P3.12 Edit and level-up
 
 ## Phase 4: Play tools
 

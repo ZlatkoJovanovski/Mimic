@@ -75,6 +75,12 @@ export interface ClassInfo {
   savingThrows: string[];
   proficiencyIndexes: string[];
   spellcastingAbility: AbilityKey | null;
+  /** Multiclass rules: ability minimums (choose 0 = all required, 1 = any one) and proficiencies gained. */
+  multiclass?: {
+    choose: number;
+    abilities: { ability: string; min: number }[];
+    proficiencies: string[];
+  };
 }
 
 export interface RaceInfo {

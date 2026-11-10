@@ -10,6 +10,8 @@ export default function Layout() {
       <Stack.Screen name="new/index" options={{ title: t('characters.newTitle') }} />
       <Stack.Screen name="[id]/index" options={{ title: t('characters.sheetTitle') }} />
       <Stack.Screen name="[id]/modifiers" options={{ title: t('modifiers.title') }} />
+      <Stack.Screen name="[id]/edit" options={{ title: t('edit.title') }} />
+      <Stack.Screen name="[id]/level-up" options={{ title: t('levelUp.title') }} />
     </Stack>
   );
 }
