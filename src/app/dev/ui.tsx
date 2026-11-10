@@ -23,6 +23,7 @@ export default function UiShowcase() {
   const [sheet, setSheet] = useState(false);
   const [concentration, setConcentration] = useState(true);
   const [ritual, setRitual] = useState(false);
+  const [last, setLast] = useState('nothing yet');
   const { control } = useForm({ defaultValues: { name: '' } });
   const scheme = useSettings((s) => s.colorScheme);
   const setScheme = useSettings((s) => s.setColorScheme);
@@ -41,20 +42,21 @@ export default function UiShowcase() {
       />
       <Card>
         <Text variant="title">Buttons</Text>
-        <Button label="Primary" onPress={() => {}} />
-        <Button label="Secondary" variant="secondary" onPress={() => {}} />
-        <Button label="Danger" variant="danger" onPress={() => {}} />
+        <Text tone="muted">Last pressed: {last}</Text>
+        <Button label="Primary" onPress={() => setLast('Primary')} />
+        <Button label="Secondary" variant="secondary" onPress={() => setLast('Secondary')} />
+        <Button label="Danger" variant="danger" onPress={() => setLast('Danger')} />
         <Button label="Disabled" disabled onPress={() => {}} />
         <View style={{ flexDirection: 'row' }}>
           <IconButton
             icon={{ ios: 'dice', android: 'casino' }}
             accessibilityLabel="Roll"
-            onPress={() => {}}
+            onPress={() => setLast('Roll icon')}
           />
           <IconButton
             icon={{ ios: 'gearshape', android: 'settings' }}
             accessibilityLabel="Settings"
-            onPress={() => {}}
+            onPress={() => setLast('Settings icon')}
           />
         </View>
       </Card>
@@ -87,8 +89,8 @@ export default function UiShowcase() {
         <TextField control={control} name="name" label="Character name" placeholder="Mimic" />
       </Card>
       <Card style={{ padding: 0 }}>
-        <ListItem title="Elara" subtitle="Level 3 Wizard" onPress={() => {}} />
-        <ListItem title="Borin" subtitle="Level 5 Fighter" onPress={() => {}} />
+        <ListItem title="Elara" subtitle="Level 3 Wizard" onPress={() => setLast('Elara')} />
+        <ListItem title="Borin" subtitle="Level 5 Fighter" onPress={() => setLast('Borin')} />
       </Card>
       <EmptyState
         title="Nothing here yet"
