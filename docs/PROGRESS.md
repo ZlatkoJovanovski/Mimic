@@ -1,0 +1,91 @@
+# Mimic progress
+
+This file is the task checklist for the development plan in [PLAN.md](PLAN.md). The design is described in [ARCHITECTURE.md](ARCHITECTURE.md), and decisions are recorded in the `adr/` folder.
+
+## Working protocol
+
+1. Read the project notes in the repository root, [ARCHITECTURE.md](ARCHITECTURE.md), and only your task section in [PLAN.md](PLAN.md). For any Expo API, read the documentation for the installed SDK version (v58). For SQLite, also read `node_modules/expo-sqlite/skills/expo-sqlite/SKILL.md`.
+2. Touch only the files listed for the task, plus its tests and `src/i18n/locales/en.json`. If more files are needed, explain why in the commit body.
+3. Install packages with `npx expo install <pkg>`. Development tools use `npm i -D`. Never edit `android/`, `ios/` or `drizzle/*` output by hand.
+4. A task is done when `npm run lint`, `npm run typecheck` and `npm test` pass, its acceptance criteria are met (UI tasks are also checked in Expo Go on the Samsung Galaxy S25), its checkbox is ticked here, and it lands as one commit, for example `feat(P3.4): character list`.
+5. Never add text that is not from the SRD, such as spell or monster descriptions or Player's Handbook options. UI copy is written for this project.
+
+## Phase 0: Foundation
+
+- [x] P0.1 Dependency cleanup and template removal
+- [x] P0.2 Build config: babel, metro, drizzle-kit, jest, eslint
+- [x] P0.3 CI
+- [ ] P0.4 Docs skeleton
+- [ ] P0.5 Theme tokens and provider
+- [ ] P0.6 UI primitives
+- [ ] P0.7 i18n scaffold
+- [ ] P0.8 Navigation shell
+
+## Phase 1: Data layer and SRD import
+
+- [ ] P1.1 Vendor 5e-database
+- [ ] P1.2 SRD Drizzle schema
+- [ ] P1.3 Normalizers
+- [ ] P1.4 build-srd script
+- [ ] P1.5 User schema and first migration
+- [ ] P1.6 Device clients and DatabaseGate
+- [ ] P1.7 SRD repositories
+- [ ] P1.8 User repositories, part 1
+- [ ] P1.9 TanStack Query setup
+
+## Phase 2: Compendium and rules reference with FTS5
+
+- [ ] P2.1 Markdown-lite renderer
+- [ ] P2.2 Search query builder and service
+- [ ] P2.3 Compendium home and search screen
+- [ ] P2.4 Category lists with filters
+- [ ] P2.5 Detail screens per kind
+- [ ] P2.6 Attribution and About screens
+
+## Phase 3: Characters, creation wizard and sheet
+
+- [ ] P3.1 Rules: core derivations
+- [ ] P3.2 Rules: modifiers and effects registry
+- [ ] P3.3 Rules: deriveCharacter and golden characters
+- [ ] P3.4 Character list
+- [ ] P3.5 Creation draft store and schemas
+- [ ] P3.6 Wizard: basics, race and class
+- [ ] P3.7 Wizard: abilities and background
+- [ ] P3.8 Wizard: skills, equipment, spells and review
+- [ ] P3.9 Sheet: overview and skills tabs
+- [ ] P3.10 Sheet: HP, combat tab and conditions
+- [ ] P3.11 Sheet: features, proficiencies and modifiers
+- [ ] P3.12 Edit and level-up
+
+## Phase 4: Play tools
+
+- [ ] P4.1 Dice engine
+- [ ] P4.2 Dice screen and roll-from-sheet
+- [ ] P4.3 Spellcasting rules
+- [ ] P4.4 Spells tab, slots and concentration
+- [ ] P4.5 Inventory and currency
+- [ ] P4.6 Resources and rests
+- [ ] P4.7 Combat tracker
+- [ ] P4.8 Journal
+
+## Phase 5: Homebrew, backup, polish, accessibility, i18n, testing
+
+- [ ] P5.1 Homebrew schemas and repo
+- [ ] P5.2 Homebrew editor UI
+- [ ] P5.3 Backup export and import
+- [ ] P5.4 Auto-backup and pre-migration backup
+- [ ] P5.5 Settings screen
+- [ ] P5.6 Accessibility pass
+- [ ] P5.7 i18n completion and second locale
+- [ ] P5.8 Visual polish
+- [ ] P5.9 Maestro E2E
+- [ ] P5.10 Performance pass
+
+## Phase 6: Release
+
+- [ ] P6.1 Release config
+- [ ] P6.2 Builds
+- [ ] P6.3 Privacy policy and data safety
+- [ ] P6.4 WotC/SRD compliance review
+- [ ] P6.5 Store listing
+- [ ] P6.6 Closed test

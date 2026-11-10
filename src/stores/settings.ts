@@ -1,0 +1,58 @@
+import Storage from 'expo-sqlite/kv-store';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+export type ColorSchemeSetting = 'system' | 'light' | 'dark';
+export type EncumbranceVariant = 'off' | 'standard' | 'variant';
+export type HpMethod = 'average' | 'roll' | 'manual';
+
+export interface SettingsState {
+  colorScheme: ColorSchemeSetting;
+  encumbranceVariant: EncumbranceVariant;
+  /** Count coins toward carried weight (50 coins = 1 lb). */
+  coinWeight: boolean;
+  hpMethod: HpMethod;
+  setColorScheme: (value: ColorSchemeSetting) => void;
+  setEncumbranceVariant: (value: EncumbranceVariant) => void;
+  setCoinWeight: (value: boolean) => void;
+  setHpMethod: (value: HpMethod) => void;
+}
+
+export const settingsDefaults = {
+  colorScheme: 'system',
+  encumbranceVariant: 'standard',
+  coinWeight: false,
+  hpMethod: 'average',
+} as const;
+
+// Synchronous kv-store adapter so persisted settings are available on first render (no theme flash).
+const syncStorage = {
+  getItem: (key: string) => Storage.getItemSync(key),
+  setItem: (key: string, value: string) => Storage.setItemSync(key, value),
+  removeItem: (key: string) => {
+    Storage.removeItemSync(key);
+  },
+};
+
+export const useSettings = create<SettingsState>()(
+  persist(
+    (set) => ({
+      ...settingsDefaults,
+      setColorScheme: (colorScheme) => set({ colorScheme }),
+      setEncumbranceVariant: (encumbranceVariant) => set({ encumbranceVariant }),
+      setCoinWeight: (coinWeight) => set({ coinWeight }),
+      setHpMethod: (hpMethod) => set({ hpMethod }),
+    }),
+    {
+      name: 'mimic.settings',
+      version: 1,
+      storage: createJSONStorage(() => syncStorage),
+      partialize: (s) => ({
+        colorScheme: s.colorScheme,
+        encumbranceVariant: s.encumbranceVariant,
+        coinWeight: s.coinWeight,
+        hpMethod: s.hpMethod,
+      }),
+    },
+  ),
+);
