@@ -23,8 +23,8 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 ## Phase 1: Data layer and SRD import
 
-- [ ] P1.1 Vendor 5e-database
-- [ ] P1.1b Vendor Open5e open content
+- [x] P1.1 Vendor 5e-database
+- [x] P1.1b Vendor Open5e open content
 - [ ] P1.2 SRD Drizzle schema
 - [ ] P1.3 Normalizers
 - [ ] P1.4 build-srd script
