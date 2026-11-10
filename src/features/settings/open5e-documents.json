@@ -1,0 +1,137 @@
+[
+  {
+    "key": "core",
+    "name": "5e Core Concepts",
+    "publisher": "open5e",
+    "author": "Mike Mearls, Jeremy Crawford, Chris Perkins, Rodney Thompson, Peter Lee, James Wyatt, Robert J. Schwalb, Bruce R. Cordell, Chris Sims, and Steve Townshend, based on original material by E. Gary Gygax and Dave Arneson.",
+    "licences": ["cc-by-40", "ogl-10a"],
+    "url": "https://dnd.wizards.com/resources/systems-reference-document",
+    "year": "2014"
+  },
+  {
+    "key": "bfrd",
+    "name": "Black Flag SRD",
+    "publisher": "kobold-press",
+    "author": "Open Design LLC d/b/a Kobold Press",
+    "licences": ["cc-by-40"],
+    "url": "https://koboldpress.com/black-flag-reference-document/",
+    "year": "2023"
+  },
+  {
+    "key": "ccdx",
+    "name": "Creature Codex",
+    "publisher": "kobold-press",
+    "author": "Wolfgang Baur, Dan Dillon, Richard Green, James Haeck, Chris Harris, Jeremy Hochhalter, James Introcaso, Chris Lockey, Shawn Merwin, and Jon Sawatsky",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/kpstore/product/creature-codex-for-5th-edition-dnd/",
+    "year": "2018"
+  },
+  {
+    "key": "deepmx",
+    "name": "Deep Magic Extended",
+    "publisher": "kobold-press",
+    "author": "Not sure.",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/deepmagic",
+    "year": "2024"
+  },
+  {
+    "key": "deepm",
+    "name": "Deep Magic for 5th Edition",
+    "publisher": "kobold-press",
+    "author": "Dan Dillon, Chris Harris, and Jeff Lee",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/kpstore/product/deep-magic-for-5th-edition-hardcover/",
+    "year": "2020"
+  },
+  {
+    "key": "kp",
+    "name": "Kobold Press Compilation",
+    "publisher": "kobold-press",
+    "author": "Various",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/",
+    "year": "2024"
+  },
+  {
+    "key": "open5e",
+    "name": "Open5e Originals",
+    "publisher": "open5e",
+    "author": "Ean Moody, Various",
+    "licences": ["ogl-10a"],
+    "url": "https://open5e.com/",
+    "year": "2024"
+  },
+  {
+    "key": "spells-that-dont-suck",
+    "name": "Spells That Don't Suck",
+    "publisher": "somanyrobots",
+    "author": "Ben Somers / somanyrobots, Omega Ankh",
+    "licences": ["cc-by-40"],
+    "url": "https://www.somanyrobots.com/s/Spells-That-Dont-Suck-compressed.pdf",
+    "year": "2025"
+  },
+  {
+    "key": "tdcs",
+    "name": "Tal'dorei Campaign Setting",
+    "publisher": "green-ronin",
+    "author": "Matthew Mercer, James Haeck",
+    "licences": ["ogl-10a"],
+    "url": "https://en.wikipedia.org/wiki/Critical_Role%3A_Tal'Dorei_Campaign_Setting",
+    "year": "2017"
+  },
+  {
+    "key": "tob-2023",
+    "name": "Tome of Beasts 1 (2023 Edition)",
+    "publisher": "kobold-press",
+    "author": "Dan Dillon, Chris Harris, Rodrigo Garcia Carmona, Wolfgang Baur",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/kpstore/product/tome-of-beasts-1-2023-edition-hardcover/",
+    "year": "2024"
+  },
+  {
+    "key": "tob2",
+    "name": "Tome of Beasts 2",
+    "publisher": "kobold-press",
+    "author": "Wolfgang Baur, Celeste Conowitch, Darrin Drader, James Introcaso, Philip Larwood, Jeff Lee, Kelly Pawlik, Brian Suskind, Mike Welham",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/tome-of-beasts-2/",
+    "year": "2020"
+  },
+  {
+    "key": "tob3",
+    "name": "Tome of Beasts 3",
+    "publisher": "kobold-press",
+    "author": "Wolfgang Baur, Celeste Conowitch, Darrin Drader, James Introcaso, Philip Larwood, Jeff Lee, Kelly Pawlik, Brian Suskind, Mike Welham",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/tome-of-beasts-3/",
+    "year": "2022"
+  },
+  {
+    "key": "toh",
+    "name": "Tome of Heroes",
+    "publisher": "kobold-press",
+    "author": "Kelly Pawlik, Ben Mcfarland, and Briand Suskind",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/kpstore/product/tome-of-heroes-for-5th-edition/",
+    "year": "2022"
+  },
+  {
+    "key": "vom",
+    "name": "Vault of Magic",
+    "publisher": "kobold-press",
+    "author": "Phillip Larwood, Jeff Lee, and Christopher Lockey",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/kpstore/product/vault-of-magic-for-5th-edition/",
+    "year": "2021"
+  },
+  {
+    "key": "wz",
+    "name": "Warlock Zine",
+    "publisher": "kobold-press",
+    "author": "Woflgang Baur, others.",
+    "licences": ["ogl-10a"],
+    "url": "https://koboldpress.com/kpstore/product-category/all-products/warlock-5th-edition-dnd/",
+    "year": "2017"
+  }
+]

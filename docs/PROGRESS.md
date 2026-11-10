@@ -38,10 +38,10 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 - [x] P2.1 Markdown-lite renderer
 - [x] P2.2 Search query builder and service
-- [ ] P2.3 Compendium home and search screen
-- [ ] P2.4 Category lists with filters
-- [ ] P2.5 Detail screens per kind
-- [ ] P2.6 Attribution and About screens
+- [x] P2.3 Compendium home and search screen
+- [x] P2.4 Category lists with filters
+- [x] P2.5 Detail screens per kind
+- [x] P2.6 Attribution and About screens
 
 ## Phase 3: Characters, creation wizard and sheet
 
