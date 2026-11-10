@@ -377,6 +377,76 @@ describe('commitDraft', () => {
     expect(t.db.select().from(characters).all()).toHaveLength(0);
   });
 
+  it('saves a Guided cleric with an SRD background, languages and prepared spells', () => {
+    const t = createTestUserDb();
+    const { draft, ctx } = quickDraft('cleric', 'human');
+    const guided: CreationDraft = {
+      ...draft,
+      mode: 'guided',
+      backgroundRef: 'srd:acolyte',
+      choices: { ...draft.choices, 'background:acolyte:language': ['elvish', 'dwarvish'] },
+      cantrips: ['srd:light', 'srd:sacred-flame', 'srd:guidance'],
+      spells: ['srd:bless', 'srd:cure-wounds'],
+    };
+    expect(draftIssues(guided, { cls: ctx.cls, race: ctx.race })).toEqual([]);
+
+    const id = commitDraft(t.db, srd, guided, ctx);
+    const agg = getAggregate(t.db, id)!;
+    expect(agg.character.backgroundRef).toBe('srd:acolyte');
+    expect(
+      agg.proficiencies
+        .filter((p) => p.kind === 'language' && p.source === 'background')
+        .map((p) => p.ref)
+        .sort(),
+    ).toEqual(['dwarvish', 'elvish']);
+    expect(agg.classes[0]?.subclassRef).toBe('srd:life');
+    expect(agg.spells).toHaveLength(5);
+
+    const snap = snapshotFromAggregate(agg, { encumbranceVariant: 'standard', coinWeight: false });
+    const sheet = deriveCharacter(snap, loadRulesLookups(srd, snap));
+    // Acolyte grants Insight and Religion; the cleric picks two more from the class list.
+    expect(sheet.skills.insight!.level).toBe('proficient');
+    expect(sheet.skills.religion!.level).toBe('proficient');
+    expect(sheet.proficiencies.languages).toEqual(expect.arrayContaining(['elvish', 'dwarvish']));
+    expect(sheet.spellcasting[0]).toMatchObject({ classIndex: 'cleric', ability: 'wis' });
+  });
+
+  it('saves a custom background and starting gold instead of gear', () => {
+    const t = createTestUserDb();
+    const { draft, ctx } = quickDraft('fighter', 'human');
+    const guided: CreationDraft = {
+      ...draft,
+      mode: 'guided',
+      backgroundRef: null,
+      customBackground: {
+        name: 'Sailor',
+        skills: ['athletics', 'perception'],
+        tools: ["navigator's tools"],
+        languages: ['elvish'],
+        feature: 'Ship passage',
+      },
+      equipment: { mode: 'gold', gold: 125 },
+    };
+    // The class's own skill picks must not repeat the background's skills; quickFill avoided none, so pick other skills.
+    const skillId = Object.keys(guided.choices).find((k) => k.includes(':proficiencies:'))!;
+    guided.choices[skillId] = ['skill-acrobatics', 'skill-history'];
+    expect(draftIssues(guided, { cls: ctx.cls, race: ctx.race })).toEqual([]);
+
+    const id = commitDraft(t.db, srd, guided, ctx);
+    const agg = getAggregate(t.db, id)!;
+    expect(agg.character).toMatchObject({ gp: 125, backgroundRef: null });
+    expect(agg.character.customBackground).toMatchObject({
+      name: 'Sailor',
+      skills: ['athletics', 'perception'],
+    });
+    expect(agg.inventory).toEqual([]);
+    const snap = snapshotFromAggregate(agg, { encumbranceVariant: 'standard', coinWeight: false });
+    const sheet = deriveCharacter(snap, loadRulesLookups(srd, snap));
+    expect(sheet.skills.athletics!.level).toBe('proficient');
+    expect(sheet.skills.acrobatics!.level).toBe('proficient');
+    expect(sheet.proficiencies.tools).toContain("navigator's tools");
+  });
+
   it('stores language and racial ability choices for a half-elf', () => {
     const t = createTestUserDb();
     const { draft, ctx } = quickDraft('rogue', 'half-elf');

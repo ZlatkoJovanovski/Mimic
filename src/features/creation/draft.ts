@@ -33,6 +33,8 @@ export interface CreationDraft {
   abilityMethod: AbilityMethod;
   /** Base scores before racial bonuses. */
   abilities: Scores;
+  /** Values rolled for the Roll method (six scores), kept so the choice survives leaving the screen. */
+  rolledPool: number[];
   /** Answers to Choice prompts, keyed by Choice.id; values are the selected option refs. */
   choices: Record<string, string[]>;
   equipment: EquipmentDraft;
@@ -52,6 +54,7 @@ export const emptyDraft = (): CreationDraft => ({
   customBackground: null,
   abilityMethod: 'standard-array',
   abilities: defaultPointBuy(),
+  rolledPool: [],
   choices: {},
   equipment: { mode: 'class', gold: 0 },
   cantrips: [],
@@ -82,7 +85,9 @@ export interface ClassCreationData {
 export interface RaceCreationData {
   index: string;
   name: string;
+  /** Fixed racial ability bonuses. */
+  abilityBonuses: { ability: string; bonus: number }[];
   abilityBonusChoice: Choice | null;
   languageChoice: Choice | null;
-  subraces: { index: string; name: string }[];
+  subraces: { index: string; name: string; abilityBonuses: { ability: string; bonus: number }[] }[];
 }

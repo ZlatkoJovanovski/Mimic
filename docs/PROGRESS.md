@@ -51,8 +51,8 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P3.4 Character list
 - [x] P3.5 Creation draft store and schemas
 - [x] P3.6 Wizard: basics, race and class
-- [ ] P3.7 Wizard: abilities and background
-- [ ] P3.8 Wizard: skills, equipment, spells and review
+- [x] P3.7 Wizard: abilities and background
+- [x] P3.8 Wizard: skills, equipment, spells and review
 - [ ] P3.9 Sheet: overview and skills tabs
 - [ ] P3.10 Sheet: HP, combat tab and conditions
 - [ ] P3.11 Sheet: features, proficiencies and modifiers

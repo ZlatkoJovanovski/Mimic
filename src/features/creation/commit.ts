@@ -66,6 +66,13 @@ export function buildNewCharacter(
     }
   }
 
+  for (const [key, picks] of Object.entries(draft.choices)) {
+    if (key.startsWith('background:') && key.endsWith(':language')) {
+      for (const ref of picks)
+        proficiencies.push({ kind: 'language', ref, level: 'proficient', source: 'background' });
+    }
+  }
+
   let armorEquipped = false;
   let shieldEquipped = false;
   const inventory = startingItems(draft, cls).map((item) => {

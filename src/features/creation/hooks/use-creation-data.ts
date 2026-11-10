@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getSrdDb } from '@/db/srd/client';
 import { getClass, listClasses } from '@/db/srd/repos/classes';
-import { getRace, getTraits, listRaces } from '@/db/srd/repos/races';
+import { listLanguages } from '@/db/srd/repos/conditions';
+import { getRace, getTraits, listBackgrounds, listRaces } from '@/db/srd/repos/races';
 import { getUserDb } from '@/db/user/client';
 import { characterKeys } from '@/features/characters/keys';
 import { contentIndex } from '@/features/sheet/snapshot';
@@ -10,7 +11,14 @@ import { CLASS_ABILITY_PRIORITY } from '@/rules/quick-build';
 
 import { commitDraft } from '../commit';
 import type { ClassCreationData, CreationDraft, RaceCreationData } from '../draft';
-import { armorCategoryLookup, loadClassCreationData, loadRaceCreationData } from '../load-data';
+import {
+  armorCategoryLookup,
+  loadBackgroundCreationData,
+  loadClassCreationData,
+  loadClassSpellOptions,
+  loadRaceCreationData,
+  type BackgroundCreationData,
+} from '../load-data';
 
 const forever = { staleTime: Infinity, gcTime: 10 * 60 * 1000 } as const;
 const upper = (a: string) => a.toUpperCase();
@@ -116,3 +124,36 @@ export function useCommitDraft() {
     onSuccess: () => client.invalidateQueries({ queryKey: characterKeys.all }),
   });
 }
+
+export const useBackgroundOptions = () =>
+  useQuery({
+    queryKey: ['creation', 'backgrounds'],
+    queryFn: () => listBackgrounds(getSrdDb()).map((b) => ({ index: b.index, name: b.name })),
+    ...forever,
+  });
+
+export const useBackgroundCreation = (backgroundRef: string | null) =>
+  useQuery<BackgroundCreationData | null>({
+    queryKey: ['creation', 'background', backgroundRef],
+    enabled: !!backgroundRef,
+    queryFn: () => loadBackgroundCreationData(getSrdDb(), contentIndex(backgroundRef) ?? ''),
+    ...forever,
+  });
+
+export const useLanguageOptions = () =>
+  useQuery({
+    queryKey: ['creation', 'languages'],
+    queryFn: () =>
+      listLanguages(getSrdDb())
+        .filter((l) => l.index !== 'common')
+        .map((l) => ({ ref: l.index, label: l.name })),
+    ...forever,
+  });
+
+export const useClassSpellOptions = (classRef: string | null) =>
+  useQuery({
+    queryKey: ['creation', 'class-spells', classRef],
+    enabled: !!classRef,
+    queryFn: () => loadClassSpellOptions(getSrdDb(), contentIndex(classRef) ?? ''),
+    ...forever,
+  });

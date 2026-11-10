@@ -5,7 +5,8 @@ import type { SrdDb } from '@/db/srd/repos/common';
 import { listLanguages } from '@/db/srd/repos/conditions';
 import { getEquipment } from '@/db/srd/repos/equipment';
 import { listFeatures } from '@/db/srd/repos/features';
-import { getRace, listSubraces } from '@/db/srd/repos/races';
+import { getBackground, getRace, listSubraces } from '@/db/srd/repos/races';
+import { listSpells } from '@/db/srd/repos/spells';
 import type { Choice } from '@/domain/srd';
 import { needsSubclassAtLevel1 } from '@/rules/quick-build';
 
@@ -63,9 +64,14 @@ export function loadRaceCreationData(db: SrdDb, raceIndex: string): RaceCreation
   return {
     index: race.index,
     name: race.name,
+    abilityBonuses: race.abilityBonuses,
     abilityBonusChoice: asChoice(race.abilityBonusChoice),
     languageChoice: expandLists(db, asChoice(race.languageChoice)),
-    subraces: listSubraces(db, race.index).map((s) => ({ index: s.index, name: s.name })),
+    subraces: listSubraces(db, race.index).map((s) => ({
+      index: s.index,
+      name: s.name,
+      abilityBonuses: s.abilityBonuses,
+    })),
   };
 }
 
@@ -76,4 +82,38 @@ export function armorCategoryLookup(db: SrdDb): (index: string) => string | unde
     const category = str(armor.category);
     return category === '' ? undefined : category;
   };
+}
+
+export interface BackgroundCreationData {
+  index: string;
+  name: string;
+  /** Skill proficiency refs such as "skill-insight". */
+  skills: string[];
+  languageChoice: Choice | null;
+  desc: string;
+}
+
+export function loadBackgroundCreationData(
+  db: SrdDb,
+  index: string,
+): BackgroundCreationData | null {
+  const bg = getBackground(db, index);
+  if (!bg) return null;
+  return {
+    index: bg.index,
+    name: bg.name,
+    skills: bg.skillProficiencies ?? [],
+    languageChoice: expandLists(db, asChoice(bg.languageChoice)),
+    desc: bg.desc ?? '',
+  };
+}
+
+/** SRD cantrips and level 1 spells a class can pick from (SRD content only). */
+export function loadClassSpellOptions(db: SrdDb, classIndex: string) {
+  const pick = (level: number) =>
+    listSpells(db, { classIndex, level, source: 'srd-5.1' }).map((s) => ({
+      ref: `srd:${s.index}`,
+      label: s.name,
+    }));
+  return { cantrips: pick(0), level1: pick(1) };
 }
