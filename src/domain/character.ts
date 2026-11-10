@@ -46,6 +46,20 @@ const proficiencyEntrySchema = z.object({
   source: z.enum(PROFICIENCY_SOURCES),
 });
 
+const inventoryEntrySchema = z.object({
+  itemRef: contentRefSchema.nullish(),
+  customName: z.string().nullish(),
+  quantity: z.number().int().min(1).default(1),
+  equipped: z.boolean().default(false),
+});
+
+const spellEntrySchema = z.object({
+  spellRef: contentRefSchema,
+  classRef: contentRefSchema,
+  prepared: z.boolean().default(true),
+  alwaysPrepared: z.boolean().default(false),
+});
+
 const currencySchema = z.object({
   cp: nonNegative.default(0),
   sp: nonNegative.default(0),
@@ -72,6 +86,10 @@ export const newCharacterSchema = z.object({
   currency: currencySchema.default({ cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 }),
   choices: z.array(choiceEntrySchema).default([]),
   proficiencies: z.array(proficiencyEntrySchema).default([]),
+  /** Starting equipment. */
+  inventory: z.array(inventoryEntrySchema).default([]),
+  /** Known and prepared spells, including cantrips. */
+  spells: z.array(spellEntrySchema).default([]),
 });
 export type NewCharacter = z.input<typeof newCharacterSchema>;
 export type ParsedNewCharacter = z.output<typeof newCharacterSchema>;

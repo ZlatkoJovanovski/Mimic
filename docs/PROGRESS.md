@@ -49,7 +49,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P3.2 Rules: modifiers and effects registry
 - [x] P3.3 Rules: deriveCharacter and golden characters
 - [x] P3.4 Character list
-- [ ] P3.5 Creation draft store and schemas
+- [x] P3.5 Creation draft store and schemas
 - [ ] P3.6 Wizard: basics, race and class
 - [ ] P3.7 Wizard: abilities and background
 - [ ] P3.8 Wizard: skills, equipment, spells and review

@@ -7,6 +7,10 @@ export interface ChoiceOption {
   /** Set for a nested "choose N of these" option (e.g. one tool type, then which tool). */
   choose?: number;
   options?: ChoiceOption[];
+  /** Quantity for equipment options ("2 x Handaxe" has count 2). */
+  count?: number;
+  /** For a bundle of items ("a longbow and 20 arrows"): each item with its quantity. */
+  items?: { ref: string; count: number }[];
 }
 
 /** A normalised "choose N from these options" prompt (proficiencies, ability bonuses, equipment...). */

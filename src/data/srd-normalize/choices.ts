@@ -18,12 +18,15 @@ function singleOption(raw: unknown, warn: Warn, context: string): ChoiceOption |
   switch (str(o.option_type)) {
     case 'reference': {
       const item = rec(o.item);
-      return { ref: idx(item), label: nameOf(item) };
+      return { ref: idx(item), label: nameOf(item), count: 1 };
     }
     case 'counted_reference': {
       const of = rec(o.of);
       const count = num(o.count, 1);
-      return { ref: idx(of), label: count > 1 ? `${count} x ${nameOf(of)}` : nameOf(of) };
+      return {
+        ref: idx(of),
+        count,
+        label: count > 1 ? `${count} x ${nameOf(of)}` : nameOf(of) };
     }
     case 'ability_bonus': {
       const a = rec(o.ability_score);
@@ -57,7 +60,11 @@ function singleOption(raw: unknown, warn: Warn, context: string): ChoiceOption |
         .map((i) => singleOption(i, warn, context))
         .filter((p): p is ChoiceOption => p !== null);
       if (parts.length === 0) return null;
-      return { ref: parts.map((p) => p.ref).join('+'), label: parts.map((p) => p.label).join(' + ') };
+      return {
+        ref: parts.map((p) => p.ref).join('+'),
+        label: parts.map((p) => p.label).join(' + '),
+        items: parts.flatMap((p) => p.items ?? [{ ref: p.ref, count: p.count ?? 1 }]),
+      };
     }
     default:
       warn(`${context}: unsupported option_type "${str(o.option_type)}", skipped`);

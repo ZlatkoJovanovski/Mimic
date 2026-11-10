@@ -87,6 +87,33 @@ export function createCharacter(db: UserDb, input: NewCharacter): string {
         .values({ id: newId(), characterId: id, ...p, ...stamp() })
         .run();
     }
+    data.inventory.forEach((item, sort) => {
+      tx.insert(inventoryItems)
+        .values({
+          id: newId(),
+          characterId: id,
+          itemRef: item.itemRef ?? null,
+          customName: item.customName ?? null,
+          quantity: item.quantity,
+          equipped: item.equipped ? 1 : 0,
+          sort,
+          ...stamp(),
+        })
+        .run();
+    });
+    for (const sp of data.spells) {
+      tx.insert(characterSpells)
+        .values({
+          id: newId(),
+          characterId: id,
+          spellRef: sp.spellRef,
+          classRef: sp.classRef,
+          prepared: sp.prepared ? 1 : 0,
+          alwaysPrepared: sp.alwaysPrepared ? 1 : 0,
+          ...stamp(),
+        })
+        .run();
+    }
   });
   return id;
 }

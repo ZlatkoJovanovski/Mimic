@@ -53,6 +53,25 @@ describe('choices', () => {
     expect(half.abilityBonuses).toEqual([{ ability: 'cha', bonus: 2 }]);
   });
 
+  it('keeps item counts for single items and bundles', () => {
+    type Opt = { ref: string; count?: number; items?: { ref: string; count: number }[] };
+    const fighter = byIndex(srd.classes, 'fighter');
+    const options = (fighter.startingEquipment as { choices: { options: Opt[] }[] }).choices.flatMap(
+      (c) => c.options,
+    );
+    // "(a) chain mail": a single item
+    expect(options.find((o) => o.ref === 'chain-mail')).toMatchObject({ count: 1 });
+    // "(b) leather armor, longbow, and 20 arrows": a bundle with quantities
+    const bundle = options.find((o) => o.ref.includes('longbow') && o.ref.includes('leather-armor'));
+    expect(bundle?.items).toEqual(
+      expect.arrayContaining([
+        { ref: 'leather-armor', count: 1 },
+        { ref: 'longbow', count: 1 },
+        { ref: 'arrow', count: 20 },
+      ]),
+    );
+  });
+
   it('turns nested equipment choices into category refs', () => {
     const fighter = byIndex(srd.classes, 'fighter');
     const refs = (fighter.startingEquipment as { choices: { options: { ref: string }[] }[] }).choices.flatMap((c) =>
