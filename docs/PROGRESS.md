@@ -26,8 +26,8 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P1.1 Vendor 5e-database
 - [x] P1.1b Vendor Open5e open content
 - [x] P1.2 SRD Drizzle schema
-- [ ] P1.3 Normalizers
-- [ ] P1.4 build-srd script
+- [x] P1.3 Normalizers
+- [x] P1.4 build-srd script
 - [ ] P1.5 User schema and first migration
 - [ ] P1.6 Device clients and DatabaseGate
 - [ ] P1.7 SRD repositories
