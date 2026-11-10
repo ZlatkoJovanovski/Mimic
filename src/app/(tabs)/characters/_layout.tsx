@@ -9,6 +9,7 @@ export default function Layout() {
       <Stack.Screen name="index" options={{ title: t('tabs.characters') }} />
       <Stack.Screen name="new/index" options={{ title: t('characters.newTitle') }} />
       <Stack.Screen name="[id]/index" options={{ title: t('characters.sheetTitle') }} />
+      <Stack.Screen name="[id]/modifiers" options={{ title: t('modifiers.title') }} />
     </Stack>
   );
 }

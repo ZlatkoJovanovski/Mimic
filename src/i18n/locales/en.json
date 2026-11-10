@@ -112,6 +112,34 @@
     "documentLine": "{{publisher}}, {{year}}. Licence: {{licence}}.",
     "modified": "Content was reformatted for this app."
   },
+  "features": {
+    "traits": "Racial traits",
+    "classFeatures": "Class features",
+    "gained": "Level {{level}}",
+    "automatic": "included in your numbers",
+    "armor": "Armor",
+    "weapons": "Weapons",
+    "tools": "Tools",
+    "instruments": "Instruments",
+    "languages": "Languages",
+    "proficiencies": "Proficiencies",
+    "manageModifiers": "Manage modifiers"
+  },
+  "modifiers": {
+    "title": "Modifiers",
+    "intro": "Add bonuses or penalties that are not part of your class or race, such as a magic item. They change the sheet numbers and show up in each breakdown.",
+    "emptyTitle": "No modifiers",
+    "emptyMessage": "Your sheet uses only rules from your race, class and gear.",
+    "on": "On",
+    "off": "Off",
+    "delete": "Delete {{name}}",
+    "add": "Add a modifier",
+    "changes": "What does it change?",
+    "value": "Amount",
+    "name": "Name",
+    "namePlaceholder": "Ring of Protection",
+    "addButton": "Add modifier"
+  },
   "combat": {
     "amount": "Amount",
     "damage": "Damage",

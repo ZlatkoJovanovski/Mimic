@@ -10,12 +10,13 @@ import { renderWithTheme } from '@/test/render';
 import { parseTab } from './tabs';
 
 const mockSetParams = jest.fn();
+const mockPush = jest.fn();
 let mockParams: { id: string; tab?: string } = { id: 'c1' };
 const mockSheetQuery = jest.fn();
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ setParams: mockSetParams }),
+  useRouter: () => ({ setParams: mockSetParams, push: mockPush }),
   Stack: { Screen: () => null },
 }));
 jest.mock('./hooks/use-character-sheet', () => ({ useCharacterSheet: () => mockSheetQuery() }));
@@ -25,6 +26,37 @@ const mockActions = {
   setInspiration: jest.fn(),
   setCondition: jest.fn(),
 };
+jest.mock('./hooks/use-feature-details', () => ({
+  useFeatureDetails: () => ({
+    data: {
+      traits: [
+        {
+          index: 'darkvision',
+          name: 'Darkvision',
+          desc: 'You can see in dim light.',
+          level: null,
+          classIndex: null,
+        },
+      ],
+      features: [
+        {
+          index: 'second-wind',
+          name: 'Second Wind',
+          desc: 'Regain **1d10** hit points.',
+          level: 1,
+          classIndex: 'fighter',
+        },
+        {
+          index: 'action-surge-1-use',
+          name: 'Action Surge',
+          desc: 'Take one additional action.',
+          level: 2,
+          classIndex: 'fighter',
+        },
+      ],
+    },
+  }),
+}));
 jest.mock('./hooks/use-sheet-actions', () => ({ useSheetActions: () => mockActions }));
 jest.mock('@/features/compendium/hooks/use-srd', () => ({
   useConditions: () => ({
@@ -41,7 +73,7 @@ lookups.classes.set('fighter', {
   name: 'Fighter',
   hitDie: 10,
   savingThrows: ['str', 'con'],
-  proficiencyIndexes: ['saving-throw-str', 'saving-throw-con'],
+  proficiencyIndexes: ['saving-throw-str', 'saving-throw-con', 'all-armor'],
   spellcastingAbility: null,
 });
 lookups.equipment.set('chain-mail', {
@@ -208,5 +240,37 @@ describe('Combat tab', () => {
     expect(mockActions.setExhaustion).toHaveBeenCalledWith(1);
     await fireEvent.press(screen.getByLabelText('Inspiration'));
     expect(mockActions.setInspiration).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('Features tab', () => {
+  beforeEach(() => {
+    mockParams = { id: 'c1', tab: 'features' };
+  });
+
+  it('lists proficiencies, racial traits and class features by level', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.getByText('Armor')).toBeTruthy();
+    expect(screen.getByText('All Armor')).toBeTruthy();
+    expect(screen.getByText('Racial traits')).toBeTruthy();
+    expect(screen.getByText('Darkvision')).toBeTruthy();
+    expect(screen.getByText('Class features')).toBeTruthy();
+    expect(screen.getByText('Second Wind')).toBeTruthy();
+    expect(screen.getByText('Action Surge')).toBeTruthy();
+  });
+
+  it('expands a feature to show its text', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.queryByText('Take one additional action.')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Action Surge'));
+    expect(screen.getByText('Take one additional action.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Action Surge'));
+    expect(screen.queryByText('Take one additional action.')).toBeNull();
+  });
+
+  it('opens the modifiers screen', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('Manage modifiers'));
+    expect(mockPush).toHaveBeenCalledWith('/characters/c1/modifiers');
   });
 });

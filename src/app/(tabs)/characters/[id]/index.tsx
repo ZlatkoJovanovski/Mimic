@@ -1,7 +1,8 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -21,7 +22,9 @@ import {
   InspirationToggle,
 } from '@/features/sheet/components/CombatParts';
 import { useConditions } from '@/features/compendium/hooks/use-srd';
+import { FeaturesList, ProficienciesList } from '@/features/sheet/components/FeaturesList';
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
+import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
 import { useSheetActions } from '@/features/sheet/hooks/use-sheet-actions';
 import { SHEET_TABS, parseTab, type SheetTab } from '@/features/sheet/tabs';
 import { useT } from '@/i18n';
@@ -34,6 +37,7 @@ export default function CharacterSheet() {
   const { data, isPending } = useCharacterSheet(id);
   const actions = useSheetActions(id);
   const conditions = useConditions();
+  const featureDetails = useFeatureDetails(data?.sheet.features ?? []);
   const [target, setTarget] = useState<BreakdownTarget | null>(null);
 
   if (isPending) return <Screen>{null}</Screen>;
@@ -122,7 +126,25 @@ export default function CharacterSheet() {
             />
           </>
         ) : null}
-        {tab !== 'overview' && tab !== 'skills' && tab !== 'combat' ? (
+        {tab === 'features' ? (
+          <>
+            <Text variant="title" accessibilityRole="header">
+              {t('features.proficiencies')}
+            </Text>
+            <ProficienciesList proficiencies={sheet.proficiencies} />
+            <FeaturesList
+              traits={featureDetails.data?.traits ?? []}
+              features={featureDetails.data?.features ?? []}
+              applied={sheet.appliedEffects}
+            />
+            <Button
+              label={t('features.manageModifiers')}
+              variant="secondary"
+              onPress={() => router.push(`/characters/${id}/modifiers` as Href)}
+            />
+          </>
+        ) : null}
+        {!['overview', 'skills', 'combat', 'features'].includes(tab) ? (
           <EmptyState title={t(`sheet.tabs.${tab}`)} message={t('sheet.comingSoon')} />
         ) : null}
       </Screen>
