@@ -16,6 +16,19 @@ import {
   type AnySQLiteColumn,
 } from 'drizzle-orm/sqlite-core';
 
+import {
+  ABILITY_METHODS,
+  COMBATANT_KINDS,
+  ENCOUNTER_STATUS,
+  HOMEBREW_KINDS,
+  MODIFIER_OPS,
+  PROFICIENCY_KINDS,
+  PROFICIENCY_LEVELS,
+  PROFICIENCY_SOURCES,
+  RESET_ON,
+  SLOT_KINDS,
+} from '../../domain/enums';
+
 const common = () => ({
   id: text('id').primaryKey(),
   createdAt: integer('created_at').notNull(),
@@ -23,25 +36,6 @@ const common = () => ({
 });
 
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
-
-export const ABILITY_METHODS = ['standard-array', 'point-buy', 'roll', 'manual'] as const;
-export const PROFICIENCY_KINDS = [
-  'skill',
-  'save',
-  'tool',
-  'armor',
-  'weapon',
-  'language',
-  'instrument',
-] as const;
-export const PROFICIENCY_LEVELS = ['proficient', 'expertise'] as const;
-export const PROFICIENCY_SOURCES = ['race', 'class', 'background', 'feat', 'custom'] as const;
-export const MODIFIER_OPS = ['add', 'set', 'min'] as const;
-export const SLOT_KINDS = ['standard', 'pact'] as const;
-export const RESET_ON = ['short', 'long', 'dawn', 'manual'] as const;
-export const HOMEBREW_KINDS = ['item', 'spell', 'feature', 'monster', 'condition'] as const;
-export const ENCOUNTER_STATUS = ['setup', 'active', 'ended'] as const;
-export const COMBATANT_KINDS = ['character', 'monster', 'custom'] as const;
 
 export const campaigns = sqliteTable('campaigns', {
   ...common(),

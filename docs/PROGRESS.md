@@ -31,7 +31,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P1.5 User schema and first migration
 - [x] P1.6 Device clients and DatabaseGate
 - [x] P1.7 SRD repositories
-- [ ] P1.8 User repositories, part 1
+- [x] P1.8 User repositories, part 1
 - [ ] P1.9 TanStack Query setup
 
 ## Phase 2: Compendium and rules reference with FTS5
