@@ -26,6 +26,8 @@ export interface EffectDef {
   unarmored?: UnarmoredFormula;
   /** Extra HP per character level. */
   hpPerLevel?: number;
+  /** Count only levels in this class (Draconic Resilience: sorcerer levels). Default: all levels. */
+  hpClass?: string;
   /** Half proficiency on checks you are not proficient in, rounded down (Jack of All Trades). */
   jackOfAllTrades?: boolean;
   /** Half proficiency rounded up on Str, Dex and Con checks (Remarkable Athlete). */
@@ -69,7 +71,12 @@ const EFFECTS: Record<string, EffectDef> = {
   // Unarmored Defense and Draconic Resilience
   'barbarian-unarmored-defense': { label: 'Unarmored Defense (Barbarian)', unarmored: 'barbarian' },
   'monk-unarmored-defense': { label: 'Unarmored Defense (Monk)', unarmored: 'monk' },
-  'draconic-resilience': { label: 'Draconic Resilience', unarmored: 'draconic', hpPerLevel: 1 },
+  'draconic-resilience': {
+    label: 'Draconic Resilience',
+    unarmored: 'draconic',
+    hpPerLevel: 1,
+    hpClass: 'sorcerer',
+  },
 
   // Racial toughness
   'dwarven-toughness': { label: 'Dwarven Toughness', hpPerLevel: 1 },

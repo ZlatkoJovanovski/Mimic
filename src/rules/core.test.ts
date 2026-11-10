@@ -433,8 +433,9 @@ describe('encumbrance', () => {
     expect(encumbrance({ strength: 10, weight: 150, variant: 'standard' }).status).toBe('none');
     expect(encumbrance({ strength: 10, weight: 151, variant: 'standard' })).toMatchObject({
       status: 'overloaded',
-      speedPenalty: 20,
-      disadvantage: true,
+      speedPenalty: 0,
+      speedLimit: 5, // you can still push, drag or lift (up to 2x capacity) at 5 ft speed
+      disadvantage: false,
     });
   });
 

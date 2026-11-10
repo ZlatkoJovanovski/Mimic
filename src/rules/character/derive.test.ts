@@ -374,6 +374,115 @@ describe('choices, modifiers and edge cases', () => {
     expect(derive(s).proficiencies.tools).toContain('thieves-tools');
   });
 
+  // --- Regression tests for issues found in the independent rules review ---
+
+  it('Draconic Resilience counts sorcerer levels only (not every character level)', () => {
+    const s: CharacterSnapshot = {
+      ...fighter(),
+      raceIndex: null,
+      backgroundIndex: null,
+      choices: {},
+      proficiencies: [],
+      inventory: [],
+      abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      classes: [
+        { classIndex: 'fighter', subclassIndex: null, level: 4, hpRolls: [] },
+        { classIndex: 'sorcerer', subclassIndex: 'draconic', level: 1, hpRolls: [] },
+      ],
+    };
+    const sheet = derive(s);
+    // Fighter 10 + 3x6, sorcerer 4, Con +0 = 32, plus 1 for one sorcerer level
+    expect(sheet.hp.max.value).toBe(33);
+    expect(sheet.hp.max.breakdown).toContainEqual({ label: 'Draconic Resilience x 1', value: 1 });
+  });
+
+  it('accepts racial ability choices stored as an object', () => {
+    const s: CharacterSnapshot = {
+      ...fighter(),
+      raceIndex: 'half-elf',
+      abilities: { str: 10, dex: 14, con: 10, int: 10, wis: 10, cha: 10 },
+      choices: { 'race:half-elf:ability': { dex: 1, con: 1 } },
+    };
+    const sheet = derive(s);
+    expect(sheet.abilities.dex.score.value).toBe(15);
+    expect(sheet.abilities.con.score.value).toBe(11);
+  });
+
+  it('initiative includes bonuses to Dexterity checks', () => {
+    const s: CharacterSnapshot = {
+      ...fighter(),
+      modifiers: [{ target: 'check:dex', op: 'add', value: 1, label: 'Gloves', active: true }],
+    };
+    expect(derive(s).initiative.value).toBe(3);
+  });
+
+  it('heavy armor slows a character below its Strength requirement, except dwarves', () => {
+    const chain = [
+      {
+        itemIndex: 'chain-mail',
+        name: 'Chain Mail',
+        quantity: 1,
+        weightEach: null,
+        equipped: true,
+        attuned: false,
+      },
+    ];
+    const weak: CharacterSnapshot = {
+      ...fighter(),
+      abilities: { str: 11, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      inventory: chain,
+    };
+    const human = derive(weak); // Str 12 after the racial bonus, chain mail needs 13
+    expect(human.speed.value).toBe(20);
+    expect(human.speed.breakdown).toContainEqual({ label: 'Armor needs Strength 13', value: -10 });
+    // Strong enough: no penalty.
+    expect(derive({ ...weak, abilities: { ...weak.abilities, str: 12 } }).speed.value).toBe(30);
+    // A hill dwarf is not slowed (and keeps the dwarf speed of 25).
+    expect(derive({ ...weak, raceIndex: 'dwarf', subraceIndex: 'hill-dwarf' }).speed.value).toBe(
+      25,
+    );
+  });
+
+  it('over capacity cuts speed to 5 ft without disadvantage', () => {
+    const s: CharacterSnapshot = {
+      ...fighter(),
+      abilities: { str: 8, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      inventory: [
+        {
+          itemIndex: null,
+          name: 'Boulder',
+          quantity: 1,
+          weightEach: 300,
+          equipped: false,
+          attuned: false,
+        },
+      ],
+    };
+    const sheet = derive(s); // Str 9 -> capacity 135 lb
+    expect(sheet.encumbrance).toMatchObject({
+      status: 'overloaded',
+      disadvantage: false,
+      speedLimit: 5,
+    });
+    expect(sheet.speed.value).toBe(5);
+    expect(sheet.speed.breakdown).toContainEqual({
+      label: 'Over carrying capacity (5 ft)',
+      value: -25,
+    });
+  });
+
+  it('manual hit point maximum modifiers can add, set and raise a floor', () => {
+    const at = (mods: CharacterSnapshot['modifiers']) =>
+      derive({ ...fighter(), modifiers: mods }).hp.max.value;
+    const m = (op: 'add' | 'set' | 'min', value: number) => [
+      { target: 'hp_max', op, value, label: 'Effect', active: true },
+    ];
+    expect(at(m('add', 5))).toBe(17);
+    expect(at(m('set', 50))).toBe(50);
+    expect(at(m('min', 30))).toBe(30);
+    expect(at(m('min', 5))).toBe(12);
+  });
+
   it('warns about unknown records instead of crashing', () => {
     const s: CharacterSnapshot = {
       ...fighter(),

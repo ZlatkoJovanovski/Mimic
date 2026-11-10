@@ -90,3 +90,13 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [ ] P6.4 WotC/SRD compliance review
 - [ ] P6.5 Store listing
 - [ ] P6.6 Closed test
+
+## Known rules gaps (from the independent rules review)
+
+Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency and the five golden characters. Open items, ranked:
+
+1. Proficiencies gained when multiclassing (armor, weapons, tools, one skill for some classes). Saving throws stay first-class only. Plan: with level-up (P3.12).
+2. Multiclass spell slots (combined caster level, Pact Magic separate). Plan: P4.3.
+3. Armor penalties: no proficiency with worn armor (disadvantage, no spellcasting) and stealth disadvantage. Plan: P3.10.
+4. Multiclass prerequisites (13 in the relevant abilities). Plan: P3.12.
+5. Plain ability checks as derived values; validation of rolled HP dice (1 to die size); ability score cap exceptions (Primal Champion).

@@ -5,7 +5,7 @@ import { getEffect, type EffectContext } from './registry';
 export interface ResolvedEffects {
   modifiers: Modifier[];
   unarmored: UnarmoredFormula[];
-  hpPerLevel: { label: string; value: number }[];
+  hpPerLevel: { label: string; value: number; classIndex?: string }[];
   jackOfAllTrades: boolean;
   remarkableAthlete: boolean;
   /** Feature indexes that were recognised (the rest are text only). */
@@ -33,7 +33,12 @@ export function resolveEffects(activeIndexes: string[], ctx: EffectContext): Res
     if (!def) continue;
     out.applied.push(index);
     if (def.unarmored) out.unarmored.push(def.unarmored);
-    if (def.hpPerLevel) out.hpPerLevel.push({ label: def.label, value: def.hpPerLevel });
+    if (def.hpPerLevel)
+      out.hpPerLevel.push({
+        label: def.label,
+        value: def.hpPerLevel,
+        ...(def.hpClass && { classIndex: def.hpClass }),
+      });
     if (def.jackOfAllTrades) out.jackOfAllTrades = true;
     if (def.remarkableAthlete) out.remarkableAthlete = true;
     if (def.modifiers) out.modifiers.push(...def.modifiers(ctx));

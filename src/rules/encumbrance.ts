@@ -45,6 +45,8 @@ export interface EncumbranceResult {
   status: EncumbranceStatus;
   /** Feet of speed lost. */
   speedPenalty: number;
+  /** When set, speed is reduced to this many feet (over capacity: push, drag or lift only). */
+  speedLimit: number | null;
   /** Disadvantage on ability checks, attacks and Strength/Dexterity/Constitution saves. */
   disadvantage: boolean;
 }
@@ -74,15 +76,27 @@ export function encumbrance(input: {
   };
 
   if (input.variant === 'off')
-    return { ...base, status: 'none', speedPenalty: 0, disadvantage: false };
+    return { ...base, status: 'none', speedPenalty: 0, speedLimit: null, disadvantage: false };
   if (input.weight > capacity)
-    return { ...base, status: 'overloaded', speedPenalty: 20, disadvantage: true };
+    return { ...base, status: 'overloaded', speedPenalty: 0, speedLimit: 5, disadvantage: false };
   if (input.variant === 'standard')
-    return { ...base, status: 'none', speedPenalty: 0, disadvantage: false };
+    return { ...base, status: 'none', speedPenalty: 0, speedLimit: null, disadvantage: false };
   if (input.weight > heavilyEncumberedAt) {
-    return { ...base, status: 'heavily-encumbered', speedPenalty: 20, disadvantage: true };
+    return {
+      ...base,
+      status: 'heavily-encumbered',
+      speedPenalty: 20,
+      speedLimit: null,
+      disadvantage: true,
+    };
   }
   if (input.weight > encumberedAt)
-    return { ...base, status: 'encumbered', speedPenalty: 10, disadvantage: false };
-  return { ...base, status: 'none', speedPenalty: 0, disadvantage: false };
+    return {
+      ...base,
+      status: 'encumbered',
+      speedPenalty: 10,
+      speedLimit: null,
+      disadvantage: false,
+    };
+  return { ...base, status: 'none', speedPenalty: 0, speedLimit: null, disadvantage: false };
 }

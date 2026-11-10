@@ -74,9 +74,16 @@ function racialChoiceBonus(
   const total: Partial<Record<AbilityKey, number>> = {};
   if (!raceIndex) return total;
   const picked = choices[`race:${raceIndex}:ability`];
-  for (const a of collectStrings(picked)) {
-    if ((ABILITY_KEYS as readonly string[]).includes(a))
-      total[a as AbilityKey] = (total[a as AbilityKey] ?? 0) + 1;
+  const add = (a: string, amount: number) => {
+    if ((ABILITY_KEYS as readonly string[]).includes(a)) {
+      total[a as AbilityKey] = (total[a as AbilityKey] ?? 0) + amount;
+    }
+  };
+  if (picked && typeof picked === 'object' && !Array.isArray(picked)) {
+    for (const [a, amount] of Object.entries(picked))
+      if (typeof amount === 'number') add(a, amount);
+  } else {
+    for (const a of collectStrings(picked)) add(a, 1);
   }
   return total;
 }
@@ -263,6 +270,7 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
   });
   const initiative = applyModifiers(initiativeBase, [
     ...manual('initiative'),
+    ...manual('check:dex'),
     ...fromEffects('initiative'),
   ]);
 
@@ -280,20 +288,24 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
   );
 
   // --- Hit points ---
-  const hpAdds: BreakdownEntry[] = manual('hp_max')
-    .filter((m) => m.op === 'add')
-    .map((m) => ({ label: m.label, value: m.value }));
-  const max = maxHp({
+  const hpBonuses: BreakdownEntry[] = effects.hpPerLevel.map((b) => {
+    const levels = b.classIndex
+      ? classes.filter((c) => c.classIndex === b.classIndex).reduce((sum, c) => sum + c.level, 0)
+      : totalLevel;
+    return { label: `${b.label} x ${levels}`, value: b.value * levels };
+  });
+  const maxBase = maxHp({
     classes: classes.map((c) => ({
       hitDie: lookups.classes.get(c.classIndex)?.hitDie ?? 8,
       level: c.level,
       rolls: c.hpRolls,
     })),
     conMod: mod('con'),
-    bonusPerLevel: effects.hpPerLevel,
-    bonuses: hpAdds,
+    bonuses: hpBonuses,
     override: s.hp.maxOverride,
   });
+  // Manual modifiers (add, set, min) apply on top, in the usual order.
+  const max = applyModifiers(maxBase, manual('hp_max'));
   const hitDice = hitDicePool(
     classes.map((c) => ({
       hitDie: lookups.classes.get(c.classIndex)?.hitDie ?? 8,
@@ -317,8 +329,23 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
   const speedBase = derived([
     { label: race ? `${race.name} base speed` : 'Base speed', value: race?.speed ?? 30 },
   ]);
-  const speedEntries =
-    load.speedPenalty > 0 ? [{ label: 'Encumbrance', value: -load.speedPenalty }] : [];
+  const strengthNeeded = body?.armor?.strMinimum ?? 0;
+  // Dwarves ignore the Strength requirement of heavy armor.
+  const armorTooHeavy = strengthNeeded > abilities.str.score.value && s.raceIndex !== 'dwarf';
+  const speedEntries: BreakdownEntry[] = [
+    ...(armorTooHeavy ? [{ label: `Armor needs Strength ${strengthNeeded}`, value: -10 }] : []),
+    ...(load.speedPenalty > 0 ? [{ label: 'Encumbrance', value: -load.speedPenalty }] : []),
+  ];
+  if (load.speedLimit !== null) {
+    // Over carrying capacity: speed drops to the limit instead of the normal penalties.
+    speedEntries.length = 0;
+    if (speedBase.value > load.speedLimit) {
+      speedEntries.push({
+        label: `Over carrying capacity (${load.speedLimit} ft)`,
+        value: load.speedLimit - speedBase.value,
+      });
+    }
+  }
   const speed = applyModifiers(
     {
       value: speedBase.value + speedEntries.reduce((x, e) => x + e.value, 0),

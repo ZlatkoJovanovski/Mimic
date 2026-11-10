@@ -85,7 +85,7 @@ describe('resolveEffects', () => {
     const r = resolveEffects(['dwarven-toughness', 'draconic-resilience'], ctx());
     expect(r.hpPerLevel).toEqual([
       { label: 'Dwarven Toughness', value: 1 },
-      { label: 'Draconic Resilience', value: 1 },
+      { label: 'Draconic Resilience', value: 1, classIndex: 'sorcerer' },
     ]);
     expect(r.unarmored).toEqual(['draconic']);
   });
