@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -5,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '@/i18n';
 import { DatabaseGate } from '@/db/DatabaseGate';
 import { installIdGenerator } from '@/lib/install-id-generator';
+import { queryClient } from '@/lib/query-client';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/theme/use-theme';
 
@@ -28,7 +30,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
         <DatabaseGate>
-          <ThemedStack />
+          <QueryClientProvider client={queryClient}>
+            <ThemedStack />
+          </QueryClientProvider>
         </DatabaseGate>
       </ThemeProvider>
     </GestureHandlerRootView>

@@ -17,6 +17,13 @@
     "uiKit": "UI kit (dev)",
     "database": "Database (dev)"
   },
+  "characters": {
+    "emptyTitle": "No characters yet",
+    "emptyMessage": "Characters you create will appear here.",
+    "hp": "{{hp}} HP",
+    "delete": "Delete {{name}}",
+    "addTest": "Add test character (dev)"
+  },
   "db": {
     "loading": "Preparing your rules library...",
     "errorTitle": "Could not open the database",
