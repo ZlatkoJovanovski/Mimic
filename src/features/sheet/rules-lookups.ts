@@ -5,6 +5,7 @@ import type { SrdDb } from '@/db/srd/repos/common';
 import { getManyEquipment } from '@/db/srd/repos/equipment';
 import { getBackground, getRace, getSubrace, getTraits } from '@/db/srd/repos/races';
 import type { AbilityKey } from '@/domain/enums';
+import type { WeaponInfo } from '@/rules/attacks';
 import {
   emptyLookups,
   type CharacterSnapshot,
@@ -33,6 +34,24 @@ function equipmentInfo(row: ReturnType<typeof getManyEquipment>[number]): Equipm
           strMinimum: num(a.strMinimum),
         }
       : null,
+    weapon: weaponInfo(row),
+  };
+}
+
+function weaponInfo(row: ReturnType<typeof getManyEquipment>[number]): WeaponInfo | null {
+  const w = rec(row.weapon);
+  if (!isRec(row.weapon) || Object.keys(w).length === 0) return null;
+  const dmg = (v: unknown) => {
+    const d = rec(v);
+    return str(d.dice) ? { dice: str(d.dice), type: str(d.type) } : null;
+  };
+  return {
+    category: str(w.category),
+    melee: w.melee === true,
+    damage: dmg(w.damage),
+    twoHandedDamage: dmg(w.twoHandedDamage),
+    range: { normal: numOrNull(rec(w.range).normal), long: numOrNull(rec(w.range).long) },
+    properties: row.properties ?? [],
   };
 }
 

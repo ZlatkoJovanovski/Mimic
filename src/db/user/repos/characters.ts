@@ -290,3 +290,32 @@ export function duplicateCharacter(
 export function clearActivity(db: UserDb, characterId: string): void {
   db.delete(activityLog).where(eq(activityLog.characterId, characterId)).run();
 }
+
+/** Turn a condition on or off for a character (poisoned, prone, ...). `ref` is e.g. "srd:poisoned". */
+export function setCondition(
+  db: UserDb,
+  characterId: string,
+  conditionRef: string,
+  on: boolean,
+  note = '',
+): void {
+  if (on) {
+    db.insert(characterConditions)
+      .values({ characterId, conditionRef, note, updatedAt: now() })
+      .onConflictDoUpdate({
+        target: [characterConditions.characterId, characterConditions.conditionRef],
+        set: { note, updatedAt: now() },
+      })
+      .run();
+  } else {
+    db.delete(characterConditions)
+      .where(
+        and(
+          eq(characterConditions.characterId, characterId),
+          eq(characterConditions.conditionRef, conditionRef),
+        ),
+      )
+      .run();
+  }
+  db.update(characters).set(touch({})).where(eq(characters.id, characterId)).run();
+}

@@ -19,6 +19,21 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
 }));
 jest.mock('./hooks/use-character-sheet', () => ({ useCharacterSheet: () => mockSheetQuery() }));
+const mockActions = {
+  setHp: jest.fn(),
+  setExhaustion: jest.fn(),
+  setInspiration: jest.fn(),
+  setCondition: jest.fn(),
+};
+jest.mock('./hooks/use-sheet-actions', () => ({ useSheetActions: () => mockActions }));
+jest.mock('@/features/compendium/hooks/use-srd', () => ({
+  useConditions: () => ({
+    data: [
+      { index: 'poisoned', name: 'Poisoned' },
+      { index: 'prone', name: 'Prone' },
+    ],
+  }),
+}));
 
 const lookups = emptyLookups();
 lookups.classes.set('fighter', {
@@ -35,6 +50,7 @@ lookups.equipment.set('chain-mail', {
   category: 'armor',
   weight: 55,
   armor: { name: 'Chain Mail', category: 'Heavy', base: 16, dexBonus: false, maxBonus: null },
+  weapon: null,
 });
 
 const snapshot: CharacterSnapshot = {
@@ -68,6 +84,11 @@ const snapshot: CharacterSnapshot = {
 };
 const sheet = deriveCharacter(snapshot, lookups);
 
+const aggregate = (over: Record<string, unknown> = {}) => ({
+  character: { deathSuccess: 0, deathFail: 0, exhaustion: 0, inspiration: 0, ...over },
+  conditions: [{ conditionRef: 'srd:poisoned' }],
+});
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams = { id: 'c1' };
@@ -77,7 +98,7 @@ beforeEach(() => {
       sheet,
       raceName: 'Human',
       classLine: 'Fighter 1',
-      aggregate: {},
+      aggregate: aggregate(),
       snapshot,
       subclassNames: [],
     },
@@ -147,5 +168,45 @@ describe('Character sheet', () => {
     mockSheetQuery.mockReturnValue({ isPending: false, data: null });
     await renderWithTheme(<CharacterSheet />);
     expect(screen.getByText('Character not found')).toBeTruthy();
+  });
+});
+
+describe('Combat tab', () => {
+  beforeEach(() => {
+    mockParams = { id: 'c1', tab: 'combat' };
+  });
+
+  it('shows hit points, the unarmed strike and the conditions', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.getByLabelText('Hit points 9 of 12')).toBeTruthy();
+    expect(screen.getByText('Unarmed strike')).toBeTruthy();
+    expect(screen.getByText('1 + 3 bludgeoning')).toBeTruthy();
+    expect(screen.getByLabelText('Poisoned').props.accessibilityState.selected).toBe(true);
+    expect(screen.getByLabelText('Prone').props.accessibilityState.selected).toBe(false);
+  });
+
+  it('damage goes through the HP rules and is saved', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.changeText(screen.getByLabelText('Amount'), '4');
+    await fireEvent.press(screen.getByLabelText('Damage'));
+    expect(mockActions.setHp).toHaveBeenCalledWith({
+      current: 5,
+      temp: 0,
+      max: 12,
+      deathSuccess: 0,
+      deathFail: 0,
+    });
+  });
+
+  it('toggles conditions, exhaustion and inspiration', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('Prone'));
+    expect(mockActions.setCondition).toHaveBeenCalledWith('srd:prone', true);
+    await fireEvent.press(screen.getByLabelText('Poisoned'));
+    expect(mockActions.setCondition).toHaveBeenCalledWith('srd:poisoned', false);
+    await fireEvent.press(screen.getByLabelText('Increase Exhaustion'));
+    expect(mockActions.setExhaustion).toHaveBeenCalledWith(1);
+    await fireEvent.press(screen.getByLabelText('Inspiration'));
+    expect(mockActions.setInspiration).toHaveBeenCalledWith(true);
   });
 });

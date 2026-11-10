@@ -50,6 +50,7 @@ const archery: EffectDef = {
       value: 2,
       label: 'Fighting Style: Archery',
       note: 'ranged weapon attacks',
+      appliesTo: 'ranged',
     },
   ],
 };
@@ -63,6 +64,7 @@ const dueling: EffectDef = {
       value: 2,
       label: 'Fighting Style: Dueling',
       note: 'one-handed melee, no other weapon',
+      appliesTo: 'dueling',
     },
   ],
 };

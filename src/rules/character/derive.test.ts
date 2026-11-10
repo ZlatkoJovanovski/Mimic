@@ -483,6 +483,71 @@ describe('choices, modifiers and edge cases', () => {
     expect(at(m('min', 5))).toBe(12);
   });
 
+  it('derives weapon attacks for equipped weapons plus an unarmed strike', () => {
+    const s: CharacterSnapshot = {
+      ...fighter(),
+      choices: { 'class:fighter:1:fighting-style': ['fighter-fighting-style-dueling'] },
+      inventory: [
+        {
+          itemIndex: 'longsword',
+          name: 'Longsword',
+          quantity: 1,
+          weightEach: null,
+          equipped: true,
+          attuned: false,
+        },
+        {
+          itemIndex: 'shield',
+          name: 'Shield',
+          quantity: 1,
+          weightEach: null,
+          equipped: true,
+          attuned: false,
+        },
+        {
+          itemIndex: 'longbow',
+          name: 'Longbow',
+          quantity: 1,
+          weightEach: null,
+          equipped: false,
+          attuned: false,
+        },
+      ],
+    };
+    const sheet = derive(s); // Human fighter: Str 16 (+3), Dex 14 (+2), proficiency +2
+    expect(sheet.attacks.map((a) => a.name)).toEqual(['Longsword', 'Unarmed strike']);
+    const sword = sheet.attacks[0]!;
+    expect(sword.attackBonus.value).toBe(5);
+    expect(sword).toMatchObject({
+      damageDice: '1d8',
+      damageType: 'slashing',
+      versatileDice: '1d10',
+      proficient: true,
+    });
+    expect(sword.damageBonus.value).toBe(5); // Str +3, Dueling +2 (one weapon, shield allowed)
+    expect(sheet.attacks[1]!.attackBonus.value).toBe(5);
+  });
+
+  it('Archery applies to a bow but Dueling does not', () => {
+    const s: CharacterSnapshot = {
+      ...fighter(),
+      choices: { 'class:fighter:1:fighting-style': ['fighter-fighting-style-archery'] },
+      inventory: [
+        {
+          itemIndex: 'longbow',
+          name: 'Longbow',
+          quantity: 1,
+          weightEach: null,
+          equipped: true,
+          attuned: false,
+        },
+      ],
+    };
+    const bow = derive(s).attacks[0]!;
+    expect(bow).toMatchObject({ ability: 'dex', ranged: true, range: '150/600 ft.' });
+    expect(bow.attackBonus.value).toBe(2 + 2 + 2); // Dex +2, proficiency +2, Archery +2
+  });
+
   it('warns about unknown records instead of crashing', () => {
     const s: CharacterSnapshot = {
       ...fighter(),

@@ -2,6 +2,7 @@ import type { AbilityKey } from '@/domain/enums';
 import { ABILITY_KEYS } from '@/domain/enums';
 
 import { abilityModifier } from '../abilities';
+import { unarmedStrike, weaponAttack, type DerivedAttack } from '../attacks';
 import { armorClass } from '../armor-class';
 import { resolveEffects } from '../effects/apply';
 import { hasEffect } from '../effects/registry';
@@ -354,6 +355,23 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     [...fromEffects('speed'), ...manual('speed')],
   );
 
+  // --- Attacks: each equipped weapon, plus an unarmed strike ---
+  const attackMods = [...fromEffects('attack', 'damage'), ...manual('attack'), ...manual('damage')];
+  const equippedWeapons = equipped.filter((e) => e.weapon);
+  const attacks: DerivedAttack[] = equippedWeapons.map((e) =>
+    weaponAttack({
+      name: e.name,
+      itemIndex: e.index,
+      weapon: e.weapon!,
+      abilityMods: mods,
+      proficiencyBonus: pb,
+      weaponProficiencies: [...fixed.weapons],
+      modifiers: attackMods,
+      equippedWeaponCount: equippedWeapons.length,
+    }),
+  );
+  attacks.push(unarmedStrike(mod('str'), pb, attackMods));
+
   // --- Spellcasting (one entry per spellcasting class) ---
   const spellcasting: DerivedSpellcasting[] = [];
   for (const c of classes) {
@@ -392,6 +410,7 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     hp: { max, current: s.hp.current, temp: s.hp.temp },
     hitDice,
     spellcasting,
+    attacks,
     proficiencies: {
       armor: [...fixed.armor],
       weapons: [...fixed.weapons],

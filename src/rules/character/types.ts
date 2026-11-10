@@ -5,6 +5,7 @@
 import type { AbilityKey } from '@/domain/enums';
 
 import type { ArmorInfo } from '../armor-class';
+import type { DerivedAttack, WeaponInfo } from '../attacks';
 import type { Coins, EncumbranceResult, EncumbranceVariant } from '../encumbrance';
 import type { Modifier } from '../modifiers';
 import type { Derived, ProficiencyLevel } from '../types';
@@ -109,6 +110,7 @@ export interface EquipmentInfo {
   category: string;
   weight: number | null;
   armor: (ArmorInfo & { strMinimum?: number }) | null;
+  weapon: WeaponInfo | null;
 }
 
 export interface ClassLevelInfo {
@@ -181,6 +183,8 @@ export interface DerivedSheet {
   hp: { max: Derived; current: number; temp: number };
   hitDice: { die: number; count: number }[];
   spellcasting: DerivedSpellcasting[];
+  /** Weapon attacks for equipped weapons, plus an unarmed strike. */
+  attacks: DerivedAttack[];
   proficiencies: {
     armor: string[];
     weapons: string[];

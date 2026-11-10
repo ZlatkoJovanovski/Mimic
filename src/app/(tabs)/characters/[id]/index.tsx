@@ -13,7 +13,16 @@ import {
   SheetHeader,
   SkillsList,
 } from '@/features/sheet/components/SheetParts';
+import { HpCard } from '@/features/sheet/components/HpCard';
+import {
+  AttacksList,
+  ConditionsEditor,
+  ExhaustionStepper,
+  InspirationToggle,
+} from '@/features/sheet/components/CombatParts';
+import { useConditions } from '@/features/compendium/hooks/use-srd';
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
+import { useSheetActions } from '@/features/sheet/hooks/use-sheet-actions';
 import { SHEET_TABS, parseTab, type SheetTab } from '@/features/sheet/tabs';
 import { useT } from '@/i18n';
 
@@ -23,6 +32,8 @@ export default function CharacterSheet() {
   const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
   const tab = parseTab(tabParam);
   const { data, isPending } = useCharacterSheet(id);
+  const actions = useSheetActions(id);
+  const conditions = useConditions();
   const [target, setTarget] = useState<BreakdownTarget | null>(null);
 
   if (isPending) return <Screen>{null}</Screen>;
@@ -77,7 +88,41 @@ export default function CharacterSheet() {
           </>
         ) : null}
 
-        {tab !== 'overview' && tab !== 'skills' ? (
+        {tab === 'combat' ? (
+          <>
+            <HpCard
+              state={{
+                current: sheet.hp.current,
+                temp: sheet.hp.temp,
+                max: sheet.hp.max.value,
+                deathSuccess: data.aggregate.character.deathSuccess,
+                deathFail: data.aggregate.character.deathFail,
+              }}
+              onChange={actions.setHp}
+            />
+            <Text variant="title" accessibilityRole="header">
+              {t('combat.attacks')}
+            </Text>
+            <AttacksList attacks={sheet.attacks} />
+            <Text variant="title" accessibilityRole="header">
+              {t('combat.conditions')}
+            </Text>
+            <ConditionsEditor
+              conditions={(conditions.data ?? []).map((c) => ({ index: c.index, name: c.name }))}
+              active={data.aggregate.conditions.map((c) => c.conditionRef)}
+              onToggle={actions.setCondition}
+            />
+            <ExhaustionStepper
+              level={data.aggregate.character.exhaustion}
+              onChange={actions.setExhaustion}
+            />
+            <InspirationToggle
+              on={data.aggregate.character.inspiration === 1}
+              onChange={actions.setInspiration}
+            />
+          </>
+        ) : null}
+        {tab !== 'overview' && tab !== 'skills' && tab !== 'combat' ? (
           <EmptyState title={t(`sheet.tabs.${tab}`)} message={t('sheet.comingSoon')} />
         ) : null}
       </Screen>

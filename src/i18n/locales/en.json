@@ -112,6 +112,38 @@
     "documentLine": "{{publisher}}, {{year}}. Licence: {{licence}}.",
     "modified": "Content was reformatted for this app."
   },
+  "combat": {
+    "amount": "Amount",
+    "damage": "Damage",
+    "heal": "Heal",
+    "tempHp": "Set temporary HP",
+    "tempShort": "+{{temp}} temp",
+    "deathSaves": "Death saving throws",
+    "successes": "Successes",
+    "failures": "Failures",
+    "status": {
+      "dying": "Dying",
+      "stable": "Stable",
+      "dead": "Dead"
+    },
+    "attacks": "Attacks",
+    "roll": "Roll",
+    "rollSoon": "dice roller coming soon",
+    "toHit": "{{bonus}} to hit",
+    "versatile": "two-handed {{dice}}",
+    "conditions": "Conditions",
+    "exhaustion": "Exhaustion",
+    "exhaustionNone": "No exhaustion.",
+    "exhaustionLevel": {
+      "1": "Level 1: disadvantage on ability checks.",
+      "2": "Level 2: speed halved.",
+      "3": "Level 3: disadvantage on attack rolls and saving throws.",
+      "4": "Level 4: hit point maximum halved.",
+      "5": "Level 5: speed reduced to 0.",
+      "6": "Level 6: death."
+    },
+    "inspiration": "Inspiration"
+  },
   "sheet": {
     "hp": "HP",
     "hpOfMax": "Hit points {{current}} of {{max}}",

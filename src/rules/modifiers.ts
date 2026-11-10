@@ -14,6 +14,8 @@ export interface Modifier {
   label: string;
   /** Free text shown next to the value when the bonus only applies sometimes. */
   note?: string;
+  /** Only applies to some attacks: "ranged", "melee" or "dueling" (one-handed melee, no other weapon). */
+  appliesTo?: 'ranged' | 'melee' | 'dueling';
   active?: boolean;
 }
 
