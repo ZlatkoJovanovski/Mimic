@@ -1,0 +1,116 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "athletics",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "survival",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "shield",
+        "name": "Shield",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": null,
+    "backgroundIndex": null,
+    "name": "Grask",
+    "raceIndex": "half-orc",
+    "abilities": {
+      "str": 15,
+      "dex": 14,
+      "con": 13,
+      "int": 8,
+      "wis": 12,
+      "cha": 10
+    },
+    "classes": [
+      {
+        "classIndex": "barbarian",
+        "subclassIndex": "berserker",
+        "level": 3,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 3,
+    "pb": 2,
+    "abilities": {
+      "str": [17, 3],
+      "dex": [14, 2],
+      "con": [14, 2],
+      "int": [8, -1],
+      "wis": [12, 1],
+      "cha": [10, 0]
+    },
+    "saves": {
+      "str": 5,
+      "dex": 2,
+      "con": 4,
+      "int": -1,
+      "wis": 1,
+      "cha": 0
+    },
+    "skills": {
+      "acrobatics": 2,
+      "animal-handling": 1,
+      "arcana": -1,
+      "athletics": 5,
+      "deception": 0,
+      "history": -1,
+      "insight": 1,
+      "intimidation": 2,
+      "investigation": -1,
+      "medicine": 1,
+      "nature": -1,
+      "perception": 1,
+      "performance": 0,
+      "persuasion": 0,
+      "religion": -1,
+      "sleight-of-hand": 2,
+      "stealth": 2,
+      "survival": 3
+    },
+    "initiative": 2,
+    "passivePerception": 11,
+    "ac": 16,
+    "speed": 30,
+    "hp": 32,
+    "hitDice": [[12, 3]],
+    "spellcasting": [],
+    "encumbrance": "none"
+  }
+}

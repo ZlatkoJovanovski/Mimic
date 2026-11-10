@@ -1,0 +1,125 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "athletics",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "survival",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "leather-armor",
+        "name": "Leather Armor",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": "hill-dwarf",
+    "backgroundIndex": null,
+    "name": "Durgan",
+    "raceIndex": "dwarf",
+    "abilities": {
+      "str": 15,
+      "dex": 10,
+      "con": 14,
+      "int": 13,
+      "wis": 10,
+      "cha": 8
+    },
+    "classes": [
+      {
+        "classIndex": "fighter",
+        "subclassIndex": null,
+        "level": 2,
+        "hpRolls": []
+      },
+      {
+        "classIndex": "wizard",
+        "subclassIndex": null,
+        "level": 1,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 3,
+    "pb": 2,
+    "abilities": {
+      "str": [15, 2],
+      "dex": [10, 0],
+      "con": [16, 3],
+      "int": [13, 1],
+      "wis": [11, 0],
+      "cha": [8, -1]
+    },
+    "saves": {
+      "str": 4,
+      "dex": 0,
+      "con": 5,
+      "int": 1,
+      "wis": 0,
+      "cha": -1
+    },
+    "skills": {
+      "acrobatics": 0,
+      "animal-handling": 0,
+      "arcana": 1,
+      "athletics": 4,
+      "deception": -1,
+      "history": 1,
+      "insight": 0,
+      "intimidation": -1,
+      "investigation": 1,
+      "medicine": 0,
+      "nature": 1,
+      "perception": 0,
+      "performance": -1,
+      "persuasion": -1,
+      "religion": 1,
+      "sleight-of-hand": 0,
+      "stealth": 0,
+      "survival": 2
+    },
+    "initiative": 0,
+    "passivePerception": 10,
+    "ac": 11,
+    "speed": 25,
+    "hp": 32,
+    "hitDice": [
+      [10, 2],
+      [6, 1]
+    ],
+    "spellcasting": [["wizard", 11, 3]],
+    "encumbrance": "none"
+  }
+}

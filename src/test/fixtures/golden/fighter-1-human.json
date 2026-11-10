@@ -1,0 +1,134 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "athletics",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "perception",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "chain-mail",
+        "name": "Chain Mail",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      },
+      {
+        "itemIndex": "shield",
+        "name": "Shield",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      },
+      {
+        "itemIndex": "longsword",
+        "name": "Longsword",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": false,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {
+      "class:fighter:1:fighting-style": ["fighter-fighting-style-defense"]
+    },
+    "subraceIndex": null,
+    "backgroundIndex": "acolyte",
+    "name": "Brannoc",
+    "raceIndex": "human",
+    "abilities": {
+      "str": 15,
+      "dex": 13,
+      "con": 14,
+      "int": 10,
+      "wis": 12,
+      "cha": 8
+    },
+    "classes": [
+      {
+        "classIndex": "fighter",
+        "subclassIndex": null,
+        "level": 1,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 1,
+    "pb": 2,
+    "abilities": {
+      "str": [16, 3],
+      "dex": [14, 2],
+      "con": [15, 2],
+      "int": [11, 0],
+      "wis": [13, 1],
+      "cha": [9, -1]
+    },
+    "saves": {
+      "str": 5,
+      "dex": 2,
+      "con": 4,
+      "int": 0,
+      "wis": 1,
+      "cha": -1
+    },
+    "skills": {
+      "acrobatics": 2,
+      "animal-handling": 1,
+      "arcana": 0,
+      "athletics": 5,
+      "deception": -1,
+      "history": 0,
+      "insight": 3,
+      "intimidation": -1,
+      "investigation": 0,
+      "medicine": 1,
+      "nature": 0,
+      "perception": 3,
+      "performance": -1,
+      "persuasion": -1,
+      "religion": 2,
+      "sleight-of-hand": 2,
+      "stealth": 2,
+      "survival": 1
+    },
+    "initiative": 2,
+    "passivePerception": 13,
+    "ac": 19,
+    "speed": 30,
+    "hp": 12,
+    "hitDice": [[10, 1]],
+    "spellcasting": [],
+    "encumbrance": "none"
+  }
+}

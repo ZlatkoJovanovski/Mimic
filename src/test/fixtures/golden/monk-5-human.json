@@ -1,0 +1,107 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "acrobatics",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "insight",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": null,
+    "backgroundIndex": null,
+    "name": "Sen",
+    "raceIndex": "human",
+    "abilities": {
+      "str": 10,
+      "dex": 16,
+      "con": 12,
+      "int": 8,
+      "wis": 14,
+      "cha": 8
+    },
+    "classes": [
+      {
+        "classIndex": "monk",
+        "subclassIndex": "open-hand",
+        "level": 5,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 5,
+    "pb": 3,
+    "abilities": {
+      "str": [11, 0],
+      "dex": [17, 3],
+      "con": [13, 1],
+      "int": [9, -1],
+      "wis": [15, 2],
+      "cha": [9, -1]
+    },
+    "saves": {
+      "str": 3,
+      "dex": 6,
+      "con": 1,
+      "int": -1,
+      "wis": 2,
+      "cha": -1
+    },
+    "skills": {
+      "acrobatics": 6,
+      "animal-handling": 2,
+      "arcana": -1,
+      "athletics": 0,
+      "deception": -1,
+      "history": -1,
+      "insight": 5,
+      "intimidation": -1,
+      "investigation": -1,
+      "medicine": 2,
+      "nature": -1,
+      "perception": 2,
+      "performance": -1,
+      "persuasion": -1,
+      "religion": -1,
+      "sleight-of-hand": 3,
+      "stealth": 3,
+      "survival": 2
+    },
+    "initiative": 3,
+    "passivePerception": 12,
+    "ac": 15,
+    "speed": 40,
+    "hp": 33,
+    "hitDice": [[8, 5]],
+    "spellcasting": [],
+    "encumbrance": "none"
+  }
+}

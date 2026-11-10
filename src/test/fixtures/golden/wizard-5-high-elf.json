@@ -1,0 +1,116 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "arcana",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "history",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "dagger",
+        "name": "Dagger",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": "high-elf",
+    "backgroundIndex": null,
+    "name": "Aelindra",
+    "raceIndex": "elf",
+    "abilities": {
+      "str": 8,
+      "dex": 14,
+      "con": 13,
+      "int": 15,
+      "wis": 12,
+      "cha": 10
+    },
+    "classes": [
+      {
+        "classIndex": "wizard",
+        "subclassIndex": "evocation",
+        "level": 5,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 5,
+    "pb": 3,
+    "abilities": {
+      "str": [8, -1],
+      "dex": [16, 3],
+      "con": [13, 1],
+      "int": [16, 3],
+      "wis": [12, 1],
+      "cha": [10, 0]
+    },
+    "saves": {
+      "str": -1,
+      "dex": 3,
+      "con": 1,
+      "int": 6,
+      "wis": 4,
+      "cha": 0
+    },
+    "skills": {
+      "acrobatics": 3,
+      "animal-handling": 1,
+      "arcana": 6,
+      "athletics": -1,
+      "deception": 0,
+      "history": 6,
+      "insight": 1,
+      "intimidation": 0,
+      "investigation": 3,
+      "medicine": 1,
+      "nature": 3,
+      "perception": 4,
+      "performance": 0,
+      "persuasion": 0,
+      "religion": 3,
+      "sleight-of-hand": 3,
+      "stealth": 3,
+      "survival": 1
+    },
+    "initiative": 3,
+    "passivePerception": 14,
+    "ac": 13,
+    "speed": 30,
+    "hp": 27,
+    "hitDice": [[6, 5]],
+    "spellcasting": [["wizard", 14, 6]],
+    "encumbrance": "none"
+  }
+}

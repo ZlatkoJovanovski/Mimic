@@ -47,7 +47,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 - [x] P3.1 Rules: core derivations
 - [x] P3.2 Rules: modifiers and effects registry
-- [ ] P3.3 Rules: deriveCharacter and golden characters
+- [x] P3.3 Rules: deriveCharacter and golden characters
 - [ ] P3.4 Character list
 - [ ] P3.5 Creation draft store and schemas
 - [ ] P3.6 Wizard: basics, race and class
