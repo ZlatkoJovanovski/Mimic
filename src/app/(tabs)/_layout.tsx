@@ -19,7 +19,7 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf="dice.fill" md="casino" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="compendium">
-        <NativeTabs.Trigger.Label>{t('tabs.compendium')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t('tabs.compendiumShort')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="book.fill" md="menu_book" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="more">
