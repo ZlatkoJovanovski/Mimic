@@ -1,0 +1,197 @@
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/components/ui/Text';
+import { ABILITY_KEYS } from '@/domain/enums';
+import { formatModifier } from '@/features/compendium/format';
+import { useT } from '@/i18n';
+import { refLabel } from '@/lib/ref-label';
+import type { DerivedSheet } from '@/rules/character/types';
+import { ABILITY_NAMES } from '@/rules/types';
+import type { Theme } from '@/theme/tokens';
+import { useStyles } from '@/theme/use-styles';
+
+import type { BreakdownTarget } from './BreakdownSheet';
+import { StatPill } from './StatPill';
+
+type Open = (target: BreakdownTarget) => void;
+
+const makeStyles = (t: Theme) =>
+  StyleSheet.create({
+    pills: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space.sm },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space.sm },
+    ability: {
+      width: '31.5%',
+      minHeight: 92,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 2,
+      borderRadius: t.radius.md,
+      borderWidth: 1,
+      borderColor: t.colors.border,
+      backgroundColor: t.colors.surfaceAlt,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: t.space.md,
+      minHeight: t.minTouch,
+      paddingVertical: t.space.xs,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: t.colors.border,
+    },
+    mark: { width: 20, textAlign: 'center' },
+    rowName: { flex: 1 },
+    pressed: { backgroundColor: t.colors.surfaceAlt },
+  });
+
+/** The headline numbers: HP, AC, speed, initiative, proficiency bonus, passive perception. */
+export function SheetHeader({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+  const t = useT();
+  const styles = useStyles(makeStyles);
+  return (
+    <View style={styles.pills}>
+      <StatPill
+        label={t('sheet.hp')}
+        value={`${sheet.hp.current}/${sheet.hp.max.value}`}
+        accessibilityLabel={t('sheet.hpOfMax', {
+          current: sheet.hp.current,
+          max: sheet.hp.max.value,
+        })}
+        onPress={() => open({ title: t('sheet.hpMax'), value: sheet.hp.max })}
+      />
+      <StatPill
+        label={t('sheet.ac')}
+        value={String(sheet.armorClass.value)}
+        onPress={() => open({ title: t('sheet.armorClass'), value: sheet.armorClass })}
+      />
+      <StatPill
+        label={t('sheet.speed')}
+        value={`${sheet.speed.value} ft`}
+        onPress={() => open({ title: t('sheet.speed'), value: sheet.speed, unit: 'ft' })}
+      />
+      <StatPill
+        label={t('sheet.initiative')}
+        value={formatModifier(sheet.initiative.value)}
+        onPress={() =>
+          open({ title: t('sheet.initiative'), value: sheet.initiative, signed: true })
+        }
+      />
+      <StatPill
+        label={t('sheet.proficiency')}
+        value={formatModifier(sheet.proficiencyBonus.value)}
+        onPress={() =>
+          open({ title: t('sheet.proficiencyBonus'), value: sheet.proficiencyBonus, signed: true })
+        }
+      />
+      <StatPill
+        label={t('sheet.passivePerception')}
+        value={String(sheet.passivePerception)}
+        onPress={() =>
+          open({
+            title: t('sheet.passivePerception'),
+            value: {
+              value: sheet.passivePerception,
+              breakdown: [
+                { label: t('sheet.ten'), value: 10 },
+                ...sheet.skills.perception!.breakdown,
+              ],
+            },
+          })
+        }
+      />
+    </View>
+  );
+}
+
+/** Six ability cards: modifier large, score small. */
+export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+  const styles = useStyles(makeStyles);
+  return (
+    <View style={styles.grid}>
+      {ABILITY_KEYS.map((a) => {
+        const ab = sheet.abilities[a];
+        return (
+          <Pressable
+            key={a}
+            accessibilityRole="button"
+            accessibilityLabel={`${ABILITY_NAMES[a]} ${ab.score.value}, modifier ${formatModifier(ab.modifier)}`}
+            onPress={() => open({ title: `${ABILITY_NAMES[a]} score`, value: ab.score })}
+            style={({ pressed }) => [styles.ability, pressed && styles.pressed]}
+          >
+            <Text variant="label" tone="muted">
+              {a.toUpperCase()}
+            </Text>
+            <Text variant="display">{formatModifier(ab.modifier)}</Text>
+            <Text variant="label" tone="muted">
+              {ab.score.value}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const MARK = { none: '○', proficient: '●', expertise: '◉' } as const;
+
+/** Saving throws with proficiency marks. */
+export function SavesList({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+  const styles = useStyles(makeStyles);
+  const t = useT();
+  return (
+    <View>
+      {ABILITY_KEYS.map((a) => {
+        const s = sheet.saves[a];
+        return (
+          <Pressable
+            key={a}
+            accessibilityRole="button"
+            accessibilityLabel={`${ABILITY_NAMES[a]} saving throw ${formatModifier(s.value)}${s.proficient ? ', proficient' : ''}`}
+            onPress={() =>
+              open({ title: `${ABILITY_NAMES[a]} ${t('sheet.save')}`, value: s, signed: true })
+            }
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+          >
+            <Text style={styles.mark} accessibilityElementsHidden>
+              {s.proficient ? MARK.proficient : MARK.none}
+            </Text>
+            <Text style={styles.rowName}>{ABILITY_NAMES[a]}</Text>
+            <Text>{formatModifier(s.value)}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** All 18 skills with their ability, proficiency mark and bonus. */
+export function SkillsList({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+  const styles = useStyles(makeStyles);
+  const t = useT();
+  return (
+    <View>
+      {Object.entries(sheet.skills)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([key, s]) => (
+          <Pressable
+            key={key}
+            accessibilityRole="button"
+            accessibilityLabel={`${refLabel(key)} ${formatModifier(s.value)}${s.level === 'none' ? '' : `, ${s.level}`}`}
+            onPress={() => open({ title: refLabel(key), value: s, signed: true })}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+          >
+            <Text style={styles.mark} accessibilityElementsHidden>
+              {MARK[s.level]}
+            </Text>
+            <View style={styles.rowName}>
+              <Text>{refLabel(key)}</Text>
+              <Text variant="label" tone="muted">
+                {s.ability.toUpperCase()} · {t('sheet.passive', { value: s.passive })}
+              </Text>
+            </View>
+            <Text>{formatModifier(s.value)}</Text>
+          </Pressable>
+        ))}
+    </View>
+  );
+}

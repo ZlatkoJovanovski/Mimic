@@ -1,0 +1,151 @@
+import '@/i18n';
+
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import CharacterSheet from '@/app/(tabs)/characters/[id]';
+import { deriveCharacter } from '@/rules/character/derive';
+import { emptyLookups, type CharacterSnapshot } from '@/rules/character/types';
+import { renderWithTheme } from '@/test/render';
+
+import { parseTab } from './tabs';
+
+const mockSetParams = jest.fn();
+let mockParams: { id: string; tab?: string } = { id: 'c1' };
+const mockSheetQuery = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useLocalSearchParams: () => mockParams,
+  useRouter: () => ({ setParams: mockSetParams }),
+  Stack: { Screen: () => null },
+}));
+jest.mock('./hooks/use-character-sheet', () => ({ useCharacterSheet: () => mockSheetQuery() }));
+
+const lookups = emptyLookups();
+lookups.classes.set('fighter', {
+  index: 'fighter',
+  name: 'Fighter',
+  hitDie: 10,
+  savingThrows: ['str', 'con'],
+  proficiencyIndexes: ['saving-throw-str', 'saving-throw-con'],
+  spellcastingAbility: null,
+});
+lookups.equipment.set('chain-mail', {
+  index: 'chain-mail',
+  name: 'Chain Mail',
+  category: 'armor',
+  weight: 55,
+  armor: { name: 'Chain Mail', category: 'Heavy', base: 16, dexBonus: false, maxBonus: null },
+});
+
+const snapshot: CharacterSnapshot = {
+  name: 'Brannoc',
+  raceIndex: null,
+  subraceIndex: null,
+  backgroundIndex: null,
+  customBackground: null,
+  abilities: { str: 16, dex: 14, con: 15, int: 10, wis: 12, cha: 8 },
+  classes: [{ classIndex: 'fighter', subclassIndex: null, level: 1, hpRolls: [] }],
+  choices: {},
+  proficiencies: [
+    { kind: 'skill', ref: 'athletics', level: 'proficient', source: 'class' },
+    { kind: 'skill', ref: 'stealth', level: 'expertise', source: 'custom' },
+  ],
+  modifiers: [{ target: 'ac', op: 'add', value: 1, label: 'Ring of Protection', active: true }],
+  inventory: [
+    {
+      itemIndex: 'chain-mail',
+      name: 'Chain Mail',
+      quantity: 1,
+      weightEach: null,
+      equipped: true,
+      attuned: false,
+    },
+  ],
+  coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
+  hp: { current: 9, temp: 0, maxOverride: null },
+  xp: 0,
+  settings: { encumbranceVariant: 'standard', coinWeight: false },
+};
+const sheet = deriveCharacter(snapshot, lookups);
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParams = { id: 'c1' };
+  mockSheetQuery.mockReturnValue({
+    isPending: false,
+    data: {
+      sheet,
+      raceName: 'Human',
+      classLine: 'Fighter 1',
+      aggregate: {},
+      snapshot,
+      subclassNames: [],
+    },
+  });
+});
+
+describe('parseTab', () => {
+  it('falls back to the overview for unknown values', () => {
+    expect(parseTab('skills')).toBe('skills');
+    expect(parseTab(['combat', 'x'])).toBe('combat');
+    expect(parseTab('nope')).toBe('overview');
+    expect(parseTab(undefined)).toBe('overview');
+  });
+});
+
+describe('Character sheet', () => {
+  it('shows the headline numbers, ability scores and saving throws', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.getByText('Brannoc')).toBeTruthy();
+    expect(screen.getByText('Human Fighter 1')).toBeTruthy();
+    expect(screen.getByLabelText('Hit points 9 of 12')).toBeTruthy();
+    expect(screen.getByLabelText('AC 17')).toBeTruthy(); // chain mail 16 (heavy armor ignores Dex) + ring 1
+    expect(screen.getByLabelText('Strength 16, modifier +3')).toBeTruthy();
+    expect(screen.getByLabelText('Strength saving throw +5, proficient')).toBeTruthy();
+    expect(screen.getByLabelText('Dexterity saving throw +2')).toBeTruthy();
+  });
+
+  it('every number opens its breakdown', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('AC 17'));
+    expect(screen.getByText('Armor class')).toBeTruthy();
+    expect(screen.getByText('Chain Mail')).toBeTruthy();
+    expect(screen.getByText('Ring of Protection')).toBeTruthy();
+    expect(screen.getByLabelText('Total 17')).toBeTruthy();
+  });
+
+  it('shows the ability score breakdown and the saving throw breakdown', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('Strength 16, modifier +3'));
+    expect(screen.getByText('Strength score')).toBeTruthy();
+    expect(screen.getByText('Base score')).toBeTruthy();
+    expect(screen.getByLabelText('Total 16')).toBeTruthy();
+  });
+
+  it('switches tabs through the tab parameter and lists every skill', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('Skills'));
+    expect(mockSetParams).toHaveBeenCalledWith({ tab: 'skills' });
+
+    mockParams = { id: 'c1', tab: 'skills' };
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.getAllByText('Athletics').length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Athletics +5, proficient')).toBeTruthy();
+    expect(screen.getByLabelText('Stealth +6, expertise')).toBeTruthy(); // Dex +2, expertise +4
+    expect(screen.getByLabelText('Perception +1')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Stealth +6, expertise'));
+    expect(screen.getByText('Expertise')).toBeTruthy();
+  });
+
+  it('shows a coming-soon message for tabs that are not built yet', async () => {
+    mockParams = { id: 'c1', tab: 'notes' };
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.getByText('This tab is coming soon.')).toBeTruthy();
+  });
+
+  it('shows a message when the character does not exist', async () => {
+    mockSheetQuery.mockReturnValue({ isPending: false, data: null });
+    await renderWithTheme(<CharacterSheet />);
+    expect(screen.getByText('Character not found')).toBeTruthy();
+  });
+});

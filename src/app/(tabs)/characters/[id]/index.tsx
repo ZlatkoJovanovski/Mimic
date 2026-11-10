@@ -1,1 +1,87 @@
-export { Placeholder as default } from '@/components/Placeholder';
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Screen } from '@/components/ui/Screen';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { Text } from '@/components/ui/Text';
+import { BreakdownSheet, type BreakdownTarget } from '@/features/sheet/components/BreakdownSheet';
+import {
+  AbilityGrid,
+  SavesList,
+  SheetHeader,
+  SkillsList,
+} from '@/features/sheet/components/SheetParts';
+import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
+import { SHEET_TABS, parseTab, type SheetTab } from '@/features/sheet/tabs';
+import { useT } from '@/i18n';
+
+export default function CharacterSheet() {
+  const t = useT();
+  const router = useRouter();
+  const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
+  const tab = parseTab(tabParam);
+  const { data, isPending } = useCharacterSheet(id);
+  const [target, setTarget] = useState<BreakdownTarget | null>(null);
+
+  if (isPending) return <Screen>{null}</Screen>;
+  if (!data) {
+    return (
+      <Screen>
+        <EmptyState title={t('sheet.notFound')} message={t('sheet.notFoundMessage')} />
+      </Screen>
+    );
+  }
+
+  const { sheet } = data;
+  const subtitle = [data.raceName, data.classLine].filter(Boolean).join(' ');
+
+  return (
+    <>
+      <Stack.Screen options={{ title: sheet.name }} />
+      <Screen>
+        <View>
+          <Text variant="title" accessibilityRole="header">
+            {sheet.name}
+          </Text>
+          <Text tone="muted">{subtitle}</Text>
+        </View>
+
+        <SegmentedControl<SheetTab>
+          options={SHEET_TABS.map((value) => ({ value, label: t(`sheet.tabs.${value}`) }))}
+          value={tab}
+          onChange={(next) => router.setParams({ tab: next })}
+        />
+
+        {tab === 'overview' ? (
+          <>
+            <SheetHeader sheet={sheet} open={setTarget} />
+            <Text variant="title" accessibilityRole="header">
+              {t('sheet.abilities')}
+            </Text>
+            <AbilityGrid sheet={sheet} open={setTarget} />
+            <Text variant="title" accessibilityRole="header">
+              {t('sheet.saves')}
+            </Text>
+            <SavesList sheet={sheet} open={setTarget} />
+          </>
+        ) : null}
+
+        {tab === 'skills' ? (
+          <>
+            <Text variant="title" accessibilityRole="header">
+              {t('sheet.skills')}
+            </Text>
+            <SkillsList sheet={sheet} open={setTarget} />
+          </>
+        ) : null}
+
+        {tab !== 'overview' && tab !== 'skills' ? (
+          <EmptyState title={t(`sheet.tabs.${tab}`)} message={t('sheet.comingSoon')} />
+        ) : null}
+      </Screen>
+      <BreakdownSheet target={target} onClose={() => setTarget(null)} />
+    </>
+  );
+}

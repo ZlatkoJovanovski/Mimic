@@ -112,6 +112,37 @@
     "documentLine": "{{publisher}}, {{year}}. Licence: {{licence}}.",
     "modified": "Content was reformatted for this app."
   },
+  "sheet": {
+    "hp": "HP",
+    "hpOfMax": "Hit points {{current}} of {{max}}",
+    "hpMax": "Maximum hit points",
+    "ac": "AC",
+    "armorClass": "Armor class",
+    "speed": "Speed",
+    "initiative": "Initiative",
+    "proficiency": "Prof.",
+    "proficiencyBonus": "Proficiency bonus",
+    "passivePerception": "Passive Perception",
+    "passive": "passive {{value}}",
+    "ten": "Base",
+    "save": "saving throw",
+    "total": "Total",
+    "abilities": "Ability scores",
+    "saves": "Saving throws",
+    "skills": "Skills",
+    "notFound": "Character not found",
+    "notFoundMessage": "This character may have been deleted.",
+    "comingSoon": "This tab is coming soon.",
+    "tabs": {
+      "overview": "Overview",
+      "skills": "Skills",
+      "combat": "Combat",
+      "spells": "Spells",
+      "inventory": "Inventory",
+      "features": "Features",
+      "notes": "Notes"
+    }
+  },
   "creation": {
     "title": "New character",
     "stepOf": "Step {{index}} of {{total}}",
