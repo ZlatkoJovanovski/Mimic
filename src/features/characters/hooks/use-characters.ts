@@ -6,6 +6,7 @@ import {
   duplicateCharacter,
   getAggregate,
   listCharacters,
+  restoreCharacter,
   softDeleteCharacter,
   updateCharacter,
 } from '@/db/user/repos/characters';
@@ -53,6 +54,14 @@ export function useDuplicateCharacter() {
   const invalidate = useInvalidateCharacters();
   return useMutation({
     mutationFn: async (id: string) => duplicateCharacter(getUserDb(), id),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRestoreCharacter() {
+  const invalidate = useInvalidateCharacters();
+  return useMutation({
+    mutationFn: async (id: string) => restoreCharacter(getUserDb(), id),
     onSuccess: invalidate,
   });
 }

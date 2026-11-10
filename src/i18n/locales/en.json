@@ -112,11 +112,28 @@
     "documentLine": "{{publisher}}, {{year}}. Licence: {{licence}}.",
     "modified": "Content was reformatted for this app."
   },
+  "common": {
+    "cancel": "Cancel"
+  },
   "characters": {
     "emptyTitle": "No characters yet",
-    "emptyMessage": "Characters you create will appear here.",
-    "hp": "{{hp}} HP",
-    "delete": "Delete {{name}}",
+    "emptyMessage": "Create your first character to start tracking your adventures.",
+    "create": "Create character",
+    "newTitle": "New character",
+    "sheetTitle": "Character",
+    "errorTitle": "Could not load characters",
+    "hpOfMax": "{{current}} / {{max}} HP",
+    "cardHint": "Opens the character sheet. Long press for more options.",
+    "duplicate": "Duplicate",
+    "export": "Export",
+    "exportSoon": "Export is coming in a later version.",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "You can undo this for a few seconds afterwards.",
+    "deleteConfirm": "Delete",
+    "deleted": "{{name}} deleted",
+    "duplicated": "Character duplicated",
+    "undo": "Undo",
     "addTest": "Add test character (dev)"
   },
   "db": {
