@@ -28,7 +28,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P1.2 SRD Drizzle schema
 - [x] P1.3 Normalizers
 - [x] P1.4 build-srd script
-- [ ] P1.5 User schema and first migration
+- [x] P1.5 User schema and first migration
 - [ ] P1.6 Device clients and DatabaseGate
 - [ ] P1.7 SRD repositories
 - [ ] P1.8 User repositories, part 1
