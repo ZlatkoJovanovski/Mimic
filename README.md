@@ -24,4 +24,4 @@ Rules content is from the System Reference Document 5.1, used under the
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+GPL-3.0-or-later, see [LICENSE](LICENSE). Rules content keeps its own licences (see Legal).

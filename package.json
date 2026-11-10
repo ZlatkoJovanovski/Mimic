@@ -74,5 +74,6 @@
     "test:cov": "jest --coverage",
     "format:check": "prettier --check ."
   },
-  "private": true
+  "private": true,
+  "license": "GPL-3.0-or-later"
 }
