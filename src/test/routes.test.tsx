@@ -1,6 +1,11 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 import path from 'path';
 
+// The native databases are not available in Jest; the gate just renders its children here.
+jest.mock('@/db/DatabaseGate', () => ({
+  DatabaseGate: ({ children }: { children: unknown }) => children,
+}));
+
 // Every route in the navigation map renders (placeholders for now).
 const appDir = path.join(__dirname, '..', 'app');
 

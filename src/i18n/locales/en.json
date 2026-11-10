@@ -14,7 +14,13 @@
     "settings": "Settings",
     "about": "About",
     "licenses": "Licenses and attribution",
-    "uiKit": "UI kit (dev)"
+    "uiKit": "UI kit (dev)",
+    "database": "Database (dev)"
+  },
+  "db": {
+    "loading": "Preparing your rules library...",
+    "errorTitle": "Could not open the database",
+    "retry": "Try again"
   },
   "placeholder": {
     "title": "Coming soon",

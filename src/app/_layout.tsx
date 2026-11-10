@@ -3,8 +3,12 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import '@/i18n';
+import { DatabaseGate } from '@/db/DatabaseGate';
+import { installIdGenerator } from '@/lib/install-id-generator';
 import { ThemeProvider } from '@/theme/ThemeProvider';
 import { useTheme } from '@/theme/use-theme';
+
+installIdGenerator();
 
 function ThemedStack() {
   const theme = useTheme();
@@ -23,7 +27,9 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider>
-        <ThemedStack />
+        <DatabaseGate>
+          <ThemedStack />
+        </DatabaseGate>
       </ThemeProvider>
     </GestureHandlerRootView>
   );
