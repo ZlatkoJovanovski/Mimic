@@ -32,12 +32,12 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P1.6 Device clients and DatabaseGate
 - [x] P1.7 SRD repositories
 - [x] P1.8 User repositories, part 1
-- [ ] P1.9 TanStack Query setup
+- [x] P1.9 TanStack Query setup
 
 ## Phase 2: Compendium and rules reference with FTS5
 
-- [ ] P2.1 Markdown-lite renderer
-- [ ] P2.2 Search query builder and service
+- [x] P2.1 Markdown-lite renderer
+- [x] P2.2 Search query builder and service
 - [ ] P2.3 Compendium home and search screen
 - [ ] P2.4 Category lists with filters
 - [ ] P2.5 Detail screens per kind
