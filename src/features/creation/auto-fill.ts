@@ -35,7 +35,7 @@ export function quickFill(
     subclassRef:
       draft.subclassRef ??
       (needsSubclassAtLevel1(cls.index) && cls.level1Subclasses[0]
-        ? `srd:${cls.level1Subclasses[0]}`
+        ? `srd:${cls.level1Subclasses[0].index}`
         : null),
     choices,
     equipment: { mode: 'class', gold: 0 },

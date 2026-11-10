@@ -146,8 +146,10 @@ describe('loading creation data from the SRD', () => {
     const wizard = loadClassCreationData(srd, 'wizard')!;
     expect(wizard).toMatchObject({ cantripsKnown: 3, slots: 2, spellcastingAbility: 'int' });
     const cleric = loadClassCreationData(srd, 'cleric')!;
-    expect(cleric.level1Subclasses).toEqual(['life']);
-    expect(loadClassCreationData(srd, 'sorcerer')!.level1Subclasses).toEqual(['draconic']);
+    expect(cleric.level1Subclasses.map((s) => s.index)).toEqual(['life']);
+    expect(loadClassCreationData(srd, 'sorcerer')!.level1Subclasses.map((s) => s.name)).toEqual([
+      'Draconic',
+    ]);
     expect(loadClassCreationData(srd, 'warlock')!.spellsKnown).toBe(2);
     expect(loadClassCreationData(srd, 'nope')).toBeNull();
   });

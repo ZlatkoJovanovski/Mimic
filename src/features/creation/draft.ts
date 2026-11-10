@@ -70,7 +70,7 @@ export interface ClassCreationData {
   equipmentChoices: Choice[];
   fixedEquipment: { ref: string; count: number }[];
   /** Subclass indexes available at level 1 (empty if the class picks later). */
-  level1Subclasses: string[];
+  level1Subclasses: { index: string; name: string }[];
   spellcastingAbility: string | null;
   cantripsKnown: number;
   /** Spells known at level 1 (casters that prepare spells use a formula instead). */

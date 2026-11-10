@@ -2,6 +2,7 @@
 import { arr, isRec, num, rec, str } from '@/data/srd-normalize/util';
 import { getClass, getClassLevel, listSubclasses } from '@/db/srd/repos/classes';
 import type { SrdDb } from '@/db/srd/repos/common';
+import { listLanguages } from '@/db/srd/repos/conditions';
 import { getEquipment } from '@/db/srd/repos/equipment';
 import { listFeatures } from '@/db/srd/repos/features';
 import { getRace, listSubraces } from '@/db/srd/repos/races';
@@ -13,6 +14,20 @@ import type { ClassCreationData, RaceCreationData } from './draft';
 const asChoices = (v: unknown): Choice[] => arr(v).filter(isRec) as unknown as Choice[];
 const asChoice = (v: unknown): Choice | null =>
   isRec(v) && Array.isArray(v.options) ? (v as unknown as Choice) : null;
+
+/** "Any language" prompts are stored as a reference to the whole list; expand them to real options. */
+function expandLists(db: SrdDb, choice: Choice | null): Choice | null {
+  if (!choice) return null;
+  if (choice.options.length === 1 && choice.options[0]!.ref.includes('/languages')) {
+    return {
+      ...choice,
+      options: listLanguages(db)
+        .filter((l) => l.index !== 'common')
+        .map((l) => ({ ref: l.index, label: l.name })),
+    };
+  }
+  return choice;
+}
 
 export function loadClassCreationData(db: SrdDb, classIndex: string): ClassCreationData | null {
   const cls = getClass(db, classIndex);
@@ -33,7 +48,7 @@ export function loadClassCreationData(db: SrdDb, classIndex: string): ClassCreat
       count: num(rec(e).count, 1),
     })),
     level1Subclasses: needsSubclassAtLevel1(cls.index)
-      ? listSubclasses(db, cls.index).map((s) => s.index)
+      ? listSubclasses(db, cls.index).map((s) => ({ index: s.index, name: s.name }))
       : [],
     spellcastingAbility: cls.spellcastingAbility,
     cantripsKnown: level1?.cantripsKnown ?? 0,
@@ -49,7 +64,7 @@ export function loadRaceCreationData(db: SrdDb, raceIndex: string): RaceCreation
     index: race.index,
     name: race.name,
     abilityBonusChoice: asChoice(race.abilityBonusChoice),
-    languageChoice: asChoice(race.languageChoice),
+    languageChoice: expandLists(db, asChoice(race.languageChoice)),
     subraces: listSubraces(db, race.index).map((s) => ({ index: s.index, name: s.name })),
   };
 }

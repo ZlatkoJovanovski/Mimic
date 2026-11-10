@@ -48,6 +48,20 @@ export function pickedRefs(choices: Record<string, string[]>, ids: string[]): Se
   return new Set(ids.flatMap((id) => choices[id] ?? []));
 }
 
-/** Prompts that still need an answer. */
+/** Options the wizard can offer directly. Nested "choose one type, then which" groups are decided later. */
+export const selectableOptions = (choice: Choice) =>
+  choice.options.filter((o) => !o.ref.startsWith('group:'));
+
+/** Prompts that still need an answer. Prompts with nothing selectable (only nested groups) are skipped. */
 export const incompleteChoices = (choices: Choice[], answers: Record<string, string[]>): Choice[] =>
-  choices.filter((c) => !choiceComplete(c, answers[c.id]));
+  choices.filter((c) => selectableOptions(c).length > 0 && !choiceComplete(c, answers[c.id]));
+
+/** A copy of `choices` without any key that starts with one of the prefixes (used when a pick changes). */
+export function omitByPrefix(
+  choices: Record<string, string[]>,
+  ...prefixes: string[]
+): Record<string, string[]> {
+  return Object.fromEntries(
+    Object.entries(choices).filter(([k]) => !prefixes.some((p) => k.startsWith(p))),
+  );
+}
