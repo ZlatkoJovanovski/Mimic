@@ -60,8 +60,8 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 ## Phase 4: Play tools
 
-- [ ] P4.1 Dice engine
-- [ ] P4.2 Dice screen and roll-from-sheet
+- [x] P4.1 Dice engine
+- [x] P4.2 Dice screen and roll-from-sheet (device check pending)
 - [ ] P4.3 Spellcasting rules
 - [ ] P4.4 Spells tab, slots and concentration
 - [ ] P4.5 Inventory and currency

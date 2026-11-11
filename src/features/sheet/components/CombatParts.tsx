@@ -32,8 +32,16 @@ export function damageText(
   return `${a.damageDice}${flat} ${a.damageType}`;
 }
 
-/** Weapon attacks. Roll buttons are placeholders until the dice roller arrives. */
-export function AttacksList({ attacks }: { attacks: DerivedAttack[] }) {
+/** Weapon attacks with buttons to roll to hit, damage and critical-hit damage. */
+export function AttacksList({
+  attacks,
+  onAttack,
+  onDamage,
+}: {
+  attacks: DerivedAttack[];
+  onAttack: (a: DerivedAttack) => void;
+  onDamage: (a: DerivedAttack, crit: boolean) => void;
+}) {
   const t = useT();
   const styles = useStyles(makeStyles);
   return (
@@ -60,13 +68,26 @@ export function AttacksList({ attacks }: { attacks: DerivedAttack[] }) {
               <Text variant="label">{damageText(a)}</Text>
             </View>
           </View>
-          <Button
-            label={t('combat.roll')}
-            variant="secondary"
-            disabled
-            onPress={() => {}}
-            accessibilityLabel={`${t('combat.roll')} ${a.name}, ${t('combat.rollSoon')}`}
-          />
+          <View style={styles.chips}>
+            <Button
+              label={t('combat.rollAttack')}
+              variant="secondary"
+              onPress={() => onAttack(a)}
+              accessibilityLabel={t('combat.rollAttackFor', { name: a.name })}
+            />
+            <Button
+              label={t('combat.rollDamage')}
+              variant="secondary"
+              onPress={() => onDamage(a, false)}
+              accessibilityLabel={t('combat.rollDamageFor', { name: a.name })}
+            />
+            <Button
+              label={t('combat.rollCrit')}
+              variant="secondary"
+              onPress={() => onDamage(a, true)}
+              accessibilityLabel={t('combat.rollCritFor', { name: a.name })}
+            />
+          </View>
         </Card>
       ))}
     </View>

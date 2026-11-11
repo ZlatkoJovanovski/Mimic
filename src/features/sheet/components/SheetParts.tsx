@@ -39,6 +39,19 @@ const makeStyles = (t: Theme) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: t.colors.border,
     },
+    rowMain: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: t.space.md,
+      minHeight: t.minTouch,
+    },
+    rollButton: {
+      minWidth: t.minTouch,
+      minHeight: t.minTouch,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     mark: { width: 20, textAlign: 'center' },
     rowName: { flex: 1 },
     pressed: { backgroundColor: t.colors.surfaceAlt },
@@ -134,30 +147,57 @@ export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }
 
 const MARK = { none: '○', proficient: '●', expertise: '◉' } as const;
 
+/** Roll a d20 with this bonus. Sits beside the row's own "show breakdown" button. */
+export function RollButton({ label, onPress }: { label: string; onPress: () => void }) {
+  const styles = useStyles(makeStyles);
+  const t = useT();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('dice.rollCheck', { name: label })}
+      onPress={onPress}
+      style={({ pressed }) => [styles.rollButton, pressed && styles.pressed]}
+    >
+      <Text variant="label" tone="primary">
+        d20
+      </Text>
+    </Pressable>
+  );
+}
+
 /** Saving throws with proficiency marks. */
-export function SavesList({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+export function SavesList({
+  sheet,
+  open,
+  onRoll,
+}: {
+  sheet: DerivedSheet;
+  open: Open;
+  onRoll?: (label: string, bonus: number) => void;
+}) {
   const styles = useStyles(makeStyles);
   const t = useT();
   return (
     <View>
       {ABILITY_KEYS.map((a) => {
         const s = sheet.saves[a];
+        const name = `${ABILITY_NAMES[a]} ${t('sheet.save')}`;
         return (
-          <Pressable
-            key={a}
-            accessibilityRole="button"
-            accessibilityLabel={`${ABILITY_NAMES[a]} saving throw ${formatModifier(s.value)}${s.proficient ? ', proficient' : ''}`}
-            onPress={() =>
-              open({ title: `${ABILITY_NAMES[a]} ${t('sheet.save')}`, value: s, signed: true })
-            }
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          >
-            <Text style={styles.mark} accessibilityElementsHidden>
-              {s.proficient ? MARK.proficient : MARK.none}
-            </Text>
-            <Text style={styles.rowName}>{ABILITY_NAMES[a]}</Text>
-            <Text>{formatModifier(s.value)}</Text>
-          </Pressable>
+          <View key={a} style={styles.row}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${ABILITY_NAMES[a]} saving throw ${formatModifier(s.value)}${s.proficient ? ', proficient' : ''}`}
+              onPress={() => open({ title: name, value: s, signed: true })}
+              style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
+            >
+              <Text style={styles.mark} accessibilityElementsHidden>
+                {s.proficient ? MARK.proficient : MARK.none}
+              </Text>
+              <Text style={styles.rowName}>{ABILITY_NAMES[a]}</Text>
+              <Text>{formatModifier(s.value)}</Text>
+            </Pressable>
+            {onRoll ? <RollButton label={name} onPress={() => onRoll(name, s.value)} /> : null}
+          </View>
         );
       })}
     </View>
@@ -165,7 +205,15 @@ export function SavesList({ sheet, open }: { sheet: DerivedSheet; open: Open }) 
 }
 
 /** All 18 skills with their ability, proficiency mark and bonus. */
-export function SkillsList({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+export function SkillsList({
+  sheet,
+  open,
+  onRoll,
+}: {
+  sheet: DerivedSheet;
+  open: Open;
+  onRoll?: (label: string, bonus: number) => void;
+}) {
   const styles = useStyles(makeStyles);
   const t = useT();
   return (
@@ -173,24 +221,28 @@ export function SkillsList({ sheet, open }: { sheet: DerivedSheet; open: Open })
       {Object.entries(sheet.skills)
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([key, s]) => (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityLabel={`${refLabel(key)} ${formatModifier(s.value)}${s.level === 'none' ? '' : `, ${s.level}`}`}
-            onPress={() => open({ title: refLabel(key), value: s, signed: true })}
-            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-          >
-            <Text style={styles.mark} accessibilityElementsHidden>
-              {MARK[s.level]}
-            </Text>
-            <View style={styles.rowName}>
-              <Text>{refLabel(key)}</Text>
-              <Text variant="label" tone="muted">
-                {s.ability.toUpperCase()} · {t('sheet.passive', { value: s.passive })}
+          <View key={key} style={styles.row}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${refLabel(key)} ${formatModifier(s.value)}${s.level === 'none' ? '' : `, ${s.level}`}`}
+              onPress={() => open({ title: refLabel(key), value: s, signed: true })}
+              style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
+            >
+              <Text style={styles.mark} accessibilityElementsHidden>
+                {MARK[s.level]}
               </Text>
-            </View>
-            <Text>{formatModifier(s.value)}</Text>
-          </Pressable>
+              <View style={styles.rowName}>
+                <Text>{refLabel(key)}</Text>
+                <Text variant="label" tone="muted">
+                  {s.ability.toUpperCase()} · {t('sheet.passive', { value: s.passive })}
+                </Text>
+              </View>
+              <Text>{formatModifier(s.value)}</Text>
+            </Pressable>
+            {onRoll ? (
+              <RollButton label={refLabel(key)} onPress={() => onRoll(refLabel(key), s.value)} />
+            ) : null}
+          </View>
         ))}
     </View>
   );

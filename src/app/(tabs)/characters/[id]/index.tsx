@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { Snackbar } from '@/components/ui/Snackbar';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { BreakdownSheet, type BreakdownTarget } from '@/features/sheet/components/BreakdownSheet';
@@ -25,6 +26,7 @@ import { useConditions } from '@/features/compendium/hooks/use-srd';
 import { FeaturesList, ProficienciesList } from '@/features/sheet/components/FeaturesList';
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
 import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
+import { useSheetRoller } from '@/features/sheet/hooks/use-sheet-roller';
 import { useSheetActions } from '@/features/sheet/hooks/use-sheet-actions';
 import { SHEET_TABS, parseTab, type SheetTab } from '@/features/sheet/tabs';
 import { useT } from '@/i18n';
@@ -36,6 +38,7 @@ export default function CharacterSheet() {
   const tab = parseTab(tabParam);
   const { data, isPending } = useCharacterSheet(id);
   const actions = useSheetActions(id);
+  const roller = useSheetRoller(id);
   const conditions = useConditions();
   const featureDetails = useFeatureDetails(data?.sheet.features ?? []);
   const [target, setTarget] = useState<BreakdownTarget | null>(null);
@@ -79,7 +82,7 @@ export default function CharacterSheet() {
             <Text variant="title" accessibilityRole="header">
               {t('sheet.saves')}
             </Text>
-            <SavesList sheet={sheet} open={setTarget} />
+            <SavesList sheet={sheet} open={setTarget} onRoll={roller.check} />
             <Button
               label={t('levelUp.button')}
               onPress={() => router.push(`/characters/${id}/level-up` as Href)}
@@ -97,7 +100,7 @@ export default function CharacterSheet() {
             <Text variant="title" accessibilityRole="header">
               {t('sheet.skills')}
             </Text>
-            <SkillsList sheet={sheet} open={setTarget} />
+            <SkillsList sheet={sheet} open={setTarget} onRoll={roller.check} />
           </>
         ) : null}
 
@@ -116,7 +119,11 @@ export default function CharacterSheet() {
             <Text variant="title" accessibilityRole="header">
               {t('combat.attacks')}
             </Text>
-            <AttacksList attacks={sheet.attacks} />
+            <AttacksList
+              attacks={sheet.attacks}
+              onAttack={roller.attack}
+              onDamage={roller.damage}
+            />
             <Text variant="title" accessibilityRole="header">
               {t('combat.conditions')}
             </Text>
@@ -158,6 +165,7 @@ export default function CharacterSheet() {
         ) : null}
       </Screen>
       <BreakdownSheet target={target} onClose={() => setTarget(null)} />
+      <Snackbar message={roller.message} onDismiss={roller.dismiss} />
     </>
   );
 }

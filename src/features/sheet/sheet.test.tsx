@@ -57,6 +57,14 @@ jest.mock('./hooks/use-feature-details', () => ({
     },
   }),
 }));
+const mockRoller = {
+  message: null as string | null,
+  dismiss: jest.fn(),
+  check: jest.fn(),
+  attack: jest.fn(),
+  damage: jest.fn(),
+};
+jest.mock('./hooks/use-sheet-roller', () => ({ useSheetRoller: () => mockRoller }));
 jest.mock('./hooks/use-sheet-actions', () => ({ useSheetActions: () => mockActions }));
 jest.mock('@/features/compendium/hooks/use-srd', () => ({
   useConditions: () => ({
@@ -190,6 +198,13 @@ describe('Character sheet', () => {
     expect(screen.getByText('Expertise')).toBeTruthy();
   });
 
+  it('rolls a skill check with its bonus from the roll button', async () => {
+    mockParams = { id: 'c1', tab: 'skills' };
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('Roll d20 for Stealth'));
+    expect(mockRoller.check).toHaveBeenCalledWith('Stealth', 6);
+  });
+
   it('shows a coming-soon message for tabs that are not built yet', async () => {
     mockParams = { id: 'c1', tab: 'notes' };
     await renderWithTheme(<CharacterSheet />);
@@ -215,6 +230,18 @@ describe('Combat tab', () => {
     expect(screen.getByText('1 + 3 bludgeoning')).toBeTruthy();
     expect(screen.getByLabelText('Poisoned').props.accessibilityState.selected).toBe(true);
     expect(screen.getByLabelText('Prone').props.accessibilityState.selected).toBe(false);
+  });
+
+  it('rolls attack, damage and critical damage for a weapon', async () => {
+    await renderWithTheme(<CharacterSheet />);
+    await fireEvent.press(screen.getByLabelText('Roll attack with Unarmed strike'));
+    expect(mockRoller.attack).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Unarmed strike' }),
+    );
+    await fireEvent.press(screen.getByLabelText('Roll damage for Unarmed strike'));
+    expect(mockRoller.damage).toHaveBeenLastCalledWith(expect.anything(), false);
+    await fireEvent.press(screen.getByLabelText('Roll critical hit damage for Unarmed strike'));
+    expect(mockRoller.damage).toHaveBeenLastCalledWith(expect.anything(), true);
   });
 
   it('damage goes through the HP rules and is saved', async () => {

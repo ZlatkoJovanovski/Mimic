@@ -11,6 +11,8 @@ interface Props {
   onChangeText: (value: string) => void;
   placeholder?: string;
   multiline?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
 }
 
 const makeStyles = (t: Theme) =>
@@ -31,7 +33,15 @@ const makeStyles = (t: Theme) =>
   });
 
 /** A labelled text input that is controlled by the caller (no form library needed). */
-export function LabeledInput({ label, value, onChangeText, placeholder, multiline }: Props) {
+export function LabeledInput({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  multiline,
+  autoCapitalize,
+  autoCorrect,
+}: Props) {
   const styles = useStyles(makeStyles);
   const theme = useTheme();
   return (
@@ -46,6 +56,8 @@ export function LabeledInput({ label, value, onChangeText, placeholder, multilin
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textMuted}
         multiline={multiline}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
         style={[styles.input, multiline && styles.multiline]}
       />
     </View>

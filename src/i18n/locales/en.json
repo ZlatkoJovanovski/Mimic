@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Mimic" },
+  "app": {
+    "name": "Mimic"
+  },
   "tabs": {
     "characters": "Characters",
     "combat": "Combat",
@@ -188,7 +190,6 @@
     },
     "attacks": "Attacks",
     "roll": "Roll",
-    "rollSoon": "dice roller coming soon",
     "toHit": "{{bonus}} to hit",
     "versatile": "two-handed {{dice}}",
     "conditions": "Conditions",
@@ -202,7 +203,13 @@
       "5": "Level 5: speed reduced to 0.",
       "6": "Level 6: death."
     },
-    "inspiration": "Inspiration"
+    "inspiration": "Inspiration",
+    "rollAttack": "Attack",
+    "rollDamage": "Damage",
+    "rollCrit": "Crit damage",
+    "rollAttackFor": "Roll attack with {{name}}",
+    "rollDamageFor": "Roll damage for {{name}}",
+    "rollCritFor": "Roll critical hit damage for {{name}}"
   },
   "sheet": {
     "hp": "HP",
@@ -378,5 +385,21 @@
   "placeholder": {
     "title": "Coming soon",
     "message": "This section is under construction."
+  },
+  "dice": {
+    "expression": "Dice expression",
+    "roll": "Roll",
+    "rollDie": "Roll a d{{sides}}",
+    "normal": "Normal",
+    "advantage": "Advantage",
+    "disadvantage": "Disadvantage",
+    "modeHint": "Advantage and disadvantage apply to a single d20 (the d20 button and expressions like d20+5).",
+    "history": "History",
+    "noHistory": "No rolls yet.",
+    "clear": "Clear history",
+    "crit": "Natural 20!",
+    "fumble": "Natural 1",
+    "failed": "Could not roll.",
+    "rollCheck": "Roll d20 for {{name}}"
   }
 }
