@@ -82,3 +82,12 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 - [ ] Create a homebrew spell (level 1, description, class "wizard"). It shows in a wizard's Add spells screen with a Homebrew badge and can be cast.
 - [ ] Create a homebrew monster and a condition. Search for them in the Compendium: they appear marked as homebrew and open in the editor.
 - [ ] Edit an entry and save; delete one (tap twice).
+
+## Phase 5: backup
+
+- [ ] More > Backup > **Export backup**: the share sheet opens; save the file to Files or Drive.
+- [ ] Long-press a character in the list > **Export**: a small character file is shared.
+- [ ] Make a change (add a note), then **Choose a file** and pick the full backup: it shows the counts. **Merge** reports "0 added" or only the differences.
+- [ ] Wipe test: uninstall the app or clear its data in Android settings, open it again (empty), then restore the full backup with **Replace**: every character, note and homebrew item is back.
+- [ ] Import a character file into a device that does not have the character (Merge): it appears.
+- [ ] Pick a random file (a photo or a text file): a readable error appears and nothing changes.

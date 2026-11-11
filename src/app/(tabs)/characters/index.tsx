@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Sheet } from '@/components/ui/Sheet';
 import { Snackbar } from '@/components/ui/Snackbar';
+import { backupErrorMessage, useBackupActions } from '@/features/backup/use-backup';
 import { CharacterCard } from '@/features/characters/components/CharacterCard';
 import { useCharacterCards } from '@/features/characters/hooks/use-character-cards';
 import {
@@ -56,6 +57,7 @@ export default function Characters() {
   const remove = useDeleteCharacter();
   const restore = useRestoreCharacter();
   const create = useCreateCharacter();
+  const { exportCharacter } = useBackupActions();
 
   const [menuFor, setMenuFor] = useState<{ id: string; name: string } | null>(null);
   const [snack, setSnack] = useState<Snack | null>(null);
@@ -166,8 +168,13 @@ export default function Characters() {
             variant="secondary"
             label={t('characters.export')}
             onPress={() => {
+              const target = menuFor;
               setMenuFor(null);
-              setSnack({ message: t('characters.exportSoon') });
+              if (target)
+                exportCharacter.mutate(target, {
+                  onSuccess: () => setSnack({ message: t('characters.exported') }),
+                  onError: (e) => setSnack({ message: backupErrorMessage(e) }),
+                });
             }}
           />
           <Button

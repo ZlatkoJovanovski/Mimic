@@ -367,7 +367,6 @@
     "cardHint": "Opens the character sheet. Long press for more options.",
     "duplicate": "Duplicate",
     "export": "Export",
-    "exportSoon": "Export is coming in a later version.",
     "delete": "Delete",
     "deleteTitle": "Delete {{name}}?",
     "deleteMessage": "You can undo this for a few seconds afterwards.",
@@ -375,7 +374,8 @@
     "deleted": "{{name}} deleted",
     "duplicated": "Character duplicated",
     "undo": "Undo",
-    "addTest": "Add test character (dev)"
+    "addTest": "Add test character (dev)",
+    "exported": "Character exported."
   },
   "db": {
     "loading": "Preparing your rules library...",
@@ -718,5 +718,26 @@
     "addAction": "Add an action",
     "removeAction": "Remove action",
     "removeActionN": "Remove action {{n}}"
+  },
+  "backup": {
+    "intro": "Your characters, notes and homebrew live only on this device. Export a backup file now and then and keep it somewhere safe.",
+    "exportTitle": "Export everything",
+    "exportHint": "Saves all characters, notes, homebrew, encounters and history to one file. Share it to Drive, Files or email.",
+    "export": "Export backup",
+    "exported": "Backup ready.",
+    "importTitle": "Restore from a file",
+    "importHint": "Choose a backup or a character file made by Mimic.",
+    "choose": "Choose a file",
+    "found": "Backup found",
+    "contents": "Made on {{date}}: {{characters}} characters, {{notes}} notes, {{homebrew}} homebrew, {{encounters}} encounters.",
+    "scopeFull": "A full backup.",
+    "scopeCharacters": "A character export (it can only be merged).",
+    "merge": "Merge into this device",
+    "mergeHint": "Adds what is missing. Where both have the same thing, the most recently changed one is kept.",
+    "replace": "Replace everything on this device",
+    "confirmReplace": "Tap again to replace everything",
+    "replaceWarning": "This deletes everything on this device and loads the file instead. Export a backup first if you are not sure.",
+    "cancel": "Cancel",
+    "done": "Done: {{inserted}} added, {{updated}} updated, {{unchanged}} already up to date."
   }
 }

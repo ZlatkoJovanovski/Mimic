@@ -18,6 +18,11 @@ const mockDuplicate = jest.fn();
 const mockCreate = jest.fn();
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+const mockExport = jest.fn();
+jest.mock('@/features/backup/use-backup', () => ({
+  useBackupActions: () => ({ exportCharacter: { mutate: mockExport } }),
+  backupErrorMessage: () => 'failed',
+}));
 jest.mock('./hooks/use-character-cards', () => ({ useCharacterCards: () => mockCards() }));
 jest.mock('./hooks/use-characters', () => ({
   useDeleteCharacter: () => ({ mutate: mockDelete }),
@@ -103,11 +108,21 @@ describe('Characters list', () => {
     expect(screen.getByText('Character duplicated')).toBeTruthy();
   });
 
-  it('export is a stub that says so', async () => {
+  it('export shares the character and confirms', async () => {
     await renderWithTheme(<Characters />);
     await fireEvent(screen.getByLabelText('Elara, High Elf Wizard 3, 9 / 18 HP'), 'longPress');
     await fireEvent.press(screen.getByLabelText('Export'));
-    expect(screen.getByText('Export is coming in a later version.')).toBeTruthy();
+    expect(mockExport).toHaveBeenCalledWith({ id: 'c1', name: 'Elara' }, expect.anything());
+    await act(async () => mockExport.mock.calls[0][1].onSuccess());
+    expect(screen.getByText('Character exported.')).toBeTruthy();
+  });
+
+  it('export shows the reason when it fails', async () => {
+    await renderWithTheme(<Characters />);
+    await fireEvent(screen.getByLabelText('Elara, High Elf Wizard 3, 9 / 18 HP'), 'longPress');
+    await fireEvent.press(screen.getByLabelText('Export'));
+    await act(async () => mockExport.mock.calls[0][1].onError(new Error('x')));
+    expect(screen.getByText('failed')).toBeTruthy();
   });
 
   it('delete asks for confirmation, soft-deletes, and offers undo', async () => {
