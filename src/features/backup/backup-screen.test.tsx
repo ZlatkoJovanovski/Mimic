@@ -99,7 +99,7 @@ describe('Backup screen', () => {
     await renderWithTheme(<Backup />);
     await fireEvent.press(screen.getByLabelText('Choose a file'));
     await act(async () => mockChoose.mock.calls[0]![1].onSuccess(file()));
-    expect(screen.getByText(/3 characters, 2 notes, 1 homebrew, 0 encounters/)).toBeTruthy();
+    expect(screen.getByText(/Characters: 3, notes: 2, homebrew: 1, encounters: 0/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Merge into this device'));
     expect(mockRestore).toHaveBeenCalledWith({ file: file(), mode: 'merge' }, expect.anything());
     await act(async () =>

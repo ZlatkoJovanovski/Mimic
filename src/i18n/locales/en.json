@@ -128,14 +128,15 @@
     "roll": "Roll",
     "dieResult": "Die result",
     "rollAgain": "Roll again",
-    "hpGain": "You gain {{gain}} hit points (Constitution {{con}}).",
     "asiTitle": "Ability Score Improvement",
     "asiOne": "+2 to one",
     "asiTwo": "+1 to two",
     "proficiencies": "New proficiencies: {{list}}",
-    "spells": "You can learn {{cantrips}} new cantrips and {{spells}} new spells. Add them on the Spells tab once it is available.",
+    "spells": "New cantrips to learn: {{cantrips}}. New spells to learn: {{spells}}. Add them on the Spells tab.",
     "confirm": "Level up",
-    "button": "Level up"
+    "button": "Level up",
+    "hpGain_one": "You gain {{count}} hit point (Constitution {{con}}).",
+    "hpGain_other": "You gain {{count}} hit points (Constitution {{con}})."
   },
   "edit": {
     "title": "Edit character",
@@ -328,8 +329,10 @@
       "spells": "Level 1 spells (choose {{count}})",
       "intro": "Pick the spells your character knows or has prepared at level 1.",
       "none": "No spells to choose at level 1.",
-      "chooseCantrips": "Choose {{count}} cantrips to continue.",
-      "chooseSpells": "Choose {{count}} level 1 spells to continue."
+      "chooseCantrips_one": "Choose {{count}} cantrip to continue.",
+      "chooseCantrips_other": "Choose {{count}} cantrips to continue.",
+      "chooseSpells_one": "Choose {{count}} level 1 spell to continue.",
+      "chooseSpells_other": "Choose {{count}} level 1 spells to continue."
     },
     "backgroundTitle": "Background",
     "skillsTitle": "Skills and training",
@@ -354,7 +357,10 @@
     "saving": "Saving..."
   },
   "common": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close",
+    "decrease": "Decrease {{label}}",
+    "increase": "Increase {{label}}"
   },
   "characters": {
     "emptyTitle": "No characters yet",
@@ -442,9 +448,10 @@
     "preparedCount": "Prepared: {{count}} of {{limit}}",
     "cantripsKnown": "Cantrips: {{count}} of {{limit}}",
     "spellsKnown": "Spells known: {{count}} of {{limit}}",
-    "limitReached": "You can prepare at most {{limit}} spells. Unprepare one first.",
     "castUsing": "Cast {{name}} using a level {{level}} slot.",
-    "castFree": "Cast {{name}}."
+    "castFree": "Cast {{name}}.",
+    "limitReached_one": "You can prepare at most {{count}} spell. Unprepare one first.",
+    "limitReached_other": "You can prepare at most {{count}} spells. Unprepare one first."
   },
   "inventory": {
     "coins": "Coins",
@@ -469,7 +476,7 @@
       "heavily-encumbered": "Heavily encumbered",
       "overloaded": "Over capacity"
     },
-    "attunedCount": "Attuned to {{count}} of {{max}} items",
+    "attunedCount": "Attuned items: {{count}} of {{max}}",
     "attunementLimit": "You can be attuned to at most {{max}} items. End attunement on one first.",
     "add": "Add item",
     "addTitle": "Add item",
@@ -522,7 +529,6 @@
     "rollFor": "Roll a d{{die}} hit die for {{name}}",
     "average": "Average ({{value}})",
     "averageFor": "Use the average of a d{{die}} hit die for {{name}}",
-    "spentLine": "Hit die: {{roll}} {{mod}} = {{total}} hit points",
     "undo": "Undo last die",
     "summary": "What changes",
     "nothing": "Nothing needs restoring.",
@@ -534,15 +540,19 @@
     "change": {
       "hp": "Hit points {{from}} → {{to}}",
       "tempHp": "Temporary hit points ({{amount}}) end",
-      "hitDice": "Spend {{count}} hit dice",
-      "hitDiceRestored": "Regain {{count}} hit dice",
       "resource": "{{name}} {{from}} → {{to}}",
       "slots": "All spell slots restored",
       "pactSlots": "Pact Magic slots restored",
       "exhaustion": "Exhaustion {{from}} → {{to}}",
       "deathSaves": "Death saves cleared",
-      "concentration": "Concentration ends"
-    }
+      "concentration": "Concentration ends",
+      "hitDice_one": "Spend {{count}} hit die",
+      "hitDice_other": "Spend {{count}} hit dice",
+      "hitDiceRestored_one": "Regain {{count}} hit die",
+      "hitDiceRestored_other": "Regain {{count}} hit dice"
+    },
+    "spentLine_one": "Hit die: {{roll}} {{mod}} = {{count}} hit point",
+    "spentLine_other": "Hit die: {{roll}} {{mod}} = {{count}} hit points"
   },
   "encounter": {
     "newName": "New encounter",
@@ -562,7 +572,6 @@
     "notFound": "Encounter not found",
     "setup": "Setting up",
     "round": "Round {{round}}",
-    "ended": "Ended after {{round}} rounds",
     "turnOf": "{{name}}'s turn",
     "start": "Start combat",
     "previous": "Previous turn",
@@ -606,7 +615,9 @@
     "customHp": "Hit points",
     "customAc": "Armor class",
     "customBonus": "Initiative bonus",
-    "addCustom": "Add custom combatant"
+    "addCustom": "Add custom combatant",
+    "ended_one": "Ended after {{count}} round",
+    "ended_other": "Ended after {{count}} rounds"
   },
   "journal": {
     "new": "New note",
@@ -730,7 +741,7 @@
     "importHint": "Choose a backup or a character file made by Mimic.",
     "choose": "Choose a file",
     "found": "Backup found",
-    "contents": "Made on {{date}}: {{characters}} characters, {{notes}} notes, {{homebrew}} homebrew, {{encounters}} encounters.",
+    "contents": "Made on {{date}}. Characters: {{characters}}, notes: {{notes}}, homebrew: {{homebrew}}, encounters: {{encounters}}.",
     "scopeFull": "A full backup.",
     "scopeCharacters": "A character export (it can only be merged).",
     "merge": "Merge into this device",
@@ -792,6 +803,53 @@
       "confirm": "Tap again to delete everything",
       "cancel": "Cancel",
       "failed": "Could not reset. Nothing was changed."
+    },
+    "language": {
+      "title": "Language",
+      "system": "Phone language",
+      "en": "English",
+      "mk": "Македонски",
+      "note": "Spells, monsters, items and other rules content stay in English; they come from the open rules documents."
     }
+  },
+  "abilities": {
+    "str": "Strength",
+    "dex": "Dexterity",
+    "con": "Constitution",
+    "int": "Intelligence",
+    "wis": "Wisdom",
+    "cha": "Charisma"
+  },
+  "skills": {
+    "acrobatics": "Acrobatics",
+    "animal-handling": "Animal Handling",
+    "arcana": "Arcana",
+    "athletics": "Athletics",
+    "deception": "Deception",
+    "history": "History",
+    "insight": "Insight",
+    "intimidation": "Intimidation",
+    "investigation": "Investigation",
+    "medicine": "Medicine",
+    "nature": "Nature",
+    "perception": "Perception",
+    "performance": "Performance",
+    "persuasion": "Persuasion",
+    "religion": "Religion",
+    "sleight-of-hand": "Sleight of Hand",
+    "stealth": "Stealth",
+    "survival": "Survival"
+  },
+  "proficiency": {
+    "proficient": "proficient",
+    "expertise": "expertise"
+  },
+  "a11y": {
+    "abilityScore": "{{name}} {{score}}, modifier {{modifier}}",
+    "abilityScoreTitle": "{{name}} score",
+    "savingThrow": "{{name}} saving throw {{value}}",
+    "savingThrowProficient": "{{name}} saving throw {{value}}, proficient",
+    "skill": "{{name}} {{value}}",
+    "skillLevel": "{{name}} {{value}}, {{level}}"
   }
 }

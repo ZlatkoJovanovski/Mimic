@@ -86,7 +86,7 @@ describe('Inventory tab', () => {
       equippable: false,
     });
     await renderTab([...attuned, fourth]);
-    expect(screen.getByText('Attuned to 3 of 3 items')).toBeTruthy();
+    expect(screen.getByText('Attuned items: 3 of 3')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Attune to Cloak'));
     expect(screen.getByText(/at most 3 items/)).toBeTruthy();
     expect(mockActions.update.mutate).not.toHaveBeenCalled();

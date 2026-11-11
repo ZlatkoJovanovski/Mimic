@@ -136,7 +136,7 @@ describe('Long rest screen', () => {
     for (const line of [
       '• Hit points 10 → 30',
       '• Temporary hit points (4) end',
-      '• Regain 1 hit dice',
+      '• Regain 1 hit die',
       '• Action Surge 0 → 1',
       '• Rage 1 → 3',
       '• All spell slots restored',

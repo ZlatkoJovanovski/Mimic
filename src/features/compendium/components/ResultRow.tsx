@@ -40,6 +40,7 @@ interface Props {
 
 export function ResultRow({ hit, onPress }: Props) {
   const styles = useStyles(makeStyles);
+  const t = useT();
   const kindLabel = useKindLabel();
   const parts = splitHighlights(hit.snippet);
   return (
@@ -53,7 +54,7 @@ export function ResultRow({ hit, onPress }: Props) {
         <Text style={{ flexShrink: 1 }}>{hit.name}</Text>
         <Text variant="label" tone="muted">
           {kindLabel(hit.kind)}
-          {hit.source === 'hb' ? ' · homebrew' : ''}
+          {hit.source === 'hb' ? ` · ${t('homebrew.badge')}` : ''}
         </Text>
       </View>
       {parts.length > 0 ? (

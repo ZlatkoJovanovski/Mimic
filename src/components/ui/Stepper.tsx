@@ -1,5 +1,6 @@
 import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
 
+import { useT } from '@/i18n';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
 
@@ -25,6 +26,7 @@ const makeStyles = (t: Theme) =>
 
 export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label }: Props) {
   const styles = useStyles(makeStyles);
+  const t = useT();
   const set = (v: number) => onChange(clamp(v, min, max));
 
   const onAction = (e: AccessibilityActionEvent) => {
@@ -44,7 +46,7 @@ export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label }:
     >
       <IconButton
         icon={{ ios: 'minus', android: 'remove' }}
-        accessibilityLabel={`Decrease ${label}`}
+        accessibilityLabel={t('common.decrease', { label })}
         disabled={value <= min}
         onPress={() => set(value - step)}
       />
@@ -53,7 +55,7 @@ export function Stepper({ value, onChange, min = 0, max = 99, step = 1, label }:
       </Text>
       <IconButton
         icon={{ ios: 'plus', android: 'add' }}
-        accessibilityLabel={`Increase ${label}`}
+        accessibilityLabel={t('common.increase', { label })}
         disabled={value >= max}
         onPress={() => set(value + step)}
       />

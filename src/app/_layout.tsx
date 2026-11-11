@@ -19,7 +19,12 @@ function ThemedStack() {
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="dev/ui" options={{ headerShown: true, title: 'UI kit' }} />
+        {/* developer-only screen */}
+        <Stack.Screen
+          name="dev/ui"
+          // i18n-ignore
+          options={{ headerShown: true, title: 'UI kit' }}
+        />
       </Stack>
     </>
   );

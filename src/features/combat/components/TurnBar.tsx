@@ -34,7 +34,7 @@ export function TurnBar({
           {status === 'setup'
             ? t('encounter.setup')
             : status === 'ended'
-              ? t('encounter.ended', { round })
+              ? t('encounter.ended', { count: round })
               : t('encounter.round', { round })}
         </Text>
         {status === 'active' && currentName ? (

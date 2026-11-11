@@ -20,7 +20,7 @@ import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { refLabel } from '@/lib/ref-label';
 import { levelHpGain, validateAsi } from '@/rules/level-up';
-import { ABILITY_NAMES } from '@/rules/types';
+import { abilityName } from '@/i18n/names';
 
 export default function LevelUp() {
   const t = useT();
@@ -171,7 +171,7 @@ export default function LevelUp() {
                 </View>
               ) : null}
               <Text accessibilityLiveRegion="polite">
-                {t('levelUp.hpGain', { gain, con: conMod })}
+                {t('levelUp.hpGain', { count: gain, con: conMod })}
               </Text>
             </View>
 
@@ -211,7 +211,7 @@ export default function LevelUp() {
                   {ABILITY_KEYS.map((a) => (
                     <Chip
                       key={a}
-                      label={`${ABILITY_NAMES[a]} ${scores[a]}`}
+                      label={`${abilityName(a)} ${scores[a]}`}
                       selected={picks.includes(a)}
                       onPress={() => setPicks(toggleAsiPick(asiMode, picks, a))}
                     />

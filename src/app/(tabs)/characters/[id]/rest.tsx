@@ -99,7 +99,7 @@ export default function Rest() {
                     {t('rest.spentLine', {
                       roll: s.roll,
                       mod: modText,
-                      total: Math.max(0, s.roll + rest.conMod),
+                      count: Math.max(0, s.roll + rest.conMod),
                     })}
                   </Text>
                 ))}

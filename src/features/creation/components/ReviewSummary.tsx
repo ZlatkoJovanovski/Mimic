@@ -6,7 +6,7 @@ import { ABILITY_KEYS } from '@/domain/enums';
 import { useT } from '@/i18n';
 import { refLabel } from '@/lib/ref-label';
 import type { DerivedSheet } from '@/rules/character/types';
-import { ABILITY_NAMES } from '@/rules/types';
+import { abilityName, skillName } from '@/i18n/names';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
 
@@ -50,11 +50,11 @@ export function ReviewSummary({ sheet, data }: { sheet: DerivedSheet; data: Revi
   const t = useT();
   const styles = useStyles(makeStyles);
   const profSaves = ABILITY_KEYS.filter((a) => sheet.saves[a].proficient).map(
-    (a) => `${ABILITY_NAMES[a]} ${formatModifier(sheet.saves[a].value)}`,
+    (a) => `${abilityName(a)} ${formatModifier(sheet.saves[a].value)}`,
   );
   const profSkills = Object.entries(sheet.skills)
     .filter(([, s]) => s.level !== 'none')
-    .map(([k, s]) => `${refLabel(k)} ${formatModifier(s.value)}`);
+    .map(([k, s]) => `${skillName(k)} ${formatModifier(s.value)}`);
   const p = sheet.proficiencies;
 
   return (
@@ -98,7 +98,11 @@ export function ReviewSummary({ sheet, data }: { sheet: DerivedSheet; data: Revi
               key={a}
               style={styles.ability}
               accessible
-              accessibilityLabel={`${ABILITY_NAMES[a]} ${sheet.abilities[a].score.value}, modifier ${formatModifier(sheet.abilities[a].modifier)}`}
+              accessibilityLabel={t('a11y.abilityScore', {
+                name: abilityName(a),
+                score: sheet.abilities[a].score.value,
+                modifier: formatModifier(sheet.abilities[a].modifier),
+              })}
             >
               <Text variant="label" tone="muted">
                 {a.toUpperCase()}

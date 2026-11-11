@@ -9,7 +9,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { backupErrorMessage, useBackupActions } from '@/features/backup/use-backup';
 import { useResetAll } from '@/features/settings/use-reset';
-import { useT } from '@/i18n';
+import { applyLanguage, useT, type LanguageSetting } from '@/i18n';
 import {
   useSettings,
   type ColorSchemeSetting,
@@ -62,6 +62,27 @@ export default function Settings() {
           value={s.colorScheme}
           onChange={s.setColorScheme}
         />
+      </Card>
+
+      <Card>
+        <Text variant="title" accessibilityRole="header">
+          {t('settings.language.title')}
+        </Text>
+        <SegmentedControl<LanguageSetting>
+          options={[
+            { value: 'system', label: t('settings.language.system') },
+            { value: 'en', label: t('settings.language.en') },
+            { value: 'mk', label: t('settings.language.mk') },
+          ]}
+          value={s.language}
+          onChange={(language) => {
+            s.setLanguage(language);
+            void applyLanguage(language);
+          }}
+        />
+        <Text variant="label" tone="muted">
+          {t('settings.language.note')}
+        </Text>
       </Card>
 
       <Card>

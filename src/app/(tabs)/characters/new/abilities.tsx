@@ -29,7 +29,7 @@ import {
   STANDARD_ARRAY,
   validatePointBuy,
 } from '@/rules/point-buy';
-import { ABILITY_NAMES } from '@/rules/types';
+import { abilityName } from '@/i18n/names';
 import { useCreationDraft } from '@/stores/creation-draft';
 
 export default function AbilitiesStep() {
@@ -141,7 +141,7 @@ export default function AbilitiesStep() {
                 alignItems: 'baseline',
               }}
             >
-              <Text>{ABILITY_NAMES[a]}</Text>
+              <Text>{abilityName(a)}</Text>
               <Text variant="label" tone="muted">
                 {p.bonus > 0 ? `${t('creation.abilities.racial', { bonus: p.bonus })} · ` : ''}
                 {t('creation.abilities.total', { total: p.total, mod: formatModifier(p.modifier) })}
@@ -161,7 +161,7 @@ export default function AbilitiesStep() {
               </View>
             ) : (
               <Stepper
-                label={ABILITY_NAMES[a]}
+                label={abilityName(a)}
                 value={scores[a]}
                 min={draft.abilityMethod === 'point-buy' ? 8 : 1}
                 max={draft.abilityMethod === 'point-buy' ? 15 : 30}

@@ -101,3 +101,10 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 - [ ] Set "Hit points when leveling up" to Roll, level up a character: the roll screen opens on a rolled value. Average: starts on the average.
 - [ ] Switch off "Vibrate when rolling": rolling dice no longer vibrates.
 - [ ] Reset all data (only on a test install, or after exporting): the warning appears, "Export a backup first" shares a file, "I have a backup, continue" then "Tap again to delete everything" empties the app and returns to the empty Characters list.
+
+## Phase 5: language
+
+- [ ] More > Settings > Language: choose **Македонски**. Every menu, button and message on the main screens turns Macedonian at once (Characters, a sheet, Spells, Inventory, Dice, Combat, Journal, Backup, Settings). Spell, monster and item names stay English by design.
+- [ ] Change the phone's language to Macedonian in Android settings and set the app's language to "Phone language": the app follows. Set it back to English.
+- [ ] Read through the Macedonian text on the screens you use most and note anything that sounds wrong or too literal. Send me the corrections (or edit `src/i18n/locales/mk.json`).
+- [ ] Counted text reads right: a short rest with 1 hit die vs several; "Ended after 1 round" vs rounds.

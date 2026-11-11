@@ -70,7 +70,7 @@ export function SpellsTab({
           alwaysPrepared: always,
         })
       ) {
-        setStatus(t('spells.limitReached', { limit: caster.preparedLimit ?? 0 }));
+        setStatus(t('spells.limitReached', { count: caster.preparedLimit ?? 0 }));
         return;
       }
     }

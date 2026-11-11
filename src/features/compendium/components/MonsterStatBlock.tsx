@@ -5,6 +5,7 @@ import { Markdown } from '@/components/ui/Markdown';
 import { Text } from '@/components/ui/Text';
 import type { Monster } from '@/db/srd/repos/monsters';
 import { useT } from '@/i18n';
+import { abilityName } from '@/i18n/names';
 import { sourceLabel, SRD_SOURCE_KEY } from '@/features/settings/legal';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
@@ -72,7 +73,11 @@ export function MonsterStatBlock({ monster }: { monster: Monster }) {
             key={a.key}
             style={styles.ability}
             accessible
-            accessibilityLabel={`${a.key} ${a.score}, modifier ${a.modifier}`}
+            accessibilityLabel={t('a11y.abilityScore', {
+              name: abilityName(a.key),
+              score: a.score,
+              modifier: a.modifier,
+            })}
           >
             <Text variant="label" tone="muted">
               {a.key.toUpperCase()}

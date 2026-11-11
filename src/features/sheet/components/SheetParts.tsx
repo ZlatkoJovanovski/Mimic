@@ -4,9 +4,8 @@ import { Text } from '@/components/ui/Text';
 import { ABILITY_KEYS } from '@/domain/enums';
 import { formatModifier } from '@/features/compendium/format';
 import { useT } from '@/i18n';
-import { refLabel } from '@/lib/ref-label';
 import type { DerivedSheet } from '@/rules/character/types';
-import { ABILITY_NAMES } from '@/rules/types';
+import { abilityName, skillName } from '@/i18n/names';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
 
@@ -119,6 +118,7 @@ export function SheetHeader({ sheet, open }: { sheet: DerivedSheet; open: Open }
 /** Six ability cards: modifier large, score small. */
 export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
   const styles = useStyles(makeStyles);
+  const t = useT();
   return (
     <View style={styles.grid}>
       {ABILITY_KEYS.map((a) => {
@@ -127,8 +127,17 @@ export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }
           <Pressable
             key={a}
             accessibilityRole="button"
-            accessibilityLabel={`${ABILITY_NAMES[a]} ${ab.score.value}, modifier ${formatModifier(ab.modifier)}`}
-            onPress={() => open({ title: `${ABILITY_NAMES[a]} score`, value: ab.score })}
+            accessibilityLabel={t('a11y.abilityScore', {
+              name: abilityName(a),
+              score: ab.score.value,
+              modifier: formatModifier(ab.modifier),
+            })}
+            onPress={() =>
+              open({
+                title: t('a11y.abilityScoreTitle', { name: abilityName(a) }),
+                value: ab.score,
+              })
+            }
             style={({ pressed }) => [styles.ability, pressed && styles.pressed]}
           >
             {/* Three cards per row: cap the growth so the numbers stay inside the cards. */}
@@ -184,19 +193,25 @@ export function SavesList({
     <View>
       {ABILITY_KEYS.map((a) => {
         const s = sheet.saves[a];
-        const name = `${ABILITY_NAMES[a]} ${t('sheet.save')}`;
+        const name = `${abilityName(a)} ${t('sheet.save')}`;
         return (
           <View key={a} style={styles.row}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${ABILITY_NAMES[a]} saving throw ${formatModifier(s.value)}${s.proficient ? ', proficient' : ''}`}
+              accessibilityLabel={t(
+                s.proficient ? 'a11y.savingThrowProficient' : 'a11y.savingThrow',
+                {
+                  name: abilityName(a),
+                  value: formatModifier(s.value),
+                },
+              )}
               onPress={() => open({ title: name, value: s, signed: true })}
               style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
             >
               <Text style={styles.mark} accessibilityElementsHidden>
                 {s.proficient ? MARK.proficient : MARK.none}
               </Text>
-              <Text style={styles.rowName}>{ABILITY_NAMES[a]}</Text>
+              <Text style={styles.rowName}>{abilityName(a)}</Text>
               <Text>{formatModifier(s.value)}</Text>
             </Pressable>
             {onRoll ? <RollButton label={name} onPress={() => onRoll(name, s.value)} /> : null}
@@ -227,15 +242,23 @@ export function SkillsList({
           <View key={key} style={styles.row}>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${refLabel(key)} ${formatModifier(s.value)}${s.level === 'none' ? '' : `, ${s.level}`}`}
-              onPress={() => open({ title: refLabel(key), value: s, signed: true })}
+              accessibilityLabel={
+                s.level === 'none'
+                  ? t('a11y.skill', { name: skillName(key), value: formatModifier(s.value) })
+                  : t('a11y.skillLevel', {
+                      name: skillName(key),
+                      value: formatModifier(s.value),
+                      level: t(`proficiency.${s.level}`),
+                    })
+              }
+              onPress={() => open({ title: skillName(key), value: s, signed: true })}
               style={({ pressed }) => [styles.rowMain, pressed && styles.pressed]}
             >
               <Text style={styles.mark} accessibilityElementsHidden>
                 {MARK[s.level]}
               </Text>
               <View style={styles.rowName}>
-                <Text>{refLabel(key)}</Text>
+                <Text>{skillName(key)}</Text>
                 <Text variant="label" tone="muted">
                   {s.ability.toUpperCase()} · {t('sheet.passive', { value: s.passive })}
                 </Text>
@@ -243,7 +266,7 @@ export function SkillsList({
               <Text>{formatModifier(s.value)}</Text>
             </Pressable>
             {onRoll ? (
-              <RollButton label={refLabel(key)} onPress={() => onRoll(refLabel(key), s.value)} />
+              <RollButton label={skillName(key)} onPress={() => onRoll(skillName(key), s.value)} />
             ) : null}
           </View>
         ))}

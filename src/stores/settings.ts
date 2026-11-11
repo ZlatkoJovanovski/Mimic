@@ -1,4 +1,5 @@
 import Storage from 'expo-sqlite/kv-store';
+import type { LanguageSetting } from '@/i18n';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -8,6 +9,8 @@ export type HpMethod = 'average' | 'roll' | 'manual';
 
 export interface SettingsState {
   colorScheme: ColorSchemeSetting;
+  /** The interface language: follow the phone, or a fixed one. */
+  language: LanguageSetting;
   encumbranceVariant: EncumbranceVariant;
   /** Count coins toward carried weight (50 coins = 1 lb). */
   coinWeight: boolean;
@@ -19,6 +22,7 @@ export interface SettingsState {
   /** When the last automatic backup was made (ms), or null. */
   lastAutoBackupAt: number | null;
   setColorScheme: (value: ColorSchemeSetting) => void;
+  setLanguage: (value: LanguageSetting) => void;
   setEncumbranceVariant: (value: EncumbranceVariant) => void;
   setCoinWeight: (value: boolean) => void;
   setHpMethod: (value: HpMethod) => void;
@@ -29,6 +33,7 @@ export interface SettingsState {
 
 export const settingsDefaults = {
   colorScheme: 'system',
+  language: 'system',
   encumbranceVariant: 'standard',
   coinWeight: false,
   hpMethod: 'average',
@@ -51,6 +56,7 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       ...settingsDefaults,
       setColorScheme: (colorScheme) => set({ colorScheme }),
+      setLanguage: (language) => set({ language }),
       setEncumbranceVariant: (encumbranceVariant) => set({ encumbranceVariant }),
       setCoinWeight: (coinWeight) => set({ coinWeight }),
       setHpMethod: (hpMethod) => set({ hpMethod }),
@@ -64,6 +70,7 @@ export const useSettings = create<SettingsState>()(
       storage: createJSONStorage(() => syncStorage),
       partialize: (s) => ({
         colorScheme: s.colorScheme,
+        language: s.language,
         encumbranceVariant: s.encumbranceVariant,
         coinWeight: s.coinWeight,
         hpMethod: s.hpMethod,

@@ -74,7 +74,8 @@
     "db:generate:srd": "drizzle-kit generate --config drizzle.srd.config.ts",
     "srd:build": "tsx scripts/srd/build-srd.ts",
     "test:cov": "jest --coverage",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "i18n:check": "tsx scripts/i18n-check.ts"
   },
   "private": true,
   "license": "GPL-3.0-or-later"

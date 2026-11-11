@@ -21,6 +21,7 @@ describe('settings store', () => {
     expect(s.encumbranceVariant).toBe('standard');
     expect(s.coinWeight).toBe(false);
     expect(s.hpMethod).toBe('average');
+    expect(s.language).toBe('system');
     expect(s.autoBackup).toBe(true);
     expect(s.lastAutoBackupAt).toBeNull();
   });

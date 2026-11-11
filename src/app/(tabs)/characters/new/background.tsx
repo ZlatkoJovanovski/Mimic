@@ -20,7 +20,7 @@ import {
 import { backgroundStepSchema } from '@/features/creation/schema';
 import { nextStep, stepPosition, stepRoute } from '@/features/creation/steps';
 import { useT } from '@/i18n';
-import { refLabel } from '@/lib/ref-label';
+import { skillName } from '@/i18n/names';
 import { SKILL_INDEXES } from '@/rules/skills';
 import { useCreationDraft } from '@/stores/creation-draft';
 
@@ -34,7 +34,7 @@ const emptyCustom = (): CustomBackground => ({
 const SKILL_CHOICE: Choice = {
   id: 'custom-background:skills',
   choose: 2,
-  options: SKILL_INDEXES.map((s) => ({ ref: s, label: refLabel(s) })),
+  options: SKILL_INDEXES.map((s) => ({ ref: s, label: skillName(s) })),
 };
 
 export default function BackgroundStep() {
@@ -112,7 +112,7 @@ export default function BackgroundStep() {
           {bg.data ? (
             <View style={{ gap: 8 }}>
               <Text variant="label" tone="muted">
-                {bg.data.skills.map((s) => refLabel(s)).join(', ')}
+                {bg.data.skills.map((s) => skillName(s)).join(', ')}
               </Text>
               <Markdown>{bg.data.desc}</Markdown>
               {bg.data.languageChoice ? (

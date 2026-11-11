@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
@@ -30,6 +31,7 @@ const makeStyles = (t: Theme) =>
 /** Bottom sheet built on Modal. Tapping the backdrop or the system back button closes it. */
 export function Sheet({ visible, title, onClose, children }: Props) {
   const styles = useStyles(makeStyles);
+  const t = useT();
   const reduceMotion = useReduceMotion();
   return (
     <Modal
@@ -41,7 +43,7 @@ export function Sheet({ visible, title, onClose, children }: Props) {
       <Pressable
         style={styles.backdrop}
         onPress={onClose}
-        accessibilityLabel="Close"
+        accessibilityLabel={t('common.close')}
         accessibilityRole="button"
       >
         <Pressable style={styles.sheet} accessible={false}>

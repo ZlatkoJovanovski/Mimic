@@ -162,8 +162,8 @@ describe('MonsterStatBlock', () => {
     expect(screen.getByText('15')).toBeTruthy();
     expect(screen.getByText('7 (2d6)')).toBeTruthy();
     expect(screen.getByText('1/4 (50 XP)')).toBeTruthy();
-    expect(screen.getByLabelText('dex 14, modifier +2')).toBeTruthy();
-    expect(screen.getByLabelText('str 8, modifier −1')).toBeTruthy();
+    expect(screen.getByLabelText('Dexterity 14, modifier +2')).toBeTruthy();
+    expect(screen.getByLabelText('Strength 8, modifier −1')).toBeTruthy();
   });
 
   it('lists traits and actions', async () => {

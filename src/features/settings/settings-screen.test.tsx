@@ -1,4 +1,4 @@
-import '@/i18n';
+import { i18n } from '@/i18n';
 
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
@@ -67,6 +67,18 @@ describe('Settings screen', () => {
     );
     await fireEvent.press(screen.getByLabelText('Vibration on dice rolls'));
     expect(useSettings.getState().diceHaptics).toBe(false);
+  });
+
+  it('switches the language and the screen follows', async () => {
+    await renderWithTheme(<Settings />);
+    expect(screen.getByText('Language')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Македонски'));
+    expect(useSettings.getState().language).toBe('mk');
+    expect(i18n.language).toBe('mk');
+    expect(await screen.findByText('Јазик')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('English'));
+    expect(useSettings.getState().language).toBe('en');
+    expect(await screen.findByText('Language')).toBeTruthy();
   });
 
   it('opens the backup screen', async () => {
