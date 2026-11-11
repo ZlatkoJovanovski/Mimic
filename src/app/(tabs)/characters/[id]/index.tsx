@@ -100,6 +100,7 @@ export default function CharacterSheet() {
           options={SHEET_TABS.map((value) => ({ value, label: t(`sheet.tabs.${value}`) }))}
           value={tab}
           onChange={(next) => router.setParams({ tab: next })}
+          testIDPrefix="sheet-tab"
         />
 
         {tab === 'overview' ? (
@@ -114,6 +115,7 @@ export default function CharacterSheet() {
             </Text>
             <SavesList sheet={sheet} open={setTarget} onRoll={roller.check} />
             <Button
+              testID="level-up-open"
               label={t('levelUp.button')}
               onPress={() => router.push(`/characters/${id}/level-up` as Href)}
             />

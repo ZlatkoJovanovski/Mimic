@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+name: Create a character with the Quick build
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible: 'No characters yet'
+- runFlow:
+    file: subflows/create-character.yaml
+    env:
+      NAME: 'Brannoc'
+      RACE: 'Human'
+      CLASS: 'Fighter'
+# The card shows the race, class and level.
+- assertVisible: '.*Fighter 1.*'
+# Open the sheet and check the numbers are there.
+- tapOn: 'Brannoc.*'
+- assertVisible: 'Armor class'
+- assertVisible: 'Ability scores'
+- tapOn:
+    id: 'sheet-tab-skills'
+- assertVisible: 'Athletics.*'

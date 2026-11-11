@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+name: Restore a deleted character from an automatic backup copy
+---
+# The app saves a daily copy when it starts with data, so: create, restart (copy is made), delete,
+# restore from the copy with "Replace", and check the character is back. The share sheet and the
+# file picker are system screens and are checked by hand (see docs/DEVICE-CHECKS.md).
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/create-character.yaml
+    env:
+      NAME: 'Restore Me'
+      RACE: 'Human'
+      CLASS: 'Fighter'
+- stopApp
+- launchApp
+- assertVisible: 'Restore Me.*'
+# Delete the character from the long-press menu.
+- longPressOn: 'Restore Me.*'
+- tapOn: 'Delete'
+- tapOn: 'Delete'
+- assertVisible: 'No characters yet'
+# Restore from the copy.
+- tapOn: 'More'
+- tapOn: 'Backup'
+- assertVisible: 'Automatic backups: on'
+- tapOn: 'Open the copy from.*'
+- assertVisible: 'Backup found'
+- tapOn: 'Replace everything on this device'
+- tapOn: 'Tap again to replace everything'
+- assertVisible: 'Done:.*'
+# The character is back.
+- tapOn: 'Characters'
+- assertVisible: 'Restore Me.*'

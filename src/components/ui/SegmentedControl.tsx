@@ -14,6 +14,8 @@ interface Props<T extends string> {
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Gives each option the id `<prefix>-<value>` for end-to-end tests. */
+  testIDPrefix?: string;
 }
 
 const makeStyles = (t: Theme) =>
@@ -22,7 +24,12 @@ const makeStyles = (t: Theme) =>
   });
 
 /** Horizontally scrollable single-select control. */
-export function SegmentedControl<T extends string>({ options, value, onChange }: Props<T>) {
+export function SegmentedControl<T extends string>({
+  options,
+  value,
+  onChange,
+  testIDPrefix,
+}: Props<T>) {
   const styles = useStyles(makeStyles);
   return (
     <ScrollView
@@ -35,6 +42,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
         <Chip
           key={o.value}
           label={o.label}
+          testID={testIDPrefix ? `${testIDPrefix}-${o.value}` : undefined}
           selected={o.value === value}
           onPress={() => onChange(o.value)}
         />

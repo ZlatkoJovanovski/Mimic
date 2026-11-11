@@ -79,7 +79,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P5.6 Accessibility pass (automated checks done; TalkBack and Scanner runs pending, see docs/thesis/a11y-audit.md)
 - [x] P5.7 i18n completion and second locale (Macedonian needs a native-speaker review; see docs/i18n.md)
 - [x] P5.8 Visual polish (device check pending)
-- [ ] P5.9 Maestro E2E
+- [x] P5.9 Maestro E2E (flows written and statically checked; not yet run on a device, needs the preview APK from P6.2)
 - [ ] P5.10 Performance pass
 
 ## Phase 6: Release

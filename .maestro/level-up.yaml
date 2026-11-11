@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+name: Level up a fighter from 1 to 2
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/create-character.yaml
+    env:
+      NAME: 'Brannoc'
+      RACE: 'Human'
+      CLASS: 'Fighter'
+- tapOn: 'Brannoc.*'
+- scrollUntilVisible:
+    element:
+      id: 'level-up-open'
+- tapOn:
+    id: 'level-up-open'
+# Choose to continue as a fighter, take the average hit points, confirm.
+- assertVisible: 'Choose a class to continue.'
+- tapOn: "Fighter \\(level 1\\).*"
+- assertVisible: 'You gain .* hit points?.*'
+- tapOn:
+    id: 'level-up-confirm'
+# Back on the sheet; the list shows level 2.
+- back
+- assertVisible: '.*Fighter 2.*'

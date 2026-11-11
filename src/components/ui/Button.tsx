@@ -13,6 +13,8 @@ interface Props {
   variant?: ButtonVariant;
   disabled?: boolean;
   accessibilityLabel?: string;
+  /** A stable id for end-to-end tests. */
+  testID?: string;
 }
 
 const makeStyles = (t: Theme) =>
@@ -38,10 +40,12 @@ export function Button({
   variant = 'primary',
   disabled = false,
   accessibilityLabel,
+  testID,
 }: Props) {
   const styles = useStyles(makeStyles);
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled }}

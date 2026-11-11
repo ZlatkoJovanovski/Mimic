@@ -71,6 +71,7 @@ export default function NewCharacterBasics() {
       <TextField
         control={control}
         name="name"
+        testID="character-name"
         label={t('creation.nameLabel')}
         placeholder={t('creation.namePlaceholder')}
         autoCapitalize="words"

@@ -65,6 +65,7 @@ export function WizardStep({
           </Text>
         ) : null}
         <Button
+          testID="wizard-next"
           label={nextLabel ?? t('creation.next')}
           onPress={onNext}
           disabled={!!blockedReason || busy}

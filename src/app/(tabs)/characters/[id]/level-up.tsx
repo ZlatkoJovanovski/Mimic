@@ -243,6 +243,7 @@ export default function LevelUp() {
         ) : null}
         {apply.error ? <Text tone="danger">{apply.error.message}</Text> : null}
         <Button
+          testID="level-up-confirm"
           label={t('levelUp.confirm')}
           disabled={!!blocked || apply.isPending}
           onPress={confirm}

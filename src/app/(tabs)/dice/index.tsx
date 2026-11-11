@@ -60,6 +60,7 @@ export default function DiceScreen() {
       </View>
 
       <LabeledInput
+        testID="dice-expression"
         label={t('dice.expression')}
         placeholder="2d6+3"
         value={expression}
@@ -73,6 +74,7 @@ export default function DiceScreen() {
         </Text>
       ) : null}
       <Button
+        testID="dice-roll"
         label={t('dice.roll')}
         disabled={expression.trim() === ''}
         onPress={() => run(expression, true)}

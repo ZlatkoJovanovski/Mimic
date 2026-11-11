@@ -47,7 +47,12 @@ export function NoteEditor({ note, onSave, onDelete, error }: Props) {
 
   return (
     <View style={{ gap: 12 }}>
-      <LabeledInput label={t('journal.title')} value={title} onChangeText={setTitle} />
+      <LabeledInput
+        testID="note-title"
+        label={t('journal.title')}
+        value={title}
+        onChangeText={setTitle}
+      />
       <SegmentedControl<View_>
         options={[
           { value: 'edit', label: t('journal.edit') },

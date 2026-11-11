@@ -1,0 +1,28 @@
+# Creates a character with the Quick build and ends on the Characters list.
+# Inputs: NAME, RACE, CLASS (the names as shown in the lists, for example Human and Fighter).
+appId: ${APP_ID}
+---
+- tapOn: 'Characters'
+- tapOn:
+    id: 'create-character'
+- tapOn:
+    id: 'character-name'
+- inputText: ${NAME}
+- hideKeyboard
+- tapOn: 'Quick'
+- tapOn:
+    id: 'wizard-next'
+# Race
+- tapOn: '${RACE}.*'
+- tapOn:
+    id: 'wizard-next'
+# Class
+- tapOn: '${CLASS}.*'
+- tapOn:
+    id: 'wizard-next'
+# Review, then save
+- assertVisible: 'Review'
+- scrollUntilVisible:
+    element: 'Create character'
+- tapOn: 'Create character'
+- assertVisible: '${NAME}.*'

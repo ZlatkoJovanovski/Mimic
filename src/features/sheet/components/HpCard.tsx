@@ -83,6 +83,7 @@ export function HpCard({ state, onChange }: Props) {
 
       <View style={styles.buttons}>
         <TextInput
+          testID="hp-amount"
           accessibilityLabel={t('combat.amount')}
           keyboardType="number-pad"
           value={amount}
@@ -92,6 +93,7 @@ export function HpCard({ state, onChange }: Props) {
         />
         <View style={styles.grow}>
           <Button
+            testID="hp-damage"
             label={t('combat.damage')}
             variant="danger"
             disabled={value === 0}
@@ -100,6 +102,7 @@ export function HpCard({ state, onChange }: Props) {
         </View>
         <View style={styles.grow}>
           <Button
+            testID="hp-heal"
             label={t('combat.heal')}
             disabled={value === 0}
             onPress={() => onChange(applyHealing(state, value))}

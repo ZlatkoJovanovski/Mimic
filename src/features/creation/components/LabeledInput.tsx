@@ -13,6 +13,7 @@ interface Props {
   multiline?: boolean;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   autoCorrect?: boolean;
+  testID?: string;
 }
 
 const makeStyles = (t: Theme) =>
@@ -41,6 +42,7 @@ export function LabeledInput({
   multiline,
   autoCapitalize,
   autoCorrect,
+  testID,
 }: Props) {
   const styles = useStyles(makeStyles);
   const theme = useTheme();
@@ -50,6 +52,7 @@ export function LabeledInput({
         {label}
       </Text>
       <TextInput
+        testID={testID}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}

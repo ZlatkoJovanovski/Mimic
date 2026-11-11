@@ -35,6 +35,7 @@ export default function CombatScreen() {
   return (
     <Screen>
       <LabeledInput
+        testID="encounter-name"
         label={t('encounter.newName')}
         placeholder={t('encounter.newPlaceholder')}
         value={name}

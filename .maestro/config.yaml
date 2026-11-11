@@ -1,0 +1,17 @@
+# Maestro end-to-end flows for Mimic. See docs/testing.md for how to run them.
+#
+#   maestro test -e APP_ID=<android package> .maestro
+#
+# Each flow starts the app with a clean state, so the order does not matter; the list below is the
+# order they run in when the whole folder is run. Shared steps live in subflows/ (not run by themselves).
+flows:
+  - '*.yaml'
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - create-character-quick
+    - level-up
+    - cast-spell-concentration
+    - combat-round
+    - search-compendium
+    - backup-roundtrip

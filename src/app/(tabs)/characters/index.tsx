@@ -139,6 +139,7 @@ export default function Characters() {
 
       <Pressable
         accessibilityRole="button"
+        testID="create-character"
         accessibilityLabel={t('characters.create')}
         onPress={newCharacter}
         style={styles.fab}

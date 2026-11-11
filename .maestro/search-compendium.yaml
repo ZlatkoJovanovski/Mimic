@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+name: Search the rules library
+---
+- launchApp:
+    clearState: true
+- tapOn: 'Compendium'
+- tapOn: 'Search spells, monsters, items, rules...'
+- inputText: 'Fireball'
+- hideKeyboard
+# The spell is first; a magic item with a similar name comes after it.
+- assertVisible: 'Fireball.*'
+- tapOn: 'Fireball, Spell'
+- assertVisible: 'A bright streak flashes.*'
+# Back to the results, then a monster by a part of its name.
+- back
+- tapOn: 'Clear search'
+- tapOn: 'Search spells, monsters, items, rules...'
+- inputText: 'goblin'
+- hideKeyboard
+- assertVisible: 'Goblin, Monster'

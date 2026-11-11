@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+name: Cast a concentration spell and get the saving throw prompt after damage
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: subflows/create-character.yaml
+    env:
+      NAME: 'Aelindra'
+      RACE: 'Human'
+      CLASS: 'Wizard'
+- tapOn: 'Aelindra.*'
+# Spells tab: add Detect Magic (a concentration spell) and prepare it.
+- tapOn:
+    id: 'sheet-tab-spells'
+- tapOn: 'Add spells'
+- tapOn: 'Search spells'
+- inputText: 'Detect Magic'
+- hideKeyboard
+- tapOn: 'Add Detect Magic'
+- back
+- assertVisible: 'Detect Magic'
+- tapOn: 'Prepared'
+# Cast it with the lowest slot.
+- tapOn: 'Cast Detect Magic'
+- tapOn: 'Cast Detect Magic with the chosen slot'
+- assertVisible: 'Concentrating on Detect Magic'
+# Combat tab: take damage, the save DC appears with a roll button.
+- tapOn:
+    id: 'sheet-tab-combat'
+- tapOn:
+    id: 'hp-amount'
+- inputText: '8'
+- hideKeyboard
+- tapOn:
+    id: 'hp-damage'
+- assertVisible: 'Constitution saving throw, DC 10'
+- tapOn: 'Roll Constitution save'
+# The result shows as a message.
+- assertVisible: '.*Constitution saving throw.*: .*'
