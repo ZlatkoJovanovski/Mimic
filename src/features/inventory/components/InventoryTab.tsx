@@ -109,7 +109,7 @@ export function InventoryTab({ characterId, items, purse, load }: Props) {
               onPress={() => moveTo(moving, null)}
             />
             {items
-              .filter((i) => canPutInContainer(items, moving.id, i.id))
+              .filter((i) => i.isContainer && canPutInContainer(items, moving.id, i.id))
               .map((i) => (
                 <Button
                   key={i.id}

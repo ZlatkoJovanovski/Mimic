@@ -1,4 +1,10 @@
-import { canAttune, canPutInContainer, groupByContainer, MAX_ATTUNED } from './inventory';
+import {
+  isContainerName,
+  canAttune,
+  canPutInContainer,
+  groupByContainer,
+  MAX_ATTUNED,
+} from './inventory';
 
 const items = [
   { id: 'pack', containerId: null },
@@ -52,5 +58,35 @@ describe('containers', () => {
     const groups = groupByContainer([{ id: 'x', containerId: 'gone' }]);
     expect(groups[0]!.items.map((i) => i.id)).toEqual(['x']);
     expect(groups).toHaveLength(1);
+  });
+});
+
+describe('isContainerName', () => {
+  it('accepts bags, packs, chests and similar', () => {
+    for (const n of [
+      'Backpack',
+      'Bag of Holding',
+      'Component pouch',
+      'Chest',
+      'Sack',
+      'Quiver',
+      'Map or scroll case',
+      'Handy Haversack',
+      'Portable Hole',
+    ])
+      expect(isContainerName(n)).toBe(true);
+  });
+  it('rejects armor, weapons, jewelry and books', () => {
+    for (const n of [
+      'Spellbook',
+      'Quarterstaff',
+      'Amulet of Health',
+      'Chain Mail',
+      'Shield',
+      'Longsword',
+      'Rope, hempen (50 feet)',
+      'Breastplate',
+    ])
+      expect(isContainerName(n)).toBe(false);
   });
 });

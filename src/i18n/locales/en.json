@@ -476,9 +476,7 @@
     "inside": "In {{name}}",
     "weight": "{{each}} lb each ({{total}} lb)",
     "quantity": "Quantity of {{name}}",
-    "equipped": "Equipped",
     "equipItem": "Equip {{name}}",
-    "attuned": "Attuned",
     "attuneItem": "Attune to {{name}}",
     "move": "Move",
     "moveItem": "Move {{name}}",
@@ -498,6 +496,12 @@
     "itemName": "Item name",
     "itemWeight": "Weight of one (lb, optional)",
     "itemQuantity": "Quantity",
-    "addCustom": "Add custom item"
+    "addCustom": "Add custom item",
+    "equip": "Equip",
+    "unequip": "Unequip",
+    "attune": "Attune",
+    "unattune": "Unattune",
+    "unequipItem": "Unequip {{name}}",
+    "unattuneItem": "End attunement to {{name}}"
   }
 }

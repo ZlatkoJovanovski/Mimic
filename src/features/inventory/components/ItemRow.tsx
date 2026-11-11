@@ -45,16 +45,23 @@ export function ItemRow({ item, onQuantity, onEquip, onAttune, onMove, onRemove 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {item.equippable ? (
           <Chip
-            label={t('inventory.equipped')}
-            accessibilityLabel={t('inventory.equipItem', { name: item.name })}
+            label={t(item.equipped ? 'inventory.unequip' : 'inventory.equip')}
+            accessibilityLabel={t(item.equipped ? 'inventory.unequipItem' : 'inventory.equipItem', {
+              name: item.name,
+            })}
             selected={item.equipped}
             onPress={() => onEquip(!item.equipped)}
           />
         ) : null}
         {item.requiresAttunement || item.attuned ? (
           <Chip
-            label={t('inventory.attuned')}
-            accessibilityLabel={t('inventory.attuneItem', { name: item.name })}
+            label={t(item.attuned ? 'inventory.unattune' : 'inventory.attune')}
+            accessibilityLabel={t(
+              item.attuned ? 'inventory.unattuneItem' : 'inventory.attuneItem',
+              {
+                name: item.name,
+              },
+            )}
             selected={item.attuned}
             onPress={() => onAttune(!item.attuned)}
           />

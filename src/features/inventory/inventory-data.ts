@@ -4,6 +4,7 @@ import { getManyEquipment } from '@/db/srd/repos/equipment';
 import { getManyMagicItems } from '@/db/srd/repos/magic-items';
 import type { CharacterAggregate } from '@/db/user/repos/characters';
 import { refLabel } from '@/lib/ref-label';
+import { isContainerName } from '@/rules/inventory';
 
 export interface InventoryEntry {
   id: string;
@@ -20,6 +21,8 @@ export interface InventoryEntry {
   requiresAttunement: boolean;
   /** Armor, shields and weapons: items that make sense to equip. */
   equippable: boolean;
+  /** Can other items be put inside it (a pack, bag or chest). */
+  isContainer: boolean;
   notes: string;
 }
 
@@ -35,10 +38,11 @@ export function loadInventory(db: SrdDb, aggregate: CharacterAggregate): Invento
     const eq = key ? equipment.get(key) : undefined;
     const mg = key && !eq ? magic.get(key) : undefined;
     const category = eq?.category ?? (mg ? 'magic-item' : null);
+    const name = row.customName ?? eq?.name ?? mg?.name ?? (key ? refLabel(key) : 'Item');
     return {
       id: row.id,
       itemRef: row.itemRef,
-      name: row.customName ?? eq?.name ?? mg?.name ?? (key ? refLabel(key) : 'Item'),
+      name,
       category,
       quantity: row.quantity,
       weightEach: row.weightEachOverride ?? eq?.weight ?? null,
@@ -48,6 +52,7 @@ export function loadInventory(db: SrdDb, aggregate: CharacterAggregate): Invento
       containerId: row.containerId,
       requiresAttunement: mg?.requiresAttunement === 1,
       equippable: !!eq && (eq.armor != null || eq.weapon != null),
+      isContainer: isContainerName(name),
       notes: row.notes,
     };
   });

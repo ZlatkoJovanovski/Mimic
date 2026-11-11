@@ -62,6 +62,7 @@ describe('loadInventory', () => {
       weightOverridden: true,
     });
     expect(items[4]).toMatchObject({ weightEach: 5, weightOverridden: true });
+    expect(items.map((i) => i.isContainer)).toEqual([false, true, false, false, false]);
   });
 });
 

@@ -31,6 +31,7 @@ const item = (over: Partial<InventoryEntry>): InventoryEntry => ({
   containerId: null,
   requiresAttunement: false,
   equippable: true,
+  isContainer: false,
   notes: '',
   ...over,
 });
@@ -88,12 +89,18 @@ describe('Inventory tab', () => {
     expect(screen.getByText(/at most 3 items/)).toBeTruthy();
     expect(mockActions.update.mutate).not.toHaveBeenCalled();
     // Ending attunement on one is always allowed.
-    await fireEvent.press(screen.getByLabelText('Attune to Ring a'));
+    await fireEvent.press(screen.getByLabelText('End attunement to Ring a'));
     expect(mockActions.update.mutate).toHaveBeenCalledWith({ id: 'a', patch: { attuned: false } });
   });
 
   it('groups items inside their container and can move an item into one', async () => {
-    const pack = item({ id: 'pack', name: 'Backpack', equippable: false, category: 'gear' });
+    const pack = item({
+      id: 'pack',
+      name: 'Backpack',
+      equippable: false,
+      isContainer: true,
+      category: 'gear',
+    });
     const rope = item({ id: 'rope', name: 'Rope', containerId: 'pack', equippable: false });
     const sword = item({ id: 'sword', name: 'Sword' });
     await renderTab([pack, rope, sword]);
@@ -108,12 +115,39 @@ describe('Inventory tab', () => {
   });
 
   it('does not offer an item as a container for something inside it', async () => {
-    const pack = item({ id: 'pack', name: 'Backpack', equippable: false });
+    const pack = item({ id: 'pack', name: 'Backpack', equippable: false, isContainer: true });
     const rope = item({ id: 'rope', name: 'Rope', containerId: 'pack', equippable: false });
     await renderTab([pack, rope]);
     await fireEvent.press(screen.getByLabelText('Move Backpack'));
     expect(screen.queryByLabelText('Put in Rope')).toBeNull();
     expect(screen.queryByLabelText('Put in Backpack')).toBeNull();
+  });
+
+  it('says Equip or Unequip, and Attune or Unattune, by state', async () => {
+    await renderTab([
+      item({ id: 'a', name: 'Axe' }),
+      item({ id: 'b', name: 'Mace', equipped: true }),
+      item({ id: 'c', name: 'Ring', equippable: false, requiresAttunement: true }),
+      item({ id: 'd', name: 'Amulet', equippable: false, requiresAttunement: true, attuned: true }),
+    ]);
+    expect(screen.getByLabelText('Equip Axe')).toBeTruthy();
+    expect(screen.getByLabelText('Unequip Mace')).toBeTruthy();
+    expect(screen.getByLabelText('Attune to Ring')).toBeTruthy();
+    expect(screen.getByLabelText('End attunement to Amulet')).toBeTruthy();
+    expect(screen.getAllByText('Equip')).toHaveLength(1);
+    expect(screen.getAllByText('Unequip')).toHaveLength(1);
+    expect(screen.getAllByText('Attune')).toHaveLength(1);
+    expect(screen.getAllByText('Unattune')).toHaveLength(1);
+  });
+
+  it('only offers real containers in the move list', async () => {
+    const pack = item({ id: 'pack', name: 'Backpack', equippable: false, isContainer: true });
+    const staff = item({ id: 'staff', name: 'Quarterstaff' });
+    const sword = item({ id: 'sword', name: 'Sword' });
+    await renderTab([pack, staff, sword]);
+    await fireEvent.press(screen.getByLabelText('Move Sword'));
+    expect(screen.getByLabelText('Put in Backpack')).toBeTruthy();
+    expect(screen.queryByLabelText('Put in Quarterstaff')).toBeNull();
   });
 
   it('opens the add screen', async () => {

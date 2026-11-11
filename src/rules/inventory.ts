@@ -55,3 +55,10 @@ export function groupByContainer<T extends ContainerNode>(
   }
   return groups;
 }
+
+/** Words that mark an item as something that holds other items. */
+const CONTAINER_WORDS =
+  /\b(backpack|bag|pouch|sack|chest|case|quiver|satchel|haversack|basket|barrel|box|crate|trunk|bandolier|portable hole)\b/i;
+
+/** Only bags, packs, chests and the like can hold other items (not armor, weapons or jewelry). */
+export const isContainerName = (name: string): boolean => CONTAINER_WORDS.test(name);
