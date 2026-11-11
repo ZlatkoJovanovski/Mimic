@@ -93,3 +93,11 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 - [ ] Pick a random file (a photo or a text file): a readable error appears and nothing changes.
 - [ ] Automatic backups: More > Backup shows "Automatic backups: on". After using the app and sending it to the background once, reopen More > Backup: "Last automatic backup" has a time and a "Daily copy" button is listed. Tap it: the preview appears (Cancel it).
 - [ ] Turn automatic backups off with the switch; it stays off after restarting the app.
+
+## Phase 5: settings
+
+- [ ] More > Settings: change the theme to Dark and Light; the whole app follows, also after a restart.
+- [ ] Change the carrying rule and coin weight; a character's Inventory load bar and speed react.
+- [ ] Set "Hit points when leveling up" to Roll, level up a character: the roll screen opens on a rolled value. Average: starts on the average.
+- [ ] Switch off "Vibrate when rolling": rolling dice no longer vibrates.
+- [ ] Reset all data (only on a test install, or after exporting): the warning appears, "Export a backup first" shares a file, "I have a backup, continue" then "Tap again to delete everything" empties the app and returns to the empty Characters list.

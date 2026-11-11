@@ -749,5 +749,48 @@
     "copyAuto": "Daily copy · {{when}}",
     "copyPre": "Before update · {{when}}",
     "openCopy": "Open the copy from {{when}}"
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "theme": {
+      "system": "Match phone",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "rules": "Rules",
+    "encumbrance": "Carrying weight",
+    "encumbranceOff": "Off",
+    "encumbranceStandard": "Standard",
+    "encumbranceVariant": "Variant",
+    "encumbranceHelp": {
+      "off": "Weight is shown but never slows you down.",
+      "standard": "You cannot carry more than 15 × Strength. Over that, speed drops to 5 ft.",
+      "variant": "Encumbered above 5 × Strength (−10 ft), heavily encumbered above 10 × Strength (−20 ft, disadvantage)."
+    },
+    "coinWeight": "Coin weight",
+    "coinWeightOn": "Coins weigh 1 lb per 50: on",
+    "coinWeightOff": "Coins weigh 1 lb per 50: off",
+    "hpMethod": "Hit points when leveling up",
+    "hpAverage": "Average",
+    "hpRoll": "Roll",
+    "hpManual": "Choose",
+    "dice": "Dice",
+    "haptics": "Vibration on dice rolls",
+    "hapticsOn": "Vibrate when rolling: on",
+    "hapticsOff": "Vibrate when rolling: off",
+    "data": "Your data",
+    "openBackup": "Backup and restore",
+    "reset": {
+      "title": "Reset all data",
+      "hint": "Deletes every character, note, homebrew entry and encounter on this device.",
+      "start": "Reset all data…",
+      "warning": "This cannot be undone. It also deletes the automatic backup copies the app keeps on this device. Export a backup file first and keep it somewhere safe.",
+      "exportFirst": "Export a backup first",
+      "exported": "Backup ready. Save it before you continue.",
+      "continue": "I have a backup, continue",
+      "confirm": "Tap again to delete everything",
+      "cancel": "Cancel",
+      "failed": "Could not reset. Nothing was changed."
+    }
   }
 }

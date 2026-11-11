@@ -12,6 +12,8 @@ export interface SettingsState {
   /** Count coins toward carried weight (50 coins = 1 lb). */
   coinWeight: boolean;
   hpMethod: HpMethod;
+  /** A light vibration when dice are rolled. */
+  diceHaptics: boolean;
   /** Save a backup file once a day in the background. */
   autoBackup: boolean;
   /** When the last automatic backup was made (ms), or null. */
@@ -20,6 +22,7 @@ export interface SettingsState {
   setEncumbranceVariant: (value: EncumbranceVariant) => void;
   setCoinWeight: (value: boolean) => void;
   setHpMethod: (value: HpMethod) => void;
+  setDiceHaptics: (value: boolean) => void;
   setAutoBackup: (value: boolean) => void;
   setLastAutoBackupAt: (value: number | null) => void;
 }
@@ -29,6 +32,7 @@ export const settingsDefaults = {
   encumbranceVariant: 'standard',
   coinWeight: false,
   hpMethod: 'average',
+  diceHaptics: true,
   autoBackup: true,
   lastAutoBackupAt: null,
 } as const;
@@ -50,6 +54,7 @@ export const useSettings = create<SettingsState>()(
       setEncumbranceVariant: (encumbranceVariant) => set({ encumbranceVariant }),
       setCoinWeight: (coinWeight) => set({ coinWeight }),
       setHpMethod: (hpMethod) => set({ hpMethod }),
+      setDiceHaptics: (diceHaptics) => set({ diceHaptics }),
       setAutoBackup: (autoBackup) => set({ autoBackup }),
       setLastAutoBackupAt: (lastAutoBackupAt) => set({ lastAutoBackupAt }),
     }),
@@ -62,6 +67,7 @@ export const useSettings = create<SettingsState>()(
         encumbranceVariant: s.encumbranceVariant,
         coinWeight: s.coinWeight,
         hpMethod: s.hpMethod,
+        diceHaptics: s.diceHaptics,
         autoBackup: s.autoBackup,
         lastAutoBackupAt: s.lastAutoBackupAt,
       }),

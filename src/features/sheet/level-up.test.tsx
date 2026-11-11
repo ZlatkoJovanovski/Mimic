@@ -6,9 +6,20 @@ import EditCharacter from '@/app/(tabs)/characters/[id]/edit';
 import LevelUp from '@/app/(tabs)/characters/[id]/level-up';
 import type { ClassInfo, ClassLevelInfo } from '@/rules/character/types';
 import { planLevelUp } from '@/rules/level-up';
+import { settingsDefaults, useSettings } from '@/stores/settings';
 import { renderWithTheme } from '@/test/render';
 
 import { asiFromPicks, rollDie, toggleAsiPick } from './level-up-ui';
+
+const mockMem = new Map<string, string>();
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (k: string) => mockMem.get(k) ?? null,
+    setItemSync: (k: string, v: string) => void mockMem.set(k, v),
+    removeItemSync: (k: string) => mockMem.delete(k),
+  },
+}));
 
 const mockBack = jest.fn();
 const mockApply = jest.fn();
@@ -126,6 +137,7 @@ const sheetData = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  useSettings.setState({ ...settingsDefaults });
   mockSheet.mockReturnValue({ isPending: false, data: sheetData });
   mockPlans = plansFor(3);
 });
@@ -213,6 +225,33 @@ describe('Level up screen', () => {
     await fireEvent.press(screen.getByLabelText('Roll'));
     await fireEvent.press(screen.getByLabelText('Increase Die result'));
     expect(screen.getByLabelText('Level up').props.accessibilityState.disabled).toBe(false);
+  });
+});
+
+describe('Level up hit points follow the setting', () => {
+  it('starts on the average by default', async () => {
+    mockPlans = plansFor(4);
+    await renderWithTheme(<LevelUp />);
+    await fireEvent.press(screen.getByLabelText(/^Fighter \(level 4\)/));
+    expect(screen.queryByLabelText('Increase Die result')).toBeNull();
+    expect(screen.getByText('You gain 8 hit points (Constitution 2).')).toBeTruthy();
+  });
+
+  it('starts on a roll when the setting is Roll', async () => {
+    useSettings.setState({ hpMethod: 'roll' });
+    mockPlans = plansFor(4);
+    await renderWithTheme(<LevelUp />);
+    await fireEvent.press(screen.getByLabelText(/^Fighter \(level 4\)/));
+    expect(screen.getByLabelText('Increase Die result')).toBeTruthy();
+  });
+
+  it('with Choose, starts on the stepper set to the average', async () => {
+    useSettings.setState({ hpMethod: 'manual' });
+    mockPlans = plansFor(4);
+    await renderWithTheme(<LevelUp />);
+    await fireEvent.press(screen.getByLabelText(/^Fighter \(level 4\)/));
+    expect(screen.getByLabelText('Increase Die result')).toBeTruthy();
+    expect(screen.getByText('You gain 8 hit points (Constitution 2).')).toBeTruthy();
   });
 });
 

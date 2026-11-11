@@ -17,6 +17,7 @@ import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
 import { useApplyLevelUp, useLevelUpPlans } from '@/features/sheet/hooks/use-level-up';
 import { asiFromPicks, rollDie, toggleAsiPick, type AsiMode } from '@/features/sheet/level-up-ui';
 import { useT } from '@/i18n';
+import { useSettings } from '@/stores/settings';
 import { refLabel } from '@/lib/ref-label';
 import { levelHpGain, validateAsi } from '@/rules/level-up';
 import { ABILITY_NAMES } from '@/rules/types';
@@ -30,7 +31,10 @@ export default function LevelUp() {
   const apply = useApplyLevelUp(id);
 
   const [classIndex, setClassIndex] = useState<string | null>(null);
-  const [hpMode, setHpMode] = useState<'average' | 'roll'>('average');
+  const hpMethod = useSettings((s) => s.hpMethod);
+  // Manual means choosing the die result yourself, which is the roll screen with a stepper.
+  const defaultMode: 'average' | 'roll' = hpMethod === 'average' ? 'average' : 'roll';
+  const [hpMode, setHpMode] = useState<'average' | 'roll'>(defaultMode);
   const [rolled, setRolled] = useState(1);
   const [subclass, setSubclass] = useState<string | null>(null);
   const [asiMode, setAsiMode] = useState<AsiMode>('one');
@@ -108,7 +112,12 @@ export default function LevelUp() {
                 setClassIndex(c.classIndex);
                 setSubclass(null);
                 setPicks([]);
-                setHpMode('average');
+                setHpMode(defaultMode);
+                if (defaultMode === 'roll' && hpMethod === 'roll') {
+                  setRolled(rollDie(c.plan.hp.hitDie));
+                } else if (defaultMode === 'roll') {
+                  setRolled(c.plan.hp.average);
+                }
               }}
             />
           ))}

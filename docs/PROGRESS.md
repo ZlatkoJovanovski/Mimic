@@ -75,7 +75,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P5.2 Homebrew editor UI (device check pending)
 - [x] P5.3 Backup export and import (device check pending)
 - [x] P5.4 Auto-backup and pre-migration backup (device check pending)
-- [ ] P5.5 Settings screen
+- [x] P5.5 Settings screen (device check pending)
 - [ ] P5.6 Accessibility pass
 - [ ] P5.7 i18n completion and second locale
 - [ ] P5.8 Visual polish
