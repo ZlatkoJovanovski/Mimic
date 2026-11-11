@@ -42,6 +42,11 @@ export function InventoryTab({ characterId, items, purse, load }: Props) {
     actions.update.mutate({ id: item.id, patch: { attuned } });
   };
 
+  const moveTo = (item: InventoryEntry, containerId: string | null) => {
+    actions.update.mutate({ id: item.id, patch: { containerId } });
+    setMoving(null);
+  };
+
   const groups = groupByContainer(items);
 
   return (
@@ -91,41 +96,37 @@ export function InventoryTab({ characterId, items, purse, load }: Props) {
         ),
       )}
 
-      <Sheet
-        visible={moving !== null}
-        title={moving ? t('inventory.moveTitle', { name: moving.name }) : ''}
-        onClose={() => setMoving(null)}
-      >
-        <View style={{ gap: 8 }}>
-          <Button
-            label={t('inventory.notInContainer')}
-            variant={moving?.containerId == null ? 'primary' : 'secondary'}
-            onPress={() => {
-              actions.update.mutate({ id: moving!.id, patch: { containerId: null } });
-              setMoving(null);
-            }}
-          />
-          {items
-            .filter((i) => moving && canPutInContainer(items, moving.id, i.id))
-            .map((i) => (
-              <Button
-                key={i.id}
-                label={i.name}
-                accessibilityLabel={t('inventory.putIn', { name: i.name })}
-                variant={moving?.containerId === i.id ? 'primary' : 'secondary'}
-                onPress={() => {
-                  actions.update.mutate({ id: moving!.id, patch: { containerId: i.id } });
-                  setMoving(null);
-                }}
-              />
-            ))}
-          {moving?.containerId ? (
-            <Text variant="label" tone="muted">
-              {t('inventory.currentlyIn', { name: nameOf(moving.containerId) })}
-            </Text>
-          ) : null}
-        </View>
-      </Sheet>
+      {moving ? (
+        <Sheet
+          visible
+          title={t('inventory.moveTitle', { name: moving.name })}
+          onClose={() => setMoving(null)}
+        >
+          <View style={{ gap: 8 }}>
+            <Button
+              label={t('inventory.notInContainer')}
+              variant={moving.containerId === null ? 'primary' : 'secondary'}
+              onPress={() => moveTo(moving, null)}
+            />
+            {items
+              .filter((i) => canPutInContainer(items, moving.id, i.id))
+              .map((i) => (
+                <Button
+                  key={i.id}
+                  label={i.name}
+                  accessibilityLabel={t('inventory.putIn', { name: i.name })}
+                  variant={moving.containerId === i.id ? 'primary' : 'secondary'}
+                  onPress={() => moveTo(moving, i.id)}
+                />
+              ))}
+            {moving.containerId ? (
+              <Text variant="label" tone="muted">
+                {t('inventory.currentlyIn', { name: nameOf(moving.containerId) })}
+              </Text>
+            ) : null}
+          </View>
+        </Sheet>
+      ) : null}
     </View>
   );
 }
