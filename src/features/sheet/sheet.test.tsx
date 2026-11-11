@@ -76,6 +76,7 @@ jest.mock('@/features/rest/hooks/use-rest', () => ({
   useRestData: () => null,
   useRestActions: () => ({ resource: { mutate: jest.fn() } }),
 }));
+jest.mock('@/features/journal/components/CharacterNotes', () => ({ CharacterNotes: () => null }));
 jest.mock('./hooks/use-sheet-roller', () => ({ useSheetRoller: () => mockRoller }));
 jest.mock('./hooks/use-sheet-actions', () => ({ useSheetActions: () => mockActions }));
 jest.mock('@/features/compendium/hooks/use-srd', () => ({
@@ -215,12 +216,6 @@ describe('Character sheet', () => {
     await renderWithTheme(<CharacterSheet />);
     await fireEvent.press(screen.getByLabelText('Roll d20 for Stealth'));
     expect(mockRoller.check).toHaveBeenCalledWith('Stealth', 6);
-  });
-
-  it('shows a coming-soon message for tabs that are not built yet', async () => {
-    mockParams = { id: 'c1', tab: 'notes' };
-    await renderWithTheme(<CharacterSheet />);
-    expect(screen.getByText('This tab is coming soon.')).toBeTruthy();
   });
 
   it('shows a message when the character does not exist', async () => {

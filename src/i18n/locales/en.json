@@ -605,5 +605,31 @@
     "customAc": "Armor class",
     "customBonus": "Initiative bonus",
     "addCustom": "Add custom combatant"
+  },
+  "journal": {
+    "new": "New note",
+    "search": "Search notes",
+    "filterTag": "Filter by tag",
+    "emptyTitle": "No notes yet",
+    "emptyMessage": "Write down what happened in your sessions, NPCs, loot and plans.",
+    "emptyCharacter": "No notes for this character yet.",
+    "noResults": "No notes found",
+    "untitled": "Untitled note",
+    "pinned": "Pinned",
+    "notFound": "Note not found",
+    "title": "Title",
+    "body": "Note (Markdown)",
+    "edit": "Write",
+    "preview": "Preview",
+    "emptyPreview": "Nothing to preview yet.",
+    "tags": "Tags",
+    "tagsPlaceholder": "npc, loot, quest",
+    "date": "Session date (YYYY-MM-DD)",
+    "dateInvalid": "Use a real date in the format YYYY-MM-DD.",
+    "today": "Today",
+    "pin": "Pin note",
+    "unpin": "Unpin note",
+    "delete": "Delete note",
+    "confirmDelete": "Tap again to delete"
   }
 }

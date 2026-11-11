@@ -29,6 +29,7 @@ import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
 import { ConcentrationBanner } from '@/features/spells/components/ConcentrationBanner';
 import { ResourceTracker } from '@/features/rest/components/ResourceTracker';
 import { useRestActions, useRestData } from '@/features/rest/hooks/use-rest';
+import { CharacterNotes } from '@/features/journal/components/CharacterNotes';
 import { InventoryTab } from '@/features/inventory/components/InventoryTab';
 import { useInventory } from '@/features/inventory/hooks/use-inventory';
 import { SpellsTab } from '@/features/spells/components/SpellsTab';
@@ -250,9 +251,7 @@ export default function CharacterSheet() {
             load={sheet.encumbrance}
           />
         ) : null}
-        {!['overview', 'skills', 'combat', 'spells', 'inventory', 'features'].includes(tab) ? (
-          <EmptyState title={t(`sheet.tabs.${tab}`)} message={t('sheet.comingSoon')} />
-        ) : null}
+        {tab === 'notes' ? <CharacterNotes characterId={id} /> : null}
       </Screen>
       <BreakdownSheet target={target} onClose={() => setTarget(null)} />
       <Snackbar message={roller.message} onDismiss={roller.dismiss} />
