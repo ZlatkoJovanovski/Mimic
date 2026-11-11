@@ -1,0 +1,140 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "stealth",
+        "level": "expertise",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "sleight-of-hand",
+        "level": "expertise",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "acrobatics",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "deception",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "investigation",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "perception",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "leather-armor",
+        "name": "Leather Armor",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": "lightfoot-halfling",
+    "backgroundIndex": null,
+    "name": "Pip",
+    "raceIndex": "halfling",
+    "abilities": {
+      "str": 8,
+      "dex": 16,
+      "con": 12,
+      "int": 13,
+      "wis": 10,
+      "cha": 14
+    },
+    "classes": [
+      {
+        "classIndex": "rogue",
+        "subclassIndex": "thief",
+        "level": 4,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 4,
+    "pb": 2,
+    "abilities": {
+      "str": [8, -1],
+      "dex": [18, 4],
+      "con": [12, 1],
+      "int": [13, 1],
+      "wis": [10, 0],
+      "cha": [15, 2]
+    },
+    "saves": {
+      "str": -1,
+      "dex": 6,
+      "con": 1,
+      "int": 3,
+      "wis": 0,
+      "cha": 2
+    },
+    "skills": {
+      "acrobatics": 6,
+      "animal-handling": 0,
+      "arcana": 1,
+      "athletics": -1,
+      "deception": 4,
+      "history": 1,
+      "insight": 0,
+      "intimidation": 2,
+      "investigation": 3,
+      "medicine": 0,
+      "nature": 1,
+      "perception": 2,
+      "performance": 2,
+      "persuasion": 2,
+      "religion": 1,
+      "sleight-of-hand": 8,
+      "stealth": 8,
+      "survival": 0
+    },
+    "initiative": 4,
+    "passivePerception": 12,
+    "ac": 15,
+    "speed": 25,
+    "hp": 27,
+    "hitDice": [[8, 4]],
+    "spellcasting": [],
+    "encumbrance": "none"
+  }
+}

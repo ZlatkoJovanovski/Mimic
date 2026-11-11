@@ -1,0 +1,128 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "athletics",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "religion",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "chain-mail",
+        "name": "Chain Mail",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": null,
+    "backgroundIndex": null,
+    "name": "Ilvara",
+    "raceIndex": "human",
+    "abilities": {
+      "str": 15,
+      "dex": 10,
+      "con": 13,
+      "int": 8,
+      "wis": 10,
+      "cha": 15
+    },
+    "classes": [
+      {
+        "classIndex": "paladin",
+        "subclassIndex": null,
+        "level": 2,
+        "hpRolls": []
+      },
+      {
+        "classIndex": "sorcerer",
+        "subclassIndex": "draconic",
+        "level": 3,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 5,
+    "pb": 3,
+    "abilities": {
+      "str": [16, 3],
+      "dex": [11, 0],
+      "con": [14, 2],
+      "int": [9, -1],
+      "wis": [11, 0],
+      "cha": [16, 3]
+    },
+    "saves": {
+      "str": 3,
+      "dex": 0,
+      "con": 2,
+      "int": -1,
+      "wis": 3,
+      "cha": 6
+    },
+    "skills": {
+      "acrobatics": 0,
+      "animal-handling": 0,
+      "arcana": -1,
+      "athletics": 6,
+      "deception": 3,
+      "history": -1,
+      "insight": 0,
+      "intimidation": 3,
+      "investigation": -1,
+      "medicine": 0,
+      "nature": -1,
+      "perception": 0,
+      "performance": 3,
+      "persuasion": 3,
+      "religion": 2,
+      "sleight-of-hand": 0,
+      "stealth": 0,
+      "survival": 0
+    },
+    "initiative": 0,
+    "passivePerception": 10,
+    "ac": 16,
+    "speed": 30,
+    "hp": 41,
+    "hitDice": [
+      [10, 2],
+      [6, 3]
+    ],
+    "spellcasting": [
+      ["paladin", 14, 6],
+      ["sorcerer", 14, 6]
+    ],
+    "encumbrance": "none"
+  }
+}

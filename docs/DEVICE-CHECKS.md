@@ -1,0 +1,76 @@
+# Device checks (Phases 3 and 4)
+
+Run these on the phone in Expo Go. Tick a line when it works; write what you saw when it does not.
+Automated tests cover the rules and the screens in isolation; these checks cover what only a real
+device shows: touch targets, layout, keyboard, haptics, speed, and the app working without a network.
+
+Start with: `npx expo start`, scan the QR code, make sure the Characters tab opens.
+
+## Phase 3: characters
+
+- [ ] Create a character with the **Quick** build (pick race, class, name). It appears in the list.
+- [ ] Create a character with the **Guided** wizard: race, class, abilities (try standard array, point buy, roll), background, skills, equipment, spells (for a caster), review. Go back a step and change something; nothing is lost.
+- [ ] Close the app in the middle of the wizard and reopen it: the draft is still there.
+- [ ] Open the sheet. Overview shows HP, AC, speed, initiative, proficiency bonus and passive Perception. Tap each number: a breakdown explains it.
+- [ ] Skills tab lists all 18 skills with the right marks (proficient, expertise).
+- [ ] Combat tab: apply damage with temporary HP first, heal, drop to 0 and see the death saves, toggle conditions, change exhaustion and inspiration.
+- [ ] Features tab: proficiencies, racial traits and class features by level. Expand a feature.
+- [ ] Manual modifiers: add a +1 to AC, see AC change; remove it.
+- [ ] Level up a fighter from 3 to 4: it asks for an Ability Score Improvement.
+- [ ] Try to multiclass into a class you do not qualify for: it says why and will not continue.
+- [ ] Edit a character's name and XP.
+
+## Phase 4: play tools
+
+### Dice
+
+- [ ] Roll d20 on the Dice tab; try Advantage and Disadvantage.
+- [ ] Type `4d6dl1` and `2d6+3` and roll. Type `d1`: an error message appears.
+- [ ] History lists the rolls; Clear history empties it.
+- [ ] On a sheet, tap the `d20` button beside a skill and a saving throw; a toast shows the result.
+- [ ] Combat tab: Attack, Damage and Crit damage buttons on a weapon.
+
+### Spells
+
+- [ ] Spells tab of a caster shows spell save DC, attack bonus, slots.
+- [ ] Add spells (Add spells screen), prepare and unprepare within the limit.
+- [ ] Cast a cantrip, a leveled spell (choose a higher slot), and a ritual without a slot.
+- [ ] Cast a concentration spell, then take damage on the Combat tab: the Constitution save DC appears with a Roll button.
+- [ ] A warlock shows pact slots separately.
+
+### Inventory
+
+- [ ] Add Chain Mail and a Shield from the SRD list, equip them: AC goes up. The button says Unequip afterwards.
+- [ ] Add a custom item with a weight; the load bar changes.
+- [ ] Attune to three magic items; the fourth is refused with a message.
+- [ ] Move an item into a Backpack; only bags, packs and similar items are offered.
+- [ ] Coins: Add 10 gp, Spend 3 gp, Convert, Simplify.
+
+### Rests and resources
+
+- [ ] Combat tab shows class resources (e.g. Action Surge, Ki, Rage). Use one; it goes down.
+- [ ] Short rest: roll a hit die, finish; the resource that returns on a short rest is full again.
+- [ ] Long rest: the summary lists everything restored; confirm; HP, slots and resources are full.
+
+### Combat tracker
+
+- [ ] Create an encounter, add a character and several goblins (numbered), roll initiative for all.
+- [ ] Start combat, step through a full round and back; the current turn is highlighted.
+- [ ] Damage the character from the tracker; the sheet shows the same HP.
+- [ ] End the encounter.
+
+### Journal
+
+- [ ] More > Journal: create a note, type, wait a second, leave and come back: the text is saved.
+- [ ] Preview shows Markdown (bold, lists). Add tags and a session date (Today button).
+- [ ] Search finds a word from the body; the tag chips filter; Pin moves a note to the top.
+- [ ] The character's Notes tab shows only that character's notes.
+
+### Offline
+
+- [ ] Turn on airplane mode and play a short session: roll dice, cast, rest, run a fight, write a note. Nothing needs the network.
+
+### General
+
+- [ ] Rotate the phone and switch dark mode: nothing is cut off or unreadable.
+- [ ] TalkBack on: the tabs, sheet buttons and slot circles are announced sensibly (spot check).

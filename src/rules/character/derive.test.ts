@@ -46,7 +46,7 @@ const names = fs
   .map((f) => f.replace('.json', ''));
 
 describe('golden characters (hand-checked)', () => {
-  it('has at least five', () => expect(names.length).toBeGreaterThanOrEqual(5));
+  it('has at least ten', () => expect(names.length).toBeGreaterThanOrEqual(10));
 
   it.each(names)('%s', (name) => {
     const { snapshot, expected } = load(name);

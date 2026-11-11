@@ -1,0 +1,124 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "medicine",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "religion",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "chain-mail",
+        "name": "Chain Mail",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      },
+      {
+        "itemIndex": "shield",
+        "name": "Shield",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": "hill-dwarf",
+    "backgroundIndex": null,
+    "name": "Brunhild",
+    "raceIndex": "dwarf",
+    "abilities": {
+      "str": 14,
+      "dex": 10,
+      "con": 14,
+      "int": 8,
+      "wis": 15,
+      "cha": 12
+    },
+    "classes": [
+      {
+        "classIndex": "cleric",
+        "subclassIndex": "life",
+        "level": 3,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 3,
+    "pb": 2,
+    "abilities": {
+      "str": [14, 2],
+      "dex": [10, 0],
+      "con": [16, 3],
+      "int": [8, -1],
+      "wis": [16, 3],
+      "cha": [12, 1]
+    },
+    "saves": {
+      "str": 2,
+      "dex": 0,
+      "con": 3,
+      "int": -1,
+      "wis": 5,
+      "cha": 3
+    },
+    "skills": {
+      "acrobatics": 0,
+      "animal-handling": 3,
+      "arcana": -1,
+      "athletics": 2,
+      "deception": 1,
+      "history": -1,
+      "insight": 3,
+      "intimidation": 1,
+      "investigation": -1,
+      "medicine": 5,
+      "nature": -1,
+      "perception": 3,
+      "performance": 1,
+      "persuasion": 1,
+      "religion": 1,
+      "sleight-of-hand": 0,
+      "stealth": 0,
+      "survival": 3
+    },
+    "initiative": 0,
+    "passivePerception": 13,
+    "ac": 18,
+    "speed": 25,
+    "hp": 30,
+    "hitDice": [[8, 3]],
+    "spellcasting": [["cleric", 13, 5]],
+    "encumbrance": "none"
+  }
+}

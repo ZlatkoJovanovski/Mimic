@@ -62,7 +62,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 - [x] P4.1 Dice engine
 - [x] P4.2 Dice screen and roll-from-sheet (device check pending)
-- [x] P4.3 Spellcasting rules (golden characters 5 of 10: the rest are deferred, see Known rules gaps)
+- [x] P4.3 Spellcasting rules (10 hand-checked golden characters)
 - [x] P4.4 Spells tab, slots and concentration (device check pending)
 - [x] P4.5 Inventory and currency (device check pending)
 - [x] P4.6 Resources and rests (device check pending)
@@ -93,10 +93,10 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 ## Known rules gaps (from the independent rules review)
 
-Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency and the five golden characters. Open items, ranked:
+Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency and the ten golden characters. Open items, ranked:
 
 1. Proficiencies gained when multiclassing (armor, weapons, tools, one skill for some classes). Saving throws stay first-class only. Plan: with level-up (P3.12).
-2. Multiclass spell slots: rules done in P4.3 (src/rules/spells); the Spells tab (P4.4) will use them. Five of the ten planned golden characters exist; more will be added with the Spells tab.
+2. Multiclass spell slots: done (src/rules/spells, Spells tab). Ten hand-checked golden characters cover single-class, multiclass, Pact Magic and half-casters.
 3. Armor penalties: no proficiency with worn armor (disadvantage, no spellcasting) and stealth disadvantage. Plan: P3.10.
 4. Multiclass prerequisites (13 in the relevant abilities). Plan: P3.12.
 5. Plain ability checks as derived values; validation of rolled HP dice (1 to die size); ability score cap exceptions (Primal Champion).

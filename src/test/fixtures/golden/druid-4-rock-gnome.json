@@ -1,0 +1,124 @@
+{
+  "snapshot": {
+    "customBackground": null,
+    "proficiencies": [
+      {
+        "kind": "skill",
+        "ref": "nature",
+        "level": "proficient",
+        "source": "class"
+      },
+      {
+        "kind": "skill",
+        "ref": "survival",
+        "level": "proficient",
+        "source": "class"
+      }
+    ],
+    "modifiers": [],
+    "inventory": [
+      {
+        "itemIndex": "leather-armor",
+        "name": "Leather Armor",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      },
+      {
+        "itemIndex": "shield",
+        "name": "Shield",
+        "quantity": 1,
+        "weightEach": null,
+        "equipped": true,
+        "attuned": false
+      }
+    ],
+    "coins": {
+      "cp": 0,
+      "sp": 0,
+      "ep": 0,
+      "gp": 0,
+      "pp": 0
+    },
+    "hp": {
+      "current": 1,
+      "temp": 0,
+      "maxOverride": null
+    },
+    "xp": 0,
+    "settings": {
+      "encumbranceVariant": "standard",
+      "coinWeight": false
+    },
+    "choices": {},
+    "subraceIndex": "rock-gnome",
+    "backgroundIndex": null,
+    "name": "Fenwick",
+    "raceIndex": "gnome",
+    "abilities": {
+      "str": 8,
+      "dex": 14,
+      "con": 13,
+      "int": 12,
+      "wis": 16,
+      "cha": 10
+    },
+    "classes": [
+      {
+        "classIndex": "druid",
+        "subclassIndex": "land",
+        "level": 4,
+        "hpRolls": []
+      }
+    ]
+  },
+  "expected": {
+    "totalLevel": 4,
+    "pb": 2,
+    "abilities": {
+      "str": [8, -1],
+      "dex": [14, 2],
+      "con": [14, 2],
+      "int": [14, 2],
+      "wis": [16, 3],
+      "cha": [10, 0]
+    },
+    "saves": {
+      "str": -1,
+      "dex": 2,
+      "con": 2,
+      "int": 4,
+      "wis": 5,
+      "cha": 0
+    },
+    "skills": {
+      "acrobatics": 2,
+      "animal-handling": 3,
+      "arcana": 2,
+      "athletics": -1,
+      "deception": 0,
+      "history": 2,
+      "insight": 3,
+      "intimidation": 0,
+      "investigation": 2,
+      "medicine": 3,
+      "nature": 4,
+      "perception": 3,
+      "performance": 0,
+      "persuasion": 0,
+      "religion": 2,
+      "sleight-of-hand": 2,
+      "stealth": 2,
+      "survival": 5
+    },
+    "initiative": 2,
+    "passivePerception": 13,
+    "ac": 15,
+    "speed": 25,
+    "hp": 31,
+    "hitDice": [[8, 4]],
+    "spellcasting": [["druid", 13, 5]],
+    "encumbrance": "none"
+  }
+}
