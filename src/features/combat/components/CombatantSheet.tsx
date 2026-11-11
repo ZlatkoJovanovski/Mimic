@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text';
 import type { Combatant, HpChange } from '@/db/user/repos/encounters';
 import { LabeledInput } from '@/features/creation/components/LabeledInput';
 import { useT } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 
 interface Props {
   combatant: Combatant;
@@ -36,6 +37,7 @@ export function CombatantSheet({
   const [initiative, setInitiative] = useState(c.initiative === null ? '' : String(c.initiative));
   const n = Number(amount) || 0;
   const apply = (change: HpChange) => {
+    haptic.impact();
     onHp(change);
     setAmount('');
   };

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
@@ -44,7 +45,7 @@ export default function LevelUp() {
   const plan = chosen?.plan;
   const features = useFeatureDetails(plan?.features ?? []);
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!data)
     return (
       <Screen>

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Snackbar } from '@/components/ui/Snackbar';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
@@ -59,7 +60,7 @@ export default function CharacterSheet() {
   const featureDetails = useFeatureDetails(data?.sheet.features ?? []);
   const [target, setTarget] = useState<BreakdownTarget | null>(null);
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!data) {
     return (
       <Screen>

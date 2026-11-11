@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 import type { SlotChoice, SlotState } from '@/rules/spells/casting';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
@@ -58,7 +59,10 @@ function Pips({
                 n: i + 1,
                 total,
               })}
-              onPress={() => onChange(available ? used + 1 : used - 1)}
+              onPress={() => {
+                haptic.select();
+                onChange(available ? used + 1 : used - 1);
+              }}
               style={styles.hit}
             >
               <View style={[styles.pip, available && styles.full]} />

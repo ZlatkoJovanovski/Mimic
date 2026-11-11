@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Placeholder } from '@/components/Placeholder';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { ClassDetail, RaceDetail } from '@/features/compendium/components/ClassDetail';
 import { EquipmentDetail, MagicItemDetail } from '@/features/compendium/components/ItemDetail';
 import { MonsterStatBlock } from '@/features/compendium/components/MonsterStatBlock';
@@ -22,7 +23,7 @@ export default function EntityScreen() {
 function Entity({ kind, refId }: { kind: Parameters<typeof useEntity>[0]; refId: string }) {
   const t = useT();
   const { data, isPending } = useEntity(kind, refId);
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
 
   if (!data || data.row === null) {
     return (

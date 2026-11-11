@@ -17,6 +17,8 @@ export interface SettingsState {
   hpMethod: HpMethod;
   /** A light vibration when dice are rolled. */
   diceHaptics: boolean;
+  /** Small vibrations for buttons such as slots, turns and casting. */
+  uiHaptics: boolean;
   /** Save a backup file once a day in the background. */
   autoBackup: boolean;
   /** When the last automatic backup was made (ms), or null. */
@@ -27,6 +29,7 @@ export interface SettingsState {
   setCoinWeight: (value: boolean) => void;
   setHpMethod: (value: HpMethod) => void;
   setDiceHaptics: (value: boolean) => void;
+  setUiHaptics: (value: boolean) => void;
   setAutoBackup: (value: boolean) => void;
   setLastAutoBackupAt: (value: number | null) => void;
 }
@@ -38,6 +41,7 @@ export const settingsDefaults = {
   coinWeight: false,
   hpMethod: 'average',
   diceHaptics: true,
+  uiHaptics: true,
   autoBackup: true,
   lastAutoBackupAt: null,
 } as const;
@@ -61,6 +65,7 @@ export const useSettings = create<SettingsState>()(
       setCoinWeight: (coinWeight) => set({ coinWeight }),
       setHpMethod: (hpMethod) => set({ hpMethod }),
       setDiceHaptics: (diceHaptics) => set({ diceHaptics }),
+      setUiHaptics: (uiHaptics) => set({ uiHaptics }),
       setAutoBackup: (autoBackup) => set({ autoBackup }),
       setLastAutoBackupAt: (lastAutoBackupAt) => set({ lastAutoBackupAt }),
     }),
@@ -75,6 +80,7 @@ export const useSettings = create<SettingsState>()(
         coinWeight: s.coinWeight,
         hpMethod: s.hpMethod,
         diceHaptics: s.diceHaptics,
+        uiHaptics: s.uiHaptics,
         autoBackup: s.autoBackup,
         lastAutoBackupAt: s.lastAutoBackupAt,
       }),

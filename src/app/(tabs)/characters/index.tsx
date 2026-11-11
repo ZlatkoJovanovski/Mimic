@@ -7,6 +7,7 @@ import { SymbolView } from 'expo-symbols';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Sheet } from '@/components/ui/Sheet';
+import { ListSkeleton } from '@/components/ui/Skeleton';
 import { Snackbar } from '@/components/ui/Snackbar';
 import { backupErrorMessage, useBackupActions } from '@/features/backup/use-backup';
 import { CharacterCard } from '@/features/characters/components/CharacterCard';
@@ -106,8 +107,11 @@ export default function Characters() {
           />
         )}
         ListEmptyComponent={
-          isPending ? undefined : (
+          isPending ? (
+            <ListSkeleton />
+          ) : (
             <EmptyState
+              icon={{ ios: 'person.3.fill', android: 'group' }}
               title={t('characters.emptyTitle')}
               message={t('characters.emptyMessage')}
               actionLabel={t('characters.create')}

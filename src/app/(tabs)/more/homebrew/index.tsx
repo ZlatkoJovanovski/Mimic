@@ -36,6 +36,11 @@ export default function HomebrewHome() {
       <LabeledInput label={t('homebrew.search')} value={query} onChangeText={setQuery} />
       {entries.length === 0 ? (
         <EmptyState
+          icon={
+            query
+              ? { ios: 'magnifyingglass', android: 'search_off' }
+              : { ios: 'hammer.fill', android: 'construction' }
+          }
           title={query ? t('homebrew.noResults') : t('homebrew.emptyTitle')}
           message={query ? '' : t('homebrew.emptyMessage')}
         />

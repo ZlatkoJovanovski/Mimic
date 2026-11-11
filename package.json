@@ -44,6 +44,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@testing-library/react-native": "^14.1.0",
     "@types/better-sqlite3": "^9.6.0",
     "@types/jest": "^30.0.0",
@@ -75,7 +76,8 @@
     "srd:build": "tsx scripts/srd/build-srd.ts",
     "test:cov": "jest --coverage",
     "format:check": "prettier --check .",
-    "i18n:check": "tsx scripts/i18n-check.ts"
+    "i18n:check": "tsx scripts/i18n-check.ts",
+    "icons": "tsx scripts/make-icons.ts"
   },
   "private": true,
   "license": "GPL-3.0-or-later"

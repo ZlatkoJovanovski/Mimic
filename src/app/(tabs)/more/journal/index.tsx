@@ -50,6 +50,11 @@ export default function Journal() {
       <TagFilter tags={tags.data ?? []} active={tag} onChange={setTag} />
       {shown.length === 0 ? (
         <EmptyState
+          icon={
+            searching
+              ? { ios: 'magnifyingglass', android: 'search_off' }
+              : { ios: 'note.text', android: 'edit_note' }
+          }
           title={searching ? t('journal.noResults') : t('journal.emptyTitle')}
           message={searching ? '' : t('journal.emptyMessage')}
         />

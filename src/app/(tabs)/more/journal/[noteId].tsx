@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { NoteEditor } from '@/features/journal/components/NoteEditor';
 import { useNote, useNoteActions } from '@/features/journal/hooks/use-notes';
 import { useT } from '@/i18n';
@@ -13,7 +14,7 @@ export default function NoteScreen() {
   const { data, isPending } = useNote(noteId);
   const { update, remove } = useNoteActions();
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!data) {
     return (
       <Screen>

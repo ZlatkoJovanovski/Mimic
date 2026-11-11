@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { cryptoRng } from '@/features/dice/crypto-rng';
 import { describeChange } from '@/features/rest/describe';
 import { useRestActions, useRestData } from '@/features/rest/hooks/use-rest';
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
 import { useT } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 import { rollDice } from '@/rules/dice/roll';
 import { averageRoll, hitDiceLeft, planLongRest, planShortRest, type SpentDie } from '@/rules/rest';
 
@@ -25,7 +27,7 @@ export default function Rest() {
   const actions = useRestActions(id);
   const [spent, setSpent] = useState<SpentDie[]>([]);
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!data || !rest) {
     return (
       <Screen>
@@ -40,7 +42,15 @@ export default function Rest() {
   const modText = rest.conMod >= 0 ? `+${rest.conMod}` : `${rest.conMod}`;
 
   const finish = () =>
-    actions.rest.mutate({ kind, plan, defs: rest.defs }, { onSuccess: () => router.back() });
+    actions.rest.mutate(
+      { kind, plan, defs: rest.defs },
+      {
+        onSuccess: () => {
+          haptic.success();
+          router.back();
+        },
+      },
+    );
 
   return (
     <>

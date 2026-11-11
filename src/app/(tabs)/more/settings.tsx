@@ -134,6 +134,12 @@ export default function Settings() {
           selected={s.diceHaptics}
           onPress={() => s.setDiceHaptics(!s.diceHaptics)}
         />
+        <Chip
+          label={s.uiHaptics ? t('settings.uiHapticsOn') : t('settings.uiHapticsOff')}
+          accessibilityLabel={t('settings.uiHaptics')}
+          selected={s.uiHaptics}
+          onPress={() => s.setUiHaptics(!s.uiHaptics)}
+        />
       </Card>
 
       <Card>

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { CombatantRow } from '@/features/combat/components/CombatantRow';
 import { CombatantSheet } from '@/features/combat/components/CombatantSheet';
@@ -22,7 +23,7 @@ export default function EncounterScreen() {
   const conditions = useConditions();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!data) {
     return (
       <Screen>

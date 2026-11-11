@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Text } from '@/components/ui/Text';
 import { characterPatchSchema } from '@/domain/character';
 import { useUpdateCharacter } from '@/features/characters/hooks/use-characters';
@@ -80,7 +81,7 @@ export default function EditCharacter() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending } = useCharacterSheet(id);
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!data) {
     return (
       <Screen>

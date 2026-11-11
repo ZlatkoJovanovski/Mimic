@@ -360,7 +360,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "decrease": "Decrease {{label}}",
-    "increase": "Increase {{label}}"
+    "increase": "Increase {{label}}",
+    "loading": "Loading…"
   },
   "characters": {
     "emptyTitle": "No characters yet",
@@ -810,7 +811,10 @@
       "en": "English",
       "mk": "Македонски",
       "note": "Spells, monsters, items and other rules content stay in English; they come from the open rules documents."
-    }
+    },
+    "uiHaptics": "Vibration on buttons",
+    "uiHapticsOn": "Vibrate on buttons: on",
+    "uiHapticsOff": "Vibrate on buttons: off"
   },
   "abilities": {
     "str": "Strength",

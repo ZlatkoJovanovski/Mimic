@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import type { Theme } from '@/theme/tokens';
@@ -14,6 +14,7 @@ interface Props {
 const makeStyles = (t: Theme) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: t.colors.surface },
+    keyboard: { flex: 1 },
     content: { padding: t.space.lg, gap: t.space.lg },
     fill: { flex: 1, padding: t.space.lg, gap: t.space.lg },
   });
@@ -23,7 +24,16 @@ export function Screen({ children, scroll = true }: Props) {
   return (
     <SafeAreaView style={styles.safe}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+        // Edge-to-edge Android does not resize the window for the keyboard, so lift the content.
+        <KeyboardAvoidingView style={styles.keyboard} behavior="padding">
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            automaticallyAdjustKeyboardInsets
+          >
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
       ) : (
         <View style={styles.fill}>{children}</View>
       )}

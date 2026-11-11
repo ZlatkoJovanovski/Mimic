@@ -48,7 +48,11 @@ export default function CombatScreen() {
       />
 
       {(encounters.data ?? []).length === 0 ? (
-        <EmptyState title={t('encounter.emptyTitle')} message={t('encounter.emptyMessage')} />
+        <EmptyState
+          icon={{ ios: 'shield.lefthalf.filled', android: 'swords' }}
+          title={t('encounter.emptyTitle')}
+          message={t('encounter.emptyMessage')}
+        />
       ) : (
         <View style={{ gap: 8 }}>
           {(encounters.data ?? []).map((e) => (

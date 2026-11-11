@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 
 interface Props {
   status: 'setup' | 'active' | 'ended';
@@ -47,8 +48,21 @@ export function TurnBar({
         ) : null}
         {status === 'active' ? (
           <>
-            <Button label={t('encounter.previous')} variant="secondary" onPress={onPrevious} />
-            <Button label={t('encounter.next')} onPress={onNext} />
+            <Button
+              label={t('encounter.previous')}
+              variant="secondary"
+              onPress={() => {
+                haptic.impact();
+                onPrevious();
+              }}
+            />
+            <Button
+              label={t('encounter.next')}
+              onPress={() => {
+                haptic.impact();
+                onNext();
+              }}
+            />
             <Button label={t('encounter.end')} variant="secondary" onPress={onEnd} />
           </>
         ) : null}

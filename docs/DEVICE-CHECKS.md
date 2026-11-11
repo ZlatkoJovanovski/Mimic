@@ -108,3 +108,14 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 - [ ] Change the phone's language to Macedonian in Android settings and set the app's language to "Phone language": the app follows. Set it back to English.
 - [ ] Read through the Macedonian text on the screens you use most and note anything that sounds wrong or too literal. Send me the corrections (or edit `src/i18n/locales/mk.json`).
 - [ ] Counted text reads right: a short rest with 1 hit die vs several; "Ended after 1 round" vs rounds.
+
+## Phase 5: polish
+
+- [ ] Home screen: the app icon is the red treasure-chest "mimic" with a tongue. Long-press the icon: no clipping in round and squircle masks. With a themed icon (Android 13+ "Themed icons" in wallpaper settings) it shows as a single-colour chest with the face and bands visible.
+- [ ] Launch the app (cold start): a splash with the chest on a light background; in dark mode a dark background.
+- [ ] Open a character sheet, a combat encounter or a note on a slow moment: grey placeholder blocks pulse briefly instead of a blank screen. With "Remove animations" on they stay still.
+- [ ] Empty lists (no characters, encounters, notes, homebrew) show an icon, a heading and a hint.
+- [ ] Keyboard: open Journal > New note and tap the body field; the field stays visible above the keyboard. Same in Settings, the Homebrew editor and the combat tracker's "Amount" box (inside the bottom sheet).
+- [ ] Bottom sheets (Move item, Cast spell, Combatant) end above the navigation bar or gesture bar, with no buttons hidden behind it. Try both 3-button and gesture navigation.
+- [ ] Haptics: slot circles, Next turn, casting a spell and finishing a rest give a light tap; More > Settings > "Vibrate on buttons" turns them off.
+- [ ] Status bar and navigation bar are not covered by content on any screen (edge-to-edge).

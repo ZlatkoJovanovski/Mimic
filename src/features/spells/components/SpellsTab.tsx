@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { formatModifier } from '@/features/compendium/format';
 import { useT } from '@/i18n';
+import { haptic } from '@/lib/haptics';
 import { refLabel } from '@/lib/ref-label';
 import { canCast, type SlotChoice } from '@/rules/spells/casting';
 import { canPrepareMore } from '@/rules/spells/prepared';
@@ -95,6 +96,7 @@ export function SpellsTab({
       },
       currentUsed: used,
     });
+    haptic.success();
     setCasting(null);
     setStatus(
       slot

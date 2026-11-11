@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { useSpells } from '@/features/compendium/hooks/use-srd';
@@ -32,7 +33,7 @@ export default function AddSpell() {
 
   const homebrew = useHomebrewList({ kind: 'spell', query: query.trim() || undefined });
 
-  if (isPending) return <Screen>{null}</Screen>;
+  if (isPending) return <ScreenSkeleton />;
   if (!casting || casting.casters.length === 0) {
     return (
       <Screen>

@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { HOMEBREW_KINDS } from '@/domain/enums';
 import type { HomebrewKind } from '@/domain/homebrew';
 import { HomebrewEditor } from '@/features/homebrew/components/HomebrewEditor';
@@ -25,7 +26,7 @@ export default function HomebrewScreen() {
       </Screen>
     );
   }
-  if (!isNew && isPending) return <Screen>{null}</Screen>;
+  if (!isNew && isPending) return <ScreenSkeleton />;
   if (!isNew && (!data || data.kind !== kind)) {
     return (
       <Screen>
