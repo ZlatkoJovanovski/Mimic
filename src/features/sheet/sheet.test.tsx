@@ -68,6 +68,10 @@ jest.mock('@/features/spells/hooks/use-spellcasting', () => ({
   useSpellcasting: () => null,
   useSpellActions: () => ({ endConcentration: { mutate: jest.fn() } }),
 }));
+jest.mock('@/features/inventory/hooks/use-inventory', () => ({
+  useInventory: () => null,
+  useInventoryActions: () => ({}),
+}));
 jest.mock('./hooks/use-sheet-roller', () => ({ useSheetRoller: () => mockRoller }));
 jest.mock('./hooks/use-sheet-actions', () => ({ useSheetActions: () => mockActions }));
 jest.mock('@/features/compendium/hooks/use-srd', () => ({

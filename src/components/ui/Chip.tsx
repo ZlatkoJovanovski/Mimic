@@ -9,6 +9,7 @@ interface Props {
   label: string;
   selected?: boolean;
   onPress?: () => void;
+  accessibilityLabel?: string;
 }
 
 const makeStyles = (t: Theme) =>
@@ -24,12 +25,12 @@ const makeStyles = (t: Theme) =>
     selected: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
   });
 
-export function Chip({ label, selected = false, onPress }: Props) {
+export function Chip({ label, selected = false, onPress, accessibilityLabel }: Props) {
   const styles = useStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.chip, selected && styles.selected]}

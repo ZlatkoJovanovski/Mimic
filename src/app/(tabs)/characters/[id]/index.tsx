@@ -27,6 +27,8 @@ import { FeaturesList, ProficienciesList } from '@/features/sheet/components/Fea
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
 import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
 import { ConcentrationBanner } from '@/features/spells/components/ConcentrationBanner';
+import { InventoryTab } from '@/features/inventory/components/InventoryTab';
+import { useInventory } from '@/features/inventory/hooks/use-inventory';
 import { SpellsTab } from '@/features/spells/components/SpellsTab';
 import { useSpellActions, useSpellcasting } from '@/features/spells/hooks/use-spellcasting';
 import { concentrationDC } from '@/rules/spells/casting';
@@ -45,6 +47,7 @@ export default function CharacterSheet() {
   const actions = useSheetActions(id);
   const roller = useSheetRoller(id);
   const spellcasting = useSpellcasting(data);
+  const inventory = useInventory(data);
   const spellActions = useSpellActions(id);
   const [concDC, setConcDC] = useState<number | null>(null);
   const conditions = useConditions();
@@ -201,7 +204,21 @@ export default function CharacterSheet() {
             onConcentrationEnded={() => setConcDC(null)}
           />
         ) : null}
-        {!['overview', 'skills', 'combat', 'spells', 'features'].includes(tab) ? (
+        {tab === 'inventory' && inventory ? (
+          <InventoryTab
+            characterId={id}
+            items={inventory}
+            purse={{
+              cp: data.aggregate.character.cp,
+              sp: data.aggregate.character.sp,
+              ep: data.aggregate.character.ep,
+              gp: data.aggregate.character.gp,
+              pp: data.aggregate.character.pp,
+            }}
+            load={sheet.encumbrance}
+          />
+        ) : null}
+        {!['overview', 'skills', 'combat', 'spells', 'inventory', 'features'].includes(tab) ? (
           <EmptyState title={t(`sheet.tabs.${tab}`)} message={t('sheet.comingSoon')} />
         ) : null}
       </Screen>
