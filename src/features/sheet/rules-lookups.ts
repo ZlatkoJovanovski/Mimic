@@ -81,80 +81,149 @@ export function levelInfo(r: ReturnType<typeof getClassLevels>[number]): ClassLe
   };
 }
 
-/** Load everything deriveCharacter needs for one snapshot. Missing records are simply absent. */
-export function loadRulesLookups(db: SrdDb, s: CharacterSnapshot): RulesLookups {
-  const out = emptyLookups();
+/**
+ * The bundled rules library does not change while the app runs, so what is built from it is kept
+ * (per database): the second character with the same race or class costs almost nothing. The kept
+ * objects are shared, so nothing may change them; the rules engine only reads them.
+ */
+const kept = new WeakMap<object, Map<string, unknown>>();
+function memo<T>(db: object, key: string, build: () => T): T {
+  let store = kept.get(db);
+  if (!store) {
+    store = new Map();
+    kept.set(db, store);
+  }
+  if (store.has(key)) return store.get(key) as T;
+  const value = build();
+  store.set(key, value);
+  return value;
+}
 
-  for (const c of getClasses(
-    db,
-    s.classes.map((x) => x.classIndex),
-  )) {
-    out.classes.set(c.index, {
-      index: c.index,
-      name: c.name,
-      hitDie: c.hitDie,
-      savingThrows: c.savingThrows,
-      proficiencyIndexes: c.proficiencyIndexes,
-      multiclass: multiclassInfo(c.multiclassPrereqs),
-      spellcastingAbility: ABILITIES.includes(c.spellcastingAbility ?? '')
-        ? (c.spellcastingAbility as AbilityKey)
-        : null,
-    });
-  }
+type Levels = [id: string, level: number, info: ClassLevelInfo][];
 
-  for (const c of s.classes) {
-    for (const row of getClassLevels(db, c.classIndex)) {
-      if (row.level <= c.level) out.classLevels.set(row.id, levelInfo(row));
-    }
-    if (c.subclassIndex) {
-      for (const row of getSubclassLevels(db, c.subclassIndex)) {
-        if (row.level <= c.level) out.classLevels.set(row.id, levelInfo(row));
-      }
-    }
-  }
+function classBundle(db: SrdDb, index: string): { info: ClassInfo; levels: Levels } | null {
+  return memo(db, `class:${index}`, () => {
+    const c = getClasses(db, [index])[0];
+    if (!c) return null;
+    return {
+      info: {
+        index: c.index,
+        name: c.name,
+        hitDie: c.hitDie,
+        savingThrows: c.savingThrows,
+        proficiencyIndexes: c.proficiencyIndexes,
+        multiclass: multiclassInfo(c.multiclassPrereqs),
+        spellcastingAbility: ABILITIES.includes(c.spellcastingAbility ?? '')
+          ? (c.spellcastingAbility as AbilityKey)
+          : null,
+      },
+      levels: getClassLevels(db, index).map((r): Levels[number] => [r.id, r.level, levelInfo(r)]),
+    };
+  });
+}
 
-  const traitIndexes: string[] = [];
-  const race = s.raceIndex ? getRace(db, s.raceIndex) : undefined;
-  if (race) {
-    out.races.set(race.index, {
-      index: race.index,
-      name: race.name,
-      speed: race.speed,
-      size: race.size,
-      abilityBonuses: race.abilityBonuses,
-      traitIndexes: race.traitIndexes,
-    });
-    traitIndexes.push(...race.traitIndexes);
-  }
-  const subrace = s.subraceIndex ? getSubrace(db, s.subraceIndex) : undefined;
-  if (subrace) {
-    out.subraces.set(subrace.index, {
-      index: subrace.index,
-      abilityBonuses: subrace.abilityBonuses,
-      traitIndexes: subrace.traitIndexes,
-    });
-    traitIndexes.push(...subrace.traitIndexes);
-  }
-  for (const t of getTraits(db, traitIndexes)) {
+function subclassLevels(db: SrdDb, index: string): Levels {
+  return memo(db, `subclass:${index}`, () =>
+    getSubclassLevels(db, index).map((r): Levels[number] => [r.id, r.level, levelInfo(r)]),
+  );
+}
+
+function traitInfo(db: SrdDb, index: string) {
+  return memo(db, `trait:${index}`, () => {
+    const t = getTraits(db, [index])[0];
+    if (!t) return null;
     let proficiencies: string[] = [];
     try {
       proficiencies = idxs(rec(JSON.parse(t.data)).proficiencies);
     } catch {
       /* malformed raw data: treat as no proficiencies */
     }
-    out.traits.set(t.index, { index: t.index, proficiencies });
+    return { index: t.index, proficiencies };
+  });
+}
+
+function raceInfo(db: SrdDb, index: string) {
+  return memo(db, `race:${index}`, () => {
+    const race = getRace(db, index);
+    return race
+      ? {
+          info: {
+            index: race.index,
+            name: race.name,
+            speed: race.speed,
+            size: race.size,
+            abilityBonuses: race.abilityBonuses,
+            traitIndexes: race.traitIndexes,
+          },
+        }
+      : null;
+  });
+}
+
+function subraceInfo(db: SrdDb, index: string) {
+  return memo(db, `subrace:${index}`, () => {
+    const s = getSubrace(db, index);
+    return s
+      ? { index: s.index, abilityBonuses: s.abilityBonuses, traitIndexes: s.traitIndexes }
+      : null;
+  });
+}
+
+function backgroundInfo(db: SrdDb, index: string) {
+  return memo(db, `background:${index}`, () => {
+    const b = getBackground(db, index);
+    return b ? { index: b.index, skillProficiencies: b.skillProficiencies ?? [] } : null;
+  });
+}
+
+function equipmentFor(db: SrdDb, index: string): EquipmentInfo | null {
+  return memo(db, `equipment:${index}`, () => {
+    const row = getManyEquipment(db, [index])[0];
+    return row ? equipmentInfo(row) : null;
+  });
+}
+
+/** Load everything deriveCharacter needs for one snapshot. Missing records are simply absent. */
+export function loadRulesLookups(db: SrdDb, s: CharacterSnapshot): RulesLookups {
+  const out = emptyLookups();
+
+  for (const k of s.classes) {
+    const bundle = classBundle(db, k.classIndex);
+    if (!bundle) continue;
+    out.classes.set(bundle.info.index, bundle.info);
+    for (const [id, level, info] of bundle.levels)
+      if (level <= k.level) out.classLevels.set(id, info);
+    if (k.subclassIndex) {
+      for (const [id, level, info] of subclassLevels(db, k.subclassIndex)) {
+        if (level <= k.level) out.classLevels.set(id, info);
+      }
+    }
   }
 
-  const background = s.backgroundIndex ? getBackground(db, s.backgroundIndex) : undefined;
-  if (background) {
-    out.backgrounds.set(background.index, {
-      index: background.index,
-      skillProficiencies: background.skillProficiencies ?? [],
-    });
+  const traitIndexes: string[] = [];
+  const race = s.raceIndex ? raceInfo(db, s.raceIndex) : null;
+  if (race) {
+    out.races.set(race.info.index, race.info);
+    traitIndexes.push(...race.info.traitIndexes);
+  }
+  const subrace = s.subraceIndex ? subraceInfo(db, s.subraceIndex) : null;
+  if (subrace) {
+    out.subraces.set(subrace.index, subrace);
+    traitIndexes.push(...subrace.traitIndexes);
+  }
+  for (const index of traitIndexes) {
+    const t = traitInfo(db, index);
+    if (t) out.traits.set(t.index, t);
   }
 
-  const itemIndexes = s.inventory.map((i) => i.itemIndex).filter((i): i is string => !!i);
-  for (const e of getManyEquipment(db, itemIndexes)) out.equipment.set(e.index, equipmentInfo(e));
+  const background = s.backgroundIndex ? backgroundInfo(db, s.backgroundIndex) : null;
+  if (background) out.backgrounds.set(background.index, background);
+
+  for (const item of s.inventory) {
+    if (!item.itemIndex) continue;
+    const e = equipmentFor(db, item.itemIndex);
+    if (e) out.equipment.set(e.index, e);
+  }
 
   return out;
 }

@@ -8,9 +8,12 @@ import { DatabaseGate } from '@/db/DatabaseGate';
 import { installIdGenerator } from '@/lib/install-id-generator';
 import { queryClient } from '@/lib/query-client';
 import { ThemeProvider } from '@/theme/ThemeProvider';
+import { perf } from '@/lib/perf';
 import { useTheme } from '@/theme/use-theme';
 
 installIdGenerator();
+// Timings are recorded (and printed) in development builds only.
+perf.enable(__DEV__, { log: __DEV__ });
 
 function ThemedStack() {
   const theme = useTheme();
@@ -20,6 +23,11 @@ function ThemedStack() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         {/* developer-only screen */}
+        <Stack.Screen
+          name="dev/perf"
+          // i18n-ignore
+          options={{ headerShown: true, title: 'Performance' }}
+        />
         <Stack.Screen
           name="dev/ui"
           // i18n-ignore

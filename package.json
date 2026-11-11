@@ -80,7 +80,8 @@
     "format:check": "prettier --check .",
     "i18n:check": "tsx scripts/i18n-check.ts",
     "icons": "tsx scripts/make-icons.ts",
-    "e2e": "maestro test .maestro"
+    "e2e": "maestro test .maestro",
+    "perf": "tsx scripts/perf.ts"
   },
   "private": true,
   "license": "GPL-3.0-or-later"

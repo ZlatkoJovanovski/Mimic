@@ -118,36 +118,111 @@ export function createCharacter(db: UserDb, input: NewCharacter): string {
   return id;
 }
 
+/** SQLite limits how many values one query may take; stay well below it. */
+const CHUNK = 400;
+
+/** Group rows by the character they belong to, keeping their order. */
+function byCharacter<T extends { characterId: string }>(rows: T[]): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (const row of rows) {
+    const list = map.get(row.characterId);
+    if (list) list.push(row);
+    else map.set(row.characterId, [row]);
+  }
+  return map;
+}
+
+/**
+ * Several characters with everything that belongs to them, using one query per table instead of
+ * one per table per character. Characters that do not exist or are deleted are left out.
+ */
+export function getAggregates(db: UserDb, ids: readonly string[]): Map<string, CharacterAggregate> {
+  const out = new Map<string, CharacterAggregate>();
+  for (let i = 0; i < ids.length; i += CHUNK) {
+    const chunk = ids.slice(i, i + CHUNK);
+    const rows = db
+      .select()
+      .from(characters)
+      .where(and(inArray(characters.id, chunk), isNull(characters.deletedAt)))
+      .all();
+    if (rows.length === 0) continue;
+    const present = rows.map((r) => r.id);
+
+    const classes = byCharacter(
+      db
+        .select()
+        .from(characterClasses)
+        .where(inArray(characterClasses.characterId, present))
+        .orderBy(asc(characterClasses.ordinal))
+        .all(),
+    );
+    const choices = byCharacter(
+      db
+        .select()
+        .from(characterChoices)
+        .where(inArray(characterChoices.characterId, present))
+        .all(),
+    );
+    const proficiencyRows = byCharacter(
+      db
+        .select()
+        .from(characterProficiencies)
+        .where(inArray(characterProficiencies.characterId, present))
+        .all(),
+    );
+    const modifierRows = byCharacter(
+      db.select().from(modifiers).where(inArray(modifiers.characterId, present)).all(),
+    );
+    const spellRows = byCharacter(
+      db.select().from(characterSpells).where(inArray(characterSpells.characterId, present)).all(),
+    );
+    const slotRows = byCharacter(
+      db.select().from(spellSlotUsage).where(inArray(spellSlotUsage.characterId, present)).all(),
+    );
+    const resourceRows = byCharacter(
+      db
+        .select()
+        .from(resources)
+        .where(inArray(resources.characterId, present))
+        .orderBy(asc(resources.sort))
+        .all(),
+    );
+    const conditionRows = byCharacter(
+      db
+        .select()
+        .from(characterConditions)
+        .where(inArray(characterConditions.characterId, present))
+        .all(),
+    );
+    const inventory = byCharacter(
+      db
+        .select()
+        .from(inventoryItems)
+        .where(inArray(inventoryItems.characterId, present))
+        .orderBy(asc(inventoryItems.sort))
+        .all(),
+    );
+
+    for (const character of rows) {
+      out.set(character.id, {
+        character,
+        classes: classes.get(character.id) ?? [],
+        choices: choices.get(character.id) ?? [],
+        proficiencies: proficiencyRows.get(character.id) ?? [],
+        modifiers: modifierRows.get(character.id) ?? [],
+        spells: spellRows.get(character.id) ?? [],
+        slotUsage: slotRows.get(character.id) ?? [],
+        resources: resourceRows.get(character.id) ?? [],
+        conditions: conditionRows.get(character.id) ?? [],
+        inventory: inventory.get(character.id) ?? [],
+      });
+    }
+  }
+  return out;
+}
+
 export function getAggregate(db: UserDb, id: string): CharacterAggregate | undefined {
-  const character = db
-    .select()
-    .from(characters)
-    .where(and(eq(characters.id, id), isNull(characters.deletedAt)))
-    .get();
-  if (!character) return undefined;
-  const by = <T extends { characterId: unknown }>(table: T) => eq(table.characterId as never, id);
-  return {
-    character,
-    classes: db
-      .select()
-      .from(characterClasses)
-      .where(by(characterClasses))
-      .orderBy(asc(characterClasses.ordinal))
-      .all(),
-    choices: db.select().from(characterChoices).where(by(characterChoices)).all(),
-    proficiencies: db.select().from(characterProficiencies).where(by(characterProficiencies)).all(),
-    modifiers: db.select().from(modifiers).where(by(modifiers)).all(),
-    spells: db.select().from(characterSpells).where(by(characterSpells)).all(),
-    slotUsage: db.select().from(spellSlotUsage).where(by(spellSlotUsage)).all(),
-    resources: db.select().from(resources).where(by(resources)).orderBy(asc(resources.sort)).all(),
-    conditions: db.select().from(characterConditions).where(by(characterConditions)).all(),
-    inventory: db
-      .select()
-      .from(inventoryItems)
-      .where(by(inventoryItems))
-      .orderBy(asc(inventoryItems.sort))
-      .all(),
-  };
+  return getAggregates(db, [id]).get(id);
 }
 
 /** Characters for the list screen, most recently changed first. Soft-deleted ones are hidden. */

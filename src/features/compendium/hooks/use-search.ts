@@ -5,6 +5,7 @@ import { searchSrd, type SearchHit } from '@/db/srd/search';
 import { getUserDb } from '@/db/user/client';
 import { searchHomebrew } from '@/db/user/search';
 
+import { perf } from '@/lib/perf';
 import { buildFtsQuery } from '../fts-query';
 import { HOMEBREW_KINDS } from '@/domain/enums';
 import { SEARCHABLE_KINDS } from '../kinds';
@@ -24,13 +25,12 @@ export function useSearch(query: string, kinds: string[] = SEARCHABLE_KINDS) {
     enabled: searchable,
     placeholderData: keepPreviousData,
     queryFn: () => {
-      const t0 = Date.now();
-      const hits = mergeHits([
-        searchSrd(getSrdDb(), query, { kinds }),
-        searchHomebrew(getUserDb(), query, { kinds: homebrewKinds(kinds) }),
-      ]);
-      if (__DEV__)
-        console.log(`[search] "${query}" -> ${hits.length} hits in ${Date.now() - t0} ms`);
+      const hits = perf.time('search', () =>
+        mergeHits([
+          searchSrd(getSrdDb(), query, { kinds }),
+          searchHomebrew(getUserDb(), query, { kinds: homebrewKinds(kinds) }),
+        ]),
+      );
       return hits;
     },
   });

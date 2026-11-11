@@ -14,6 +14,7 @@ import {
   createCharacter,
   duplicateCharacter,
   getAggregate,
+  getAggregates,
   listCharacters,
   restoreCharacter,
   softDeleteCharacter,
@@ -263,5 +264,40 @@ describe('campaigns', () => {
 
   it('uses the injected id generator', () => {
     expect(newId()).toBe('id-1');
+  });
+});
+
+describe('getAggregates (batched load)', () => {
+  const make = (name: string) =>
+    createCharacter(t.db, {
+      name,
+      raceRef: 'srd:human',
+      classes: [{ classRef: 'srd:fighter', level: 2 }],
+      abilities: { str: 15, dex: 12, con: 14, int: 8, wis: 10, cha: 10 },
+      inventory: [{ itemRef: 'srd:longsword', quantity: 1, equipped: true }],
+      spells: [],
+    } as never);
+
+  it('gives the same result as loading one character at a time', () => {
+    const ids = ['A', 'B', 'C'].map(make);
+    const batch = getAggregates(t.db, ids);
+    expect(batch.size).toBe(3);
+    for (const id of ids) expect(batch.get(id)).toEqual(getAggregate(t.db, id));
+    expect(batch.get(ids[0]!)!.inventory).toHaveLength(1);
+  });
+
+  it('leaves out deleted and unknown characters, and handles an empty list', () => {
+    const [a, b] = [make('A'), make('B')];
+    softDeleteCharacter(t.db, b);
+    const batch = getAggregates(t.db, [a, b, 'nope']);
+    expect([...batch.keys()]).toEqual([a]);
+    expect(getAggregates(t.db, []).size).toBe(0);
+    expect(getAggregate(t.db, 'nope')).toBeUndefined();
+  });
+
+  it('copes with more characters than one query can take', () => {
+    const real = [make('A'), make('B')];
+    const many = [...Array.from({ length: 900 }, (_, i) => `ghost-${i}`), ...real];
+    expect([...getAggregates(t.db, many).keys()].sort()).toEqual([...real].sort());
   });
 });

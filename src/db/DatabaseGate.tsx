@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { preMigrationBackup, startAutoBackup } from '@/features/backup/runner';
 import { useT } from '@/i18n';
+import { perf } from '@/lib/perf';
 import { useTheme } from '@/theme/use-theme';
 
 import { describeDiagnostics, readDiagnostics } from './diagnostics';
@@ -31,8 +32,12 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        await initSrd();
-        await initUserDb({ beforeMigrate: preMigrationBackup });
+        await perf.timeAsync('startup: rules library', initSrd);
+        await perf.timeAsync('startup: user database', () =>
+          initUserDb({ beforeMigrate: preMigrationBackup }),
+        );
+        // Milliseconds since the JavaScript started: the part of a cold start we control.
+        perf.record('startup: JS start to data ready', globalThis.performance?.now?.() ?? 0);
         if (__DEV__) console.log('[db]', describeDiagnostics(readDiagnostics()));
         if (!cancelled) setState({ status: 'ready' });
       } catch (e) {

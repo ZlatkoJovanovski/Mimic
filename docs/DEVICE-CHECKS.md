@@ -119,3 +119,10 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 - [ ] Bottom sheets (Move item, Cast spell, Combatant) end above the navigation bar or gesture bar, with no buttons hidden behind it. Try both 3-button and gesture navigation.
 - [ ] Haptics: slot circles, Next turn, casting a spell and finishing a rest give a light tap; More > Settings > "Vibrate on buttons" turns them off.
 - [ ] Status bar and navigation bar are not covered by content on any screen (edge-to-edge).
+
+## Phase 5: performance
+
+- [ ] In a development build open More > **Performance (dev)** and press **Run benchmark**. Copy the table into `docs/thesis/perf.md` (last column of the targets table).
+- [ ] Use the app for a few minutes (open sheets, search, roll dice), then open the screen again and note the "startup" and "sheet" lines.
+- [ ] Create about 15 characters (the test button on the Characters list adds one at a time in development builds) and open the list: it appears at once, and changing hit points on a sheet does not make the list below stutter.
+- [ ] Cold start of the release build: force-stop the app, then `adb shell am start -W -n <package>/.MainActivity` and note `TotalTime`.

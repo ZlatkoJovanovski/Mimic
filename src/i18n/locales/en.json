@@ -17,7 +17,8 @@
     "about": "About",
     "licenses": "Licenses and attribution",
     "uiKit": "UI kit (dev)",
-    "database": "Database (dev)"
+    "database": "Database (dev)",
+    "perf": "Performance (dev)"
   },
   "compendium": {
     "searchPlaceholder": "Search spells, monsters, items, rules...",

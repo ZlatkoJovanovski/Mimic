@@ -6,6 +6,7 @@ import { getAggregate, type CharacterAggregate } from '@/db/user/repos/character
 import { characterKeys } from '@/features/characters/keys';
 import { deriveCharacter } from '@/rules/character/derive';
 import type { CharacterSnapshot, DerivedSheet } from '@/rules/character/types';
+import { perf } from '@/lib/perf';
 import { useSettings } from '@/stores/settings';
 
 import { applyHomebrewItems, loadHomebrewItems } from '../homebrew-items';
@@ -33,7 +34,7 @@ export function useCharacterSheet(id: string) {
   return useQuery<SheetData | null>({
     queryKey: [...characterKeys.detail(id), 'sheet', encumbranceVariant, coinWeight],
     queryFn: () => {
-      const t0 = Date.now();
+      const t0 = globalThis.performance?.now?.() ?? Date.now();
       const aggregate = getAggregate(getUserDb(), id);
       if (!aggregate) return null;
       const base = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
@@ -50,7 +51,7 @@ export function useCharacterSheet(id: string) {
           .join(' / '),
         subclassNames: snapshot.classes.flatMap((c) => (c.subclassIndex ? [c.subclassIndex] : [])),
       };
-      if (__DEV__) console.log(`[sheet] derived "${snapshot.name}" in ${Date.now() - t0} ms`);
+      perf.record('sheet: load and derive', (globalThis.performance?.now?.() ?? Date.now()) - t0);
       return data;
     },
   });

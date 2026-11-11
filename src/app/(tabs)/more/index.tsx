@@ -43,6 +43,9 @@ export default function More() {
       {__DEV__ ? (
         <ListItem title={t('more.uiKit')} onPress={() => router.push('/dev/ui' as Href)} />
       ) : null}
+      {__DEV__ ? (
+        <ListItem title={t('more.perf')} onPress={() => router.push('/dev/perf' as Href)} />
+      ) : null}
       {diagnostics ? <ListItem title={t('more.database')} subtitle={diagnostics} /> : null}
     </Screen>
   );
