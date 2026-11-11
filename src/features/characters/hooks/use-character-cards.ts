@@ -19,6 +19,9 @@ export interface CharacterCardData {
   hpMax: number;
   hpTemp: number;
   totalLevel: number;
+  armorClass: number;
+  /** Initiative bonus (Dexterity modifier and other bonuses). */
+  initiative: number;
 }
 
 /** Characters for the list screen, with name labels and maximum HP from the rules engine. */
@@ -49,6 +52,8 @@ export function useCharacterCards() {
             hpMax: sheet.hp.max.value,
             hpTemp: sheet.hp.temp,
             totalLevel: sheet.totalLevel,
+            armorClass: sheet.armorClass.value,
+            initiative: sheet.initiative.value,
           },
         ];
       }),

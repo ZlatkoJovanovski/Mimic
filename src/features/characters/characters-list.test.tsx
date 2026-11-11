@@ -34,6 +34,8 @@ const elara: CharacterCardData = {
   hpMax: 18,
   hpTemp: 0,
   totalLevel: 3,
+  armorClass: 16,
+  initiative: 1,
 };
 
 beforeEach(() => {

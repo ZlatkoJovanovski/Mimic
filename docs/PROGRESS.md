@@ -66,7 +66,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P4.4 Spells tab, slots and concentration (device check pending)
 - [x] P4.5 Inventory and currency (device check pending)
 - [x] P4.6 Resources and rests (device check pending)
-- [ ] P4.7 Combat tracker
+- [x] P4.7 Combat tracker (device check pending)
 - [ ] P4.8 Journal
 
 ## Phase 5: Homebrew, backup, polish, accessibility, i18n, testing

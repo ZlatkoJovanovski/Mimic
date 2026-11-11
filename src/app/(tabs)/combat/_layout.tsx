@@ -7,6 +7,8 @@ export default function Layout() {
   return (
     <Stack>
       <Stack.Screen name="index" options={{ title: t('tabs.combat') }} />
+      <Stack.Screen name="[encounterId]/index" options={{ title: t('tabs.combat') }} />
+      <Stack.Screen name="[encounterId]/add" options={{ title: t('encounter.addCombatants') }} />
     </Stack>
   );
 }
