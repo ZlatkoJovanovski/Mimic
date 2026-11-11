@@ -72,6 +72,10 @@ jest.mock('@/features/inventory/hooks/use-inventory', () => ({
   useInventory: () => null,
   useInventoryActions: () => ({}),
 }));
+jest.mock('@/features/rest/hooks/use-rest', () => ({
+  useRestData: () => null,
+  useRestActions: () => ({ resource: { mutate: jest.fn() } }),
+}));
 jest.mock('./hooks/use-sheet-roller', () => ({ useSheetRoller: () => mockRoller }));
 jest.mock('./hooks/use-sheet-actions', () => ({ useSheetActions: () => mockActions }));
 jest.mock('@/features/compendium/hooks/use-srd', () => ({

@@ -14,6 +14,7 @@ export default function Layout() {
       <Stack.Screen name="[id]/level-up" options={{ title: t('levelUp.title') }} />
       <Stack.Screen name="[id]/spells/add" options={{ title: t('spells.addTitle') }} />
       <Stack.Screen name="[id]/inventory/add" options={{ title: t('inventory.addTitle') }} />
+      <Stack.Screen name="[id]/rest" options={{ title: t('rest.shortTitle') }} />
     </Stack>
   );
 }

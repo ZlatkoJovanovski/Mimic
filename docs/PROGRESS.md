@@ -65,7 +65,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P4.3 Spellcasting rules (golden characters 5 of 10: the rest are deferred, see Known rules gaps)
 - [x] P4.4 Spells tab, slots and concentration (device check pending)
 - [x] P4.5 Inventory and currency (device check pending)
-- [ ] P4.6 Resources and rests
+- [x] P4.6 Resources and rests (device check pending)
 - [ ] P4.7 Combat tracker
 - [ ] P4.8 Journal
 

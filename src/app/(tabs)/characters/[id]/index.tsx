@@ -27,6 +27,8 @@ import { FeaturesList, ProficienciesList } from '@/features/sheet/components/Fea
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
 import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
 import { ConcentrationBanner } from '@/features/spells/components/ConcentrationBanner';
+import { ResourceTracker } from '@/features/rest/components/ResourceTracker';
+import { useRestActions, useRestData } from '@/features/rest/hooks/use-rest';
 import { InventoryTab } from '@/features/inventory/components/InventoryTab';
 import { useInventory } from '@/features/inventory/hooks/use-inventory';
 import { SpellsTab } from '@/features/spells/components/SpellsTab';
@@ -48,6 +50,8 @@ export default function CharacterSheet() {
   const roller = useSheetRoller(id);
   const spellcasting = useSpellcasting(data);
   const inventory = useInventory(data);
+  const rest = useRestData(data);
+  const restActions = useRestActions(id);
   const spellActions = useSpellActions(id);
   const [concDC, setConcDC] = useState<number | null>(null);
   const conditions = useConditions();
@@ -150,6 +154,34 @@ export default function CharacterSheet() {
                   setConcDC(null);
                 }}
               />
+            ) : null}
+            <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+              <Button
+                label={t('rest.shortButton')}
+                variant="secondary"
+                onPress={() => router.push(`/characters/${id}/rest?kind=short` as Href)}
+              />
+              <Button
+                label={t('rest.longButton')}
+                variant="secondary"
+                onPress={() => router.push(`/characters/${id}/rest?kind=long` as Href)}
+              />
+            </View>
+            {rest && rest.resources.length > 0 ? (
+              <>
+                <Text variant="title" accessibilityRole="header">
+                  {t('rest.resources')}
+                </Text>
+                <ResourceTracker
+                  resources={rest.resources}
+                  onChange={(r, current) =>
+                    restActions.resource.mutate({
+                      def: { key: r.key, name: r.name, resetOn: r.resetOn },
+                      current,
+                    })
+                  }
+                />
+              </>
             ) : null}
             <Text variant="title" accessibilityRole="header">
               {t('combat.attacks')}

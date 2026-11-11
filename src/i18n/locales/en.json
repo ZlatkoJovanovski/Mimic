@@ -503,5 +503,43 @@
     "unattune": "Unattune",
     "unequipItem": "Unequip {{name}}",
     "unattuneItem": "End attunement to {{name}}"
+  },
+  "rest": {
+    "resetsShort": "Back after a short rest",
+    "resetsLong": "Back after a long rest",
+    "resourceLabel": "{{name}}: {{current}} of {{max}}",
+    "ofMax": "{{current}} of {{max}} left",
+    "shortTitle": "Short rest",
+    "longTitle": "Long rest",
+    "shortIntro": "A short rest is at least 1 hour. Spend hit dice to heal: each die heals its result plus your Constitution modifier.",
+    "longIntro": "A long rest is at least 8 hours. You get your hit points, spell slots and class resources back.",
+    "hitDice": "Hit dice",
+    "hitDiceHint": "Each die heals its result {{mod}} (Constitution), never less than 0.",
+    "poolLabel": "{{name}} d{{die}}: {{left}} of {{total}} left",
+    "roll": "Roll d{{die}}",
+    "rollFor": "Roll a d{{die}} hit die for {{name}}",
+    "average": "Average ({{value}})",
+    "averageFor": "Use the average of a d{{die}} hit die for {{name}}",
+    "spentLine": "Hit die: {{roll}} {{mod}} = {{total}} hit points",
+    "undo": "Undo last die",
+    "summary": "What changes",
+    "nothing": "Nothing needs restoring.",
+    "finishShort": "Finish short rest",
+    "finishLong": "Finish long rest",
+    "shortButton": "Short rest",
+    "longButton": "Long rest",
+    "resources": "Resources",
+    "change": {
+      "hp": "Hit points {{from}} → {{to}}",
+      "tempHp": "Temporary hit points ({{amount}}) end",
+      "hitDice": "Spend {{count}} hit dice",
+      "hitDiceRestored": "Regain {{count}} hit dice",
+      "resource": "{{name}} {{from}} → {{to}}",
+      "slots": "All spell slots restored",
+      "pactSlots": "Pact Magic slots restored",
+      "exhaustion": "Exhaustion {{from}} → {{to}}",
+      "deathSaves": "Death saves cleared",
+      "concentration": "Concentration ends"
+    }
   }
 }
