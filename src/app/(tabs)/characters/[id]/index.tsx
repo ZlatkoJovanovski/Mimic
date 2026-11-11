@@ -26,10 +26,15 @@ import { useConditions } from '@/features/compendium/hooks/use-srd';
 import { FeaturesList, ProficienciesList } from '@/features/sheet/components/FeaturesList';
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
 import { useFeatureDetails } from '@/features/sheet/hooks/use-feature-details';
+import { ConcentrationBanner } from '@/features/spells/components/ConcentrationBanner';
+import { SpellsTab } from '@/features/spells/components/SpellsTab';
+import { useSpellActions, useSpellcasting } from '@/features/spells/hooks/use-spellcasting';
+import { concentrationDC } from '@/rules/spells/casting';
 import { useSheetRoller } from '@/features/sheet/hooks/use-sheet-roller';
 import { useSheetActions } from '@/features/sheet/hooks/use-sheet-actions';
 import { SHEET_TABS, parseTab, type SheetTab } from '@/features/sheet/tabs';
 import { useT } from '@/i18n';
+import { refLabel } from '@/lib/ref-label';
 
 export default function CharacterSheet() {
   const t = useT();
@@ -39,6 +44,9 @@ export default function CharacterSheet() {
   const { data, isPending } = useCharacterSheet(id);
   const actions = useSheetActions(id);
   const roller = useSheetRoller(id);
+  const spellcasting = useSpellcasting(data);
+  const spellActions = useSpellActions(id);
+  const [concDC, setConcDC] = useState<number | null>(null);
   const conditions = useConditions();
   const featureDetails = useFeatureDetails(data?.sheet.features ?? []);
   const [target, setTarget] = useState<BreakdownTarget | null>(null);
@@ -53,6 +61,19 @@ export default function CharacterSheet() {
   }
 
   const { sheet } = data;
+  const concName = spellcasting?.concentrationRef
+    ? (spellcasting.spells.find((s) => s.spellRef === spellcasting.concentrationRef)?.name ??
+      refLabel(spellcasting.concentrationRef))
+    : null;
+  const onHpChange = (next: Parameters<typeof actions.setHp>[0]) => {
+    const lost = sheet.hp.current + sheet.hp.temp - (next.current + next.temp);
+    if (lost > 0 && spellcasting?.concentrationRef) setConcDC(concentrationDC(lost));
+    actions.setHp(next);
+  };
+  const rollConcSave = () => {
+    roller.check(t('spells.concentrationSave', { dc: concDC ?? 10 }), sheet.saves.con.value);
+    setConcDC(null);
+  };
   const subtitle = [data.raceName, data.classLine].filter(Boolean).join(' ');
 
   return (
@@ -114,8 +135,19 @@ export default function CharacterSheet() {
                 deathSuccess: data.aggregate.character.deathSuccess,
                 deathFail: data.aggregate.character.deathFail,
               }}
-              onChange={actions.setHp}
+              onChange={onHpChange}
             />
+            {spellcasting?.concentrationRef && concDC !== null ? (
+              <ConcentrationBanner
+                spellName={concName ?? ''}
+                saveDC={concDC}
+                onRollSave={rollConcSave}
+                onEnd={() => {
+                  spellActions.endConcentration.mutate();
+                  setConcDC(null);
+                }}
+              />
+            ) : null}
             <Text variant="title" accessibilityRole="header">
               {t('combat.attacks')}
             </Text>
@@ -160,7 +192,16 @@ export default function CharacterSheet() {
             />
           </>
         ) : null}
-        {!['overview', 'skills', 'combat', 'features'].includes(tab) ? (
+        {tab === 'spells' && spellcasting ? (
+          <SpellsTab
+            characterId={id}
+            data={spellcasting}
+            concentrationDC={concDC}
+            onRollConcentrationSave={rollConcSave}
+            onConcentrationEnded={() => setConcDC(null)}
+          />
+        ) : null}
+        {!['overview', 'skills', 'combat', 'spells', 'features'].includes(tab) ? (
           <EmptyState title={t(`sheet.tabs.${tab}`)} message={t('sheet.comingSoon')} />
         ) : null}
       </Screen>

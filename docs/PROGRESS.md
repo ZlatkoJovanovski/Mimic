@@ -63,7 +63,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [x] P4.1 Dice engine
 - [x] P4.2 Dice screen and roll-from-sheet (device check pending)
 - [x] P4.3 Spellcasting rules (golden characters 5 of 10: the rest are deferred, see Known rules gaps)
-- [ ] P4.4 Spells tab, slots and concentration
+- [x] P4.4 Spells tab, slots and concentration (device check pending)
 - [ ] P4.5 Inventory and currency
 - [ ] P4.6 Resources and rests
 - [ ] P4.7 Combat tracker
