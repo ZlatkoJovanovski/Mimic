@@ -72,7 +72,7 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 ## Phase 5: Homebrew, backup, polish, accessibility, i18n, testing
 
 - [x] P5.1 Homebrew schemas and repo
-- [ ] P5.2 Homebrew editor UI
+- [x] P5.2 Homebrew editor UI (device check pending)
 - [ ] P5.3 Backup export and import
 - [ ] P5.4 Auto-backup and pre-migration backup
 - [ ] P5.5 Settings screen

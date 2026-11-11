@@ -53,7 +53,7 @@ export function hrefForHit(hit: {
   ref: string;
   source: 'srd' | 'hb';
 }): string | null {
-  if (hit.source === 'hb') return null; // homebrew detail screens arrive with the homebrew editor
+  if (hit.source === 'hb') return `/more/homebrew/${hit.kind}/${encodeURIComponent(hit.ref)}`;
   const kind = bySearchKind.get(hit.kind);
   return kind ? hrefForEntity(kind, hit.ref) : null;
 }

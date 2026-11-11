@@ -191,3 +191,20 @@ export function parseHomebrewData(
 
 /** Reference to a homebrew entry: `hb:<id>`. */
 export const homebrewRef = (id: string): string => `hb:${id}`;
+
+/** The first readable problem of a failed validation, e.g. "level: Too small". */
+export function firstIssue(error: { issues: { path: PropertyKey[]; message: string }[] }): string {
+  const issue = error.issues[0];
+  if (!issue) return 'Invalid homebrew.';
+  const path = issue.path.filter((p) => p !== 'data').join('.');
+  return path ? `${path}: ${issue.message}` : issue.message;
+}
+
+export type HomebrewValidation =
+  { ok: true; value: HomebrewParsed } | { ok: false; message: string };
+
+/** Check an entry without saving it, for showing problems while the user edits a form. */
+export function validateHomebrew(input: unknown): HomebrewValidation {
+  const r = homebrewInputSchema.safeParse(input);
+  return r.success ? { ok: true, value: r.data } : { ok: false, message: firstIssue(r.error) };
+}

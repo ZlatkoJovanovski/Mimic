@@ -214,7 +214,13 @@ export function SpellsTab({
                 onCast={() => startCast(s)}
                 onPrepare={(p) => togglePrepared(s, p)}
                 onRemove={() => actions.remove.mutate(s.id)}
-                onOpen={() => router.push(`/compendium/spells/${classIndexOf(s.spellRef)}` as Href)}
+                onOpen={() =>
+                  router.push(
+                    (s.homebrew
+                      ? `/more/homebrew/spell/${s.spellRef.slice(3)}`
+                      : `/compendium/spells/${classIndexOf(s.spellRef)}`) as Href,
+                  )
+                }
               />
             ))}
         </View>

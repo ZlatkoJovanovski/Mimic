@@ -21,7 +21,7 @@ import { loadSpellcasting, type SpellcastingData } from '../spellcasting-data';
 
 /** Slot totals, usage and the spell list for a loaded character sheet. */
 export function useSpellcasting(data: SheetData | null | undefined): SpellcastingData | null {
-  return useMemo(() => (data ? loadSpellcasting(getSrdDb(), data) : null), [data]);
+  return useMemo(() => (data ? loadSpellcasting(getSrdDb(), data, getUserDb()) : null), [data]);
 }
 
 /** Spell list, slot, concentration and cast writes. Each one refreshes the character. */

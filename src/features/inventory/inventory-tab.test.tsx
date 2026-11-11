@@ -32,6 +32,7 @@ const item = (over: Partial<InventoryEntry>): InventoryEntry => ({
   requiresAttunement: false,
   equippable: true,
   isContainer: false,
+  homebrew: false,
   notes: '',
   ...over,
 });

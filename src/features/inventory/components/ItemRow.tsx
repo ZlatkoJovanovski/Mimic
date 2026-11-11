@@ -32,7 +32,9 @@ export function ItemRow({ item, onQuantity, onEquip, onAttune, onMove, onRemove 
       <View>
         <Text>{item.name}</Text>
         <Text variant="label" tone="muted">
-          {[item.category, weight].filter(Boolean).join(' · ')}
+          {[item.category, weight, item.homebrew ? t('homebrew.badge') : null]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
       </View>
       <Stepper

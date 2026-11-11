@@ -74,3 +74,11 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 
 - [ ] Rotate the phone and switch dark mode: nothing is cut off or unreadable.
 - [ ] TalkBack on: the tabs, sheet buttons and slot circles are announced sensibly (spot check).
+
+## Phase 5: homebrew
+
+- [ ] More > Homebrew: create a **New item** called "Shield +1": tick "Is armor or a shield", choose Shield, armor class 2, add a bonus `ac` +1, Save.
+- [ ] Add it to a character from the inventory's **Homebrew** tab. Equip it: armor class goes up by 3. Unequip: it goes back.
+- [ ] Create a homebrew spell (level 1, description, class "wizard"). It shows in a wizard's Add spells screen with a Homebrew badge and can be cast.
+- [ ] Create a homebrew monster and a condition. Search for them in the Compendium: they appear marked as homebrew and open in the editor.
+- [ ] Edit an entry and save; delete one (tap twice).

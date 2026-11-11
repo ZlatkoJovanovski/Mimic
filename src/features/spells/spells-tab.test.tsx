@@ -31,6 +31,7 @@ const spell = (over: Partial<SpellListEntry>): SpellListEntry => ({
   concentration: false,
   ritual: false,
   castingTime: '1 reaction',
+  homebrew: false,
   ...over,
 });
 

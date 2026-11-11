@@ -8,6 +8,7 @@ import { deriveCharacter } from '@/rules/character/derive';
 import type { CharacterSnapshot, DerivedSheet } from '@/rules/character/types';
 import { useSettings } from '@/stores/settings';
 
+import { applyHomebrewItems, loadHomebrewItems } from '../homebrew-items';
 import { loadRulesLookups } from '../rules-lookups';
 import { snapshotFromAggregate } from '../snapshot';
 
@@ -35,8 +36,9 @@ export function useCharacterSheet(id: string) {
       const t0 = Date.now();
       const aggregate = getAggregate(getUserDb(), id);
       if (!aggregate) return null;
-      const snapshot = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
-      const lookups = loadRulesLookups(getSrdDb(), snapshot);
+      const base = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
+      const lookups = loadRulesLookups(getSrdDb(), base);
+      const snapshot = applyHomebrewItems(base, lookups, loadHomebrewItems(getUserDb(), base));
       const sheet = deriveCharacter(snapshot, lookups);
       const data: SheetData = {
         aggregate,

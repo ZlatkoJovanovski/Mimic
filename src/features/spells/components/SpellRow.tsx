@@ -35,6 +35,7 @@ export function SpellRow({ spell, prepares, canCast, onCast, onPrepare, onRemove
     spell.castingTime,
     spell.concentration ? t('spells.concentration') : null,
     spell.ritual ? t('spells.ritual') : null,
+    spell.homebrew ? t('homebrew.badge') : null,
   ].filter(Boolean);
   const showPrepare = prepares && spell.level > 0 && !spell.alwaysPrepared;
   return (

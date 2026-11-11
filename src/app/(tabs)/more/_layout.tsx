@@ -10,6 +10,7 @@ export default function MoreLayout() {
       <Stack.Screen name="journal/index" options={{ title: t('more.journal') }} />
       <Stack.Screen name="journal/[noteId]" options={{ title: t('more.journal') }} />
       <Stack.Screen name="homebrew/index" options={{ title: t('more.homebrew') }} />
+      <Stack.Screen name="homebrew/[kind]/[id]" options={{ title: t('more.homebrew') }} />
       <Stack.Screen name="backup" options={{ title: t('more.backup') }} />
       <Stack.Screen name="settings" options={{ title: t('more.settings') }} />
       <Stack.Screen name="about" options={{ title: t('more.about') }} />

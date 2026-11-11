@@ -7,10 +7,11 @@ import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
 import { LabeledInput } from '@/features/creation/components/LabeledInput';
+import { useHomebrewList } from '@/features/homebrew/hooks/use-homebrew';
 import { useInventoryActions, useItemSearch } from '@/features/inventory/hooks/use-inventory';
 import { useT } from '@/i18n';
 
-type Mode = 'equipment' | 'magic' | 'custom';
+type Mode = 'equipment' | 'magic' | 'homebrew' | 'custom';
 
 export default function AddItem() {
   const t = useT();
@@ -23,6 +24,7 @@ export default function AddItem() {
   const [quantity, setQuantity] = useState('1');
   const [added, setAdded] = useState<string | null>(null);
 
+  const homebrew = useHomebrewList({ kind: 'item', query: query.trim() || undefined });
   const search = useItemSearch(mode === 'magic' ? 'magic' : 'equipment', query.trim());
 
   const addCustom = () => {
@@ -52,6 +54,7 @@ export default function AddItem() {
           options={[
             { value: 'equipment', label: t('inventory.modeEquipment') },
             { value: 'magic', label: t('inventory.modeMagic') },
+            { value: 'homebrew', label: t('inventory.modeHomebrew') },
             { value: 'custom', label: t('inventory.modeCustom') },
           ]}
           value={mode}
@@ -86,7 +89,14 @@ export default function AddItem() {
         ) : (
           <View style={{ gap: 12 }}>
             <LabeledInput label={t('inventory.search')} value={query} onChangeText={setQuery} />
-            {(search.data ?? []).map((item) => (
+            {(mode === 'homebrew'
+              ? (homebrew.data ?? []).map((h) => ({
+                  ref: `hb:${h.id}`,
+                  name: h.name,
+                  detail: h.kind === 'item' ? `${h.data.category} · ${t('homebrew.badge')}` : '',
+                }))
+              : (search.data ?? [])
+            ).map((item) => (
               <View
                 key={item.ref}
                 style={{

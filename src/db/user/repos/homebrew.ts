@@ -1,6 +1,7 @@
 import { and, asc, eq, isNull, type SQL } from 'drizzle-orm';
 
 import {
+  firstIssue,
   homebrewInputSchema,
   parseHomebrewData,
   type HomebrewInput,
@@ -20,14 +21,6 @@ export class HomebrewError extends Error {
     super(message);
     this.name = 'HomebrewError';
   }
-}
-
-/** The first readable problem of a failed validation, e.g. "data.level: Too small". */
-function firstIssue(error: { issues: { path: PropertyKey[]; message: string }[] }): string {
-  const issue = error.issues[0];
-  if (!issue) return 'Invalid homebrew.';
-  const path = issue.path.filter((p) => p !== 'data').join('.');
-  return path ? `${path}: ${issue.message}` : issue.message;
 }
 
 export function createHomebrew(db: UserDb, input: HomebrewInput): string {

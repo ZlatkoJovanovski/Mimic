@@ -3,6 +3,8 @@ import { getClasses, getClassLevels } from '@/db/srd/repos/classes';
 import { getSpells } from '@/db/srd/repos/spells';
 import type { SrdDb } from '@/db/srd/repos/common';
 import type { CharacterAggregate } from '@/db/user/repos/characters';
+import type { UserDb } from '@/db/user/repos/common';
+import { getHomebrew } from '@/db/user/repos/homebrew';
 import type { CharacterSnapshot, DerivedSheet } from '@/rules/character/types';
 import { CASTER_STYLE, type CasterStyle } from '@/rules/spell-limits';
 import type { SlotState } from '@/rules/spells/casting';
@@ -37,6 +39,8 @@ export interface SpellListEntry {
   concentration: boolean;
   ritual: boolean;
   castingTime: string | null;
+  /** The user's own spell (shown with a badge). */
+  homebrew: boolean;
 }
 
 export interface SpellcastingData {
@@ -56,6 +60,7 @@ const highest = (row: readonly number[] | null | undefined) => {
 export function loadSpellcasting(
   db: SrdDb,
   input: { aggregate: CharacterAggregate; snapshot: CharacterSnapshot; sheet: DerivedSheet },
+  user?: UserDb,
 ): SpellcastingData {
   const { aggregate, snapshot, sheet } = input;
   const names = new Map(
@@ -112,11 +117,29 @@ export function loadSpellcasting(
 
   const rows = getSpells(
     db,
-    aggregate.spells.map((s) => s.spellRef),
+    aggregate.spells.filter((s) => !s.spellRef.startsWith('hb:')).map((s) => s.spellRef),
   );
   const byIndex = new Map(rows.map((r) => [r.index, r]));
   const spells: SpellListEntry[] = aggregate.spells
     .map((s) => {
+      if (s.spellRef.startsWith('hb:')) {
+        const hb = user ? getHomebrew(user, s.spellRef.slice(3)) : undefined;
+        if (!hb || hb.kind !== 'spell') return null;
+        return {
+          id: s.id,
+          spellRef: s.spellRef,
+          classRef: s.classRef,
+          prepared: s.prepared === 1,
+          alwaysPrepared: s.alwaysPrepared === 1,
+          name: hb.name,
+          level: hb.data.level,
+          school: hb.data.school || null,
+          concentration: hb.data.concentration,
+          ritual: hb.data.ritual,
+          castingTime: hb.data.castingTime,
+          homebrew: true,
+        };
+      }
       const r = byIndex.get(s.spellRef.replace(/^srd:/, ''));
       if (!r) return null;
       return {
@@ -131,6 +154,7 @@ export function loadSpellcasting(
         concentration: r.concentration === 1,
         ritual: r.ritual === 1,
         castingTime: r.castingTime,
+        homebrew: false,
       };
     })
     .filter((s): s is SpellListEntry => s !== null)

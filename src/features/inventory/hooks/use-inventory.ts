@@ -20,7 +20,10 @@ import type { Purse } from '@/rules/currency';
 import { loadInventory, type InventoryEntry } from '../inventory-data';
 
 export function useInventory(data: SheetData | null | undefined): InventoryEntry[] | null {
-  return useMemo(() => (data ? loadInventory(getSrdDb(), data.aggregate) : null), [data]);
+  return useMemo(
+    () => (data ? loadInventory(getSrdDb(), data.aggregate, getUserDb()) : null),
+    [data],
+  );
 }
 
 export function useInventoryActions(characterId: string) {

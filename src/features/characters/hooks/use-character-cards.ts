@@ -4,6 +4,7 @@ import { getSrdDb } from '@/db/srd/client';
 import { getUserDb } from '@/db/user/client';
 import { getAggregate, listCharacters } from '@/db/user/repos/characters';
 import { useSettings } from '@/stores/settings';
+import { applyHomebrewItems, loadHomebrewItems } from '@/features/sheet/homebrew-items';
 import { loadRulesLookups } from '@/features/sheet/rules-lookups';
 import { snapshotFromAggregate } from '@/features/sheet/snapshot';
 import { deriveCharacter } from '@/rules/character/derive';
@@ -34,8 +35,9 @@ export function useCharacterCards() {
       listCharacters(getUserDb()).flatMap((summary) => {
         const aggregate = getAggregate(getUserDb(), summary.id);
         if (!aggregate) return [];
-        const snapshot = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
-        const lookups = loadRulesLookups(getSrdDb(), snapshot);
+        const base = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
+        const lookups = loadRulesLookups(getSrdDb(), base);
+        const snapshot = applyHomebrewItems(base, lookups, loadHomebrewItems(getUserDb(), base));
         const sheet = deriveCharacter(snapshot, lookups);
         const raceName = snapshot.raceIndex
           ? (lookups.races.get(snapshot.raceIndex)?.name ?? '')
