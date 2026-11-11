@@ -1,6 +1,6 @@
 # Mimic
 
-A free, open-source, offline-first D&D 5e companion app for Android and iOS, built with React Native and Expo.
+A free, open-source, offline-first companion app for fifth edition tabletop RPGs, for Android, built with React Native and Expo.
 Characters, spells, inventory, combat tracking, dice and notes in one place. No ads.
 
 ## Stack
