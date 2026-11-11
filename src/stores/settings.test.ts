@@ -21,6 +21,18 @@ describe('settings store', () => {
     expect(s.encumbranceVariant).toBe('standard');
     expect(s.coinWeight).toBe(false);
     expect(s.hpMethod).toBe('average');
+    expect(s.autoBackup).toBe(true);
+    expect(s.lastAutoBackupAt).toBeNull();
+  });
+
+  it('remembers the automatic backup choice and time', () => {
+    useSettings.getState().setAutoBackup(false);
+    useSettings.getState().setLastAutoBackupAt(123456);
+    const saved = JSON.parse(Storage.getItemSync('mimic.settings') as string).state;
+    expect(saved.autoBackup).toBe(false);
+    expect(saved.lastAutoBackupAt).toBe(123456);
+    useSettings.getState().setAutoBackup(true);
+    useSettings.getState().setLastAutoBackupAt(null);
   });
 
   it('updates and persists values', () => {

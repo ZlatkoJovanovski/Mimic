@@ -91,3 +91,5 @@ Start with: `npx expo start`, scan the QR code, make sure the Characters tab ope
 - [ ] Wipe test: uninstall the app or clear its data in Android settings, open it again (empty), then restore the full backup with **Replace**: every character, note and homebrew item is back.
 - [ ] Import a character file into a device that does not have the character (Merge): it appears.
 - [ ] Pick a random file (a photo or a text file): a readable error appears and nothing changes.
+- [ ] Automatic backups: More > Backup shows "Automatic backups: on". After using the app and sending it to the background once, reopen More > Backup: "Last automatic backup" has a time and a "Daily copy" button is listed. Tap it: the preview appears (Cancel it).
+- [ ] Turn automatic backups off with the switch; it stays off after restarting the app.

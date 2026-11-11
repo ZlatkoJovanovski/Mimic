@@ -3,18 +3,28 @@ import { View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import type { BackupFile } from '@/features/backup/format';
 import type { ImportSummary } from '@/features/backup/import';
-import { backupErrorMessage, useBackupActions } from '@/features/backup/use-backup';
+import {
+  backupErrorMessage,
+  useBackupActions,
+  useStoredBackups,
+} from '@/features/backup/use-backup';
+import { useSettings } from '@/stores/settings';
 import { useT } from '@/i18n';
 
 const count = (file: BackupFile, table: string) => file.tables[table]?.length ?? 0;
 
 export default function Backup() {
   const t = useT();
-  const { exportAll, choose, restore } = useBackupActions();
+  const { exportAll, choose, openStored, restore } = useBackupActions();
+  const stored = useStoredBackups();
+  const autoBackup = useSettings((s) => s.autoBackup);
+  const setAutoBackup = useSettings((s) => s.setAutoBackup);
+  const lastAt = useSettings((s) => s.lastAutoBackupAt);
   const [file, setFile] = useState<BackupFile | null>(null);
   const [confirmReplace, setConfirmReplace] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,6 +42,16 @@ export default function Backup() {
     setDone(null);
     choose.mutate(undefined, {
       onSuccess: (f) => f && setFile(f),
+      onError: (e) => setError(backupErrorMessage(e)),
+    });
+  };
+
+  const openCopy = (name: string) => {
+    setError(null);
+    setMessage(null);
+    setDone(null);
+    openStored.mutate(name, {
+      onSuccess: setFile,
       onError: (e) => setError(backupErrorMessage(e)),
     });
   };
@@ -91,6 +111,37 @@ export default function Backup() {
           disabled={choose.isPending || restore.isPending}
           onPress={pick}
         />
+      </Card>
+
+      <Card>
+        <Text variant="title" accessibilityRole="header">
+          {t('backup.autoTitle')}
+        </Text>
+        <Text variant="label" tone="muted">
+          {t('backup.autoHint')}
+        </Text>
+        <Chip
+          label={autoBackup ? t('backup.autoOn') : t('backup.autoOff')}
+          accessibilityLabel={t('backup.autoToggle')}
+          selected={autoBackup}
+          onPress={() => setAutoBackup(!autoBackup)}
+        />
+        <Text variant="label" tone="muted">
+          {lastAt
+            ? t('backup.lastAuto', { when: new Date(lastAt).toLocaleString() })
+            : t('backup.noAuto')}
+        </Text>
+        {(stored.data ?? []).slice(0, 10).map((b) => (
+          <Button
+            key={b.name}
+            label={t(b.kind === 'auto' ? 'backup.copyAuto' : 'backup.copyPre', {
+              when: new Date(b.at).toLocaleString(),
+            })}
+            accessibilityLabel={t('backup.openCopy', { when: new Date(b.at).toLocaleString() })}
+            variant="secondary"
+            onPress={() => openCopy(b.name)}
+          />
+        ))}
       </Card>
 
       {file ? (

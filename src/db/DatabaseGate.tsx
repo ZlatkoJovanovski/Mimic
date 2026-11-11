@@ -4,6 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
+import { preMigrationBackup, startAutoBackup } from '@/features/backup/runner';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/use-theme';
 
@@ -31,7 +32,7 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
     (async () => {
       try {
         await initSrd();
-        await initUserDb();
+        await initUserDb({ beforeMigrate: preMigrationBackup });
         if (__DEV__) console.log('[db]', describeDiagnostics(readDiagnostics()));
         if (!cancelled) setState({ status: 'ready' });
       } catch (e) {
@@ -47,6 +48,11 @@ export function DatabaseGate({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, [attempt]);
+
+  // Once the data is open, save a daily backup in the background.
+  const ready = state.status === 'ready';
+  useEffect(() => (ready ? startAutoBackup() : undefined), [ready]);
+
   if (state.status === 'ready') return <>{children}</>;
 
   return (

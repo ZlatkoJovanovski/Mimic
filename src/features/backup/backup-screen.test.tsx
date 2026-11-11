@@ -7,16 +7,30 @@ import { renderWithTheme } from '@/test/render';
 
 import { BackupError, type BackupFile } from './format';
 
+const mockMem = new Map<string, string>();
+jest.mock('expo-sqlite/kv-store', () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (k: string) => mockMem.get(k) ?? null,
+    setItemSync: (k: string, v: string) => void mockMem.set(k, v),
+    removeItemSync: (k: string) => mockMem.delete(k),
+  },
+}));
+
 const mockExportAll = jest.fn();
 const mockChoose = jest.fn();
 const mockRestore = jest.fn();
+const mockOpenStored = jest.fn();
+let mockStored: { name: string; kind: 'auto' | 'pre-migration'; at: number }[] = [];
 
 jest.mock('./use-backup', () => ({
   useBackupActions: () => ({
     exportAll: { mutate: mockExportAll, isPending: false },
     choose: { mutate: mockChoose, isPending: false },
+    openStored: { mutate: mockOpenStored, isPending: false },
     restore: { mutate: mockRestore, isPending: false },
   }),
+  useStoredBackups: () => ({ data: mockStored }),
   backupErrorMessage: (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong.'),
 }));
 
@@ -33,7 +47,10 @@ const file = (scope: 'full' | 'characters' = 'full'): BackupFile => ({
   },
 });
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockStored = [];
+});
 
 describe('Backup screen', () => {
   it('exports and says it is ready', async () => {
@@ -130,6 +147,38 @@ describe('Backup screen', () => {
       ),
     );
     expect(screen.getByText(/nothing was changed/)).toBeTruthy();
+  });
+
+  it('lists the automatic copies and opens one for restoring', async () => {
+    mockStored = [
+      { name: 'auto-2026-03-14T10-00-00-000Z.json', kind: 'auto', at: Date.UTC(2026, 2, 14, 10) },
+      {
+        name: 'pre-migration-v1-to-v2-2026-03-01T10-00-00-000Z.json',
+        kind: 'pre-migration',
+        at: Date.UTC(2026, 2, 1, 10),
+      },
+    ];
+    await renderWithTheme(<Backup />);
+    expect(screen.getAllByLabelText(/^Open the copy from/)).toHaveLength(2);
+    expect(screen.getByText(/^Daily copy/)).toBeTruthy();
+    expect(screen.getByText(/^Before update/)).toBeTruthy();
+    await fireEvent.press(screen.getAllByLabelText(/^Open the copy from/)[0]!);
+    expect(mockOpenStored).toHaveBeenCalledWith(
+      'auto-2026-03-14T10-00-00-000Z.json',
+      expect.anything(),
+    );
+    await act(async () => mockOpenStored.mock.calls[0]![1].onSuccess(file()));
+    expect(screen.getByText('Backup found')).toBeTruthy();
+  });
+
+  it('turns automatic backups on and off', async () => {
+    await renderWithTheme(<Backup />);
+    expect(screen.getByLabelText('Automatic backups').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(screen.getByLabelText('Automatic backups'));
+    expect(screen.getByLabelText('Automatic backups').props.accessibilityState.selected).toBe(
+      false,
+    );
+    expect(screen.getByText('No automatic backup yet.')).toBeTruthy();
   });
 
   it('cancel closes the preview', async () => {

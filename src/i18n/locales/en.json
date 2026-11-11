@@ -738,6 +738,16 @@
     "confirmReplace": "Tap again to replace everything",
     "replaceWarning": "This deletes everything on this device and loads the file instead. Export a backup first if you are not sure.",
     "cancel": "Cancel",
-    "done": "Done: {{inserted}} added, {{updated}} updated, {{unchanged}} already up to date."
+    "done": "Done: {{inserted}} added, {{updated}} updated, {{unchanged}} already up to date.",
+    "autoTitle": "Automatic backups",
+    "autoHint": "Once a day, when you leave the app, Mimic saves a copy on this device and keeps the last 7. A copy is also saved before the app updates its data. These stay on the device: export a file to keep one somewhere else.",
+    "autoOn": "Automatic backups: on",
+    "autoOff": "Automatic backups: off",
+    "autoToggle": "Automatic backups",
+    "lastAuto": "Last automatic backup: {{when}}",
+    "noAuto": "No automatic backup yet.",
+    "copyAuto": "Daily copy · {{when}}",
+    "copyPre": "Before update · {{when}}",
+    "openCopy": "Open the copy from {{when}}"
   }
 }

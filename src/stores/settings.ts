@@ -12,10 +12,16 @@ export interface SettingsState {
   /** Count coins toward carried weight (50 coins = 1 lb). */
   coinWeight: boolean;
   hpMethod: HpMethod;
+  /** Save a backup file once a day in the background. */
+  autoBackup: boolean;
+  /** When the last automatic backup was made (ms), or null. */
+  lastAutoBackupAt: number | null;
   setColorScheme: (value: ColorSchemeSetting) => void;
   setEncumbranceVariant: (value: EncumbranceVariant) => void;
   setCoinWeight: (value: boolean) => void;
   setHpMethod: (value: HpMethod) => void;
+  setAutoBackup: (value: boolean) => void;
+  setLastAutoBackupAt: (value: number | null) => void;
 }
 
 export const settingsDefaults = {
@@ -23,6 +29,8 @@ export const settingsDefaults = {
   encumbranceVariant: 'standard',
   coinWeight: false,
   hpMethod: 'average',
+  autoBackup: true,
+  lastAutoBackupAt: null,
 } as const;
 
 // Synchronous kv-store adapter so persisted settings are available on first render (no theme flash).
@@ -42,6 +50,8 @@ export const useSettings = create<SettingsState>()(
       setEncumbranceVariant: (encumbranceVariant) => set({ encumbranceVariant }),
       setCoinWeight: (coinWeight) => set({ coinWeight }),
       setHpMethod: (hpMethod) => set({ hpMethod }),
+      setAutoBackup: (autoBackup) => set({ autoBackup }),
+      setLastAutoBackupAt: (lastAutoBackupAt) => set({ lastAutoBackupAt }),
     }),
     {
       name: 'mimic.settings',
@@ -52,6 +62,8 @@ export const useSettings = create<SettingsState>()(
         encumbranceVariant: s.encumbranceVariant,
         coinWeight: s.coinWeight,
         hpMethod: s.hpMethod,
+        autoBackup: s.autoBackup,
+        lastAutoBackupAt: s.lastAutoBackupAt,
       }),
     },
   ),
