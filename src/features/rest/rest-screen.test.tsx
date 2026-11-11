@@ -4,6 +4,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import Rest from '@/app/(tabs)/characters/[id]/rest';
 import type { RestData } from '@/features/rest/rest-data';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { ResourceTracker } from './components/ResourceTracker';
@@ -162,5 +163,19 @@ describe('Resource tracker', () => {
     expect(screen.getByText('Back after a long rest')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Increase Rage: 1 of 3'));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ key: 'rage' }), 2);
+  });
+});
+
+describe('accessibility', () => {
+  it('the short rest screen has named controls', async () => {
+    await renderWithTheme(<Rest />);
+    await fireEvent.press(screen.getByLabelText('Roll a d10 hit die for Fighter'));
+    expectAccessible();
+  });
+
+  it('the long rest screen has named controls', async () => {
+    mockKind = 'long';
+    await renderWithTheme(<Rest />);
+    expectAccessible();
   });
 });

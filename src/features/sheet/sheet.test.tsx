@@ -5,6 +5,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import CharacterSheet from '@/app/(tabs)/characters/[id]';
 import { deriveCharacter } from '@/rules/character/derive';
 import { emptyLookups, type CharacterSnapshot } from '@/rules/character/types';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { parseTab } from './tabs';
@@ -307,4 +308,15 @@ describe('Features tab', () => {
     await fireEvent.press(screen.getByLabelText('Manage modifiers'));
     expect(mockPush).toHaveBeenCalledWith('/characters/c1/modifiers');
   });
+});
+
+describe('accessibility', () => {
+  it.each(['overview', 'skills', 'combat', 'features'])(
+    'the %s tab has named controls',
+    async (tab) => {
+      mockParams = { id: 'c1', tab };
+      await renderWithTheme(<CharacterSheet />);
+      expectAccessible();
+    },
+  );
 });

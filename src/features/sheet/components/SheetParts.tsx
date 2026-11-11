@@ -131,11 +131,14 @@ export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }
             onPress={() => open({ title: `${ABILITY_NAMES[a]} score`, value: ab.score })}
             style={({ pressed }) => [styles.ability, pressed && styles.pressed]}
           >
-            <Text variant="label" tone="muted">
+            {/* Three cards per row: cap the growth so the numbers stay inside the cards. */}
+            <Text variant="label" tone="muted" maxFontSizeMultiplier={1.5}>
               {a.toUpperCase()}
             </Text>
-            <Text variant="display">{formatModifier(ab.modifier)}</Text>
-            <Text variant="label" tone="muted">
+            <Text variant="display" maxFontSizeMultiplier={1.5}>
+              {formatModifier(ab.modifier)}
+            </Text>
+            <Text variant="label" tone="muted" maxFontSizeMultiplier={1.5}>
               {ab.score.value}
             </Text>
           </Pressable>

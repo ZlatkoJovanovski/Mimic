@@ -7,6 +7,7 @@ import { seededRng } from '@/rules/dice/rng';
 import { rollDice } from '@/rules/dice/roll';
 import { ParseError } from '@/rules/dice/types';
 import { useDiceTray } from '@/stores/dice-tray';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 const mockMutate = jest.fn();
@@ -62,5 +63,14 @@ describe('Dice screen', () => {
     expect(screen.getByText('Natural 20!')).toBeTruthy();
     expect(screen.getByText('No rolls yet.')).toBeTruthy();
     expect(seededRng(1)).toBeTruthy();
+  });
+});
+
+describe('accessibility', () => {
+  it('the screen has named controls', async () => {
+    const result = rollDice('1d20+5', { nextInt: () => 9 });
+    useDiceTray.setState({ last: { seq: 1, label: 'Stealth', result } });
+    await renderWithTheme(<DiceScreen />);
+    expectAccessible();
   });
 });

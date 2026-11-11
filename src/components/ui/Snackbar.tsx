@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
+import { useTheme } from '@/theme/use-theme';
 
 import { Text } from './Text';
 
@@ -34,6 +35,7 @@ const makeStyles = (t: Theme) =>
 /** Transient message with an optional action (for example Undo). Hides itself after `durationMs`. */
 export function Snackbar({ message, actionLabel, onAction, onDismiss, durationMs = 5000 }: Props) {
   const styles = useStyles(makeStyles);
+  const theme = useTheme();
 
   useEffect(() => {
     if (message === null) return;
@@ -45,7 +47,7 @@ export function Snackbar({ message, actionLabel, onAction, onDismiss, durationMs
   return (
     <View style={styles.wrap} pointerEvents="box-none">
       <View style={styles.bar} accessibilityRole="alert" accessibilityLiveRegion="polite">
-        <Text variant="label" style={{ flex: 1, color: '#FFFFFF' }}>
+        <Text variant="label" style={{ flex: 1, color: theme.colors.surface }}>
           {message}
         </Text>
         {actionLabel && onAction ? (
@@ -58,7 +60,7 @@ export function Snackbar({ message, actionLabel, onAction, onDismiss, durationMs
             }}
             style={styles.action}
           >
-            <Text variant="label" tone="primary" style={{ color: '#FFD38A' }}>
+            <Text variant="label" tone="primary" style={{ color: theme.colors.inverseAction }}>
               {actionLabel}
             </Text>
           </Pressable>

@@ -15,6 +15,8 @@ const light = {
   hp: '#C62F3F',
   slot: '#3B5BA9',
   concentration: '#7A3FA0',
+  /** Action text on the inverse bar (snackbar): the bar uses `text` as its background. */
+  inverseAction: '#FFD38A',
 } as const;
 
 const dark: Record<keyof typeof light, string> = {
@@ -32,6 +34,7 @@ const dark: Record<keyof typeof light, string> = {
   hp: '#F0707F',
   slot: '#8FA9F0',
   concentration: '#C79BE6',
+  inverseAction: '#8E1B2F',
 };
 
 export type Colors = Record<keyof typeof light, string>;

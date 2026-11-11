@@ -2,6 +2,7 @@ import '@/i18n';
 
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { SpellsTab } from './components/SpellsTab';
@@ -193,5 +194,16 @@ describe('Spells tab', () => {
     expect(mockPush).toHaveBeenCalledWith('/compendium/spells/shield');
     await fireEvent.press(screen.getByLabelText('Remove Shield'));
     expect(mockActions.remove.mutate).toHaveBeenCalledWith('s1');
+  });
+});
+
+describe('accessibility', () => {
+  it('the tab, its slot circles and the cast sheet have named controls', async () => {
+    await renderWithTheme(
+      <SpellsTab {...props} data={data({ concentrationRef: 'srd:haste' })} concentrationDC={12} />,
+    );
+    expectAccessible();
+    await fireEvent.press(screen.getByLabelText('Cast Shield'));
+    expectAccessible();
   });
 });

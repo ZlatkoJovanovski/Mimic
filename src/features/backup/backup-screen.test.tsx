@@ -3,6 +3,7 @@ import '@/i18n';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import Backup from '@/app/(tabs)/more/backup';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { BackupError, type BackupFile } from './format';
@@ -187,5 +188,18 @@ describe('Backup screen', () => {
     await act(async () => mockChoose.mock.calls[0]![1].onSuccess(file()));
     await fireEvent.press(screen.getByLabelText('Cancel'));
     expect(screen.queryByText('Backup found')).toBeNull();
+  });
+});
+
+describe('accessibility', () => {
+  it('every control has a name and a role, also with a preview open', async () => {
+    mockStored = [
+      { name: 'auto-2026-03-14T10-00-00-000Z.json', kind: 'auto', at: Date.UTC(2026, 2, 14, 10) },
+    ];
+    await renderWithTheme(<Backup />);
+    expectAccessible();
+    await fireEvent.press(screen.getByLabelText('Choose a file'));
+    await act(async () => mockChoose.mock.calls[0]![1].onSuccess(file()));
+    expectAccessible();
   });
 });

@@ -4,6 +4,7 @@ import { Text } from '@/components/ui/Text';
 import { useT } from '@/i18n';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
+import { useTheme } from '@/theme/use-theme';
 
 import type { CharacterCardData } from '../hooks/use-character-cards';
 
@@ -42,6 +43,7 @@ export const hpFraction = (current: number, max: number): number =>
 export function CharacterCard({ data, onPress, onLongPress }: Props) {
   const t = useT();
   const styles = useStyles(makeStyles);
+  const theme = useTheme();
   const fraction = hpFraction(data.hpCurrent, data.hpMax);
   const low = fraction <= 0.25;
   const hpText = t('characters.hpOfMax', { current: data.hpCurrent, max: data.hpMax });
@@ -53,6 +55,10 @@ export function CharacterCard({ data, onPress, onLongPress }: Props) {
       accessibilityHint={t('characters.cardHint')}
       onPress={onPress}
       onLongPress={onLongPress}
+      accessibilityActions={[{ name: 'menu', label: t('characters.moreActions') }]}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'menu') onLongPress();
+      }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.top}>
@@ -76,7 +82,7 @@ export function CharacterCard({ data, onPress, onLongPress }: Props) {
             styles.fill,
             {
               width: `${Math.round(fraction * 100)}%`,
-              backgroundColor: low ? '#C62F3F' : '#2E7D4F',
+              backgroundColor: low ? theme.colors.hp : theme.colors.success,
             },
           ]}
         />

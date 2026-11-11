@@ -2,6 +2,7 @@ import '@/i18n';
 
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { CurrencyCard } from './components/CurrencyCard';
@@ -208,5 +209,16 @@ describe('Currency card', () => {
     await fireEvent.press(screen.getByLabelText('Simplify (fewest coins)'));
     // 150 cp + 20 sp = 350 cp = 3 gp + 5 sp
     expect(onChange).toHaveBeenCalledWith({ cp: 0, sp: 5, ep: 0, gp: 3, pp: 0 });
+  });
+});
+
+describe('accessibility', () => {
+  it('the tab and the move sheet have named controls', async () => {
+    const pack = item({ id: 'pack', name: 'Backpack', equippable: false, isContainer: true });
+    const sword = item({ id: 'sword', name: 'Sword', requiresAttunement: true });
+    await renderTab([pack, sword]);
+    expectAccessible();
+    await fireEvent.press(screen.getByLabelText('Move Sword'));
+    expectAccessible();
   });
 });

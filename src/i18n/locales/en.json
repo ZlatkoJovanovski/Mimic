@@ -375,7 +375,8 @@
     "duplicated": "Character duplicated",
     "undo": "Undo",
     "addTest": "Add test character (dev)",
-    "exported": "Character exported."
+    "exported": "Character exported.",
+    "moreActions": "More actions: duplicate, export, delete"
   },
   "db": {
     "loading": "Preparing your rules library...",

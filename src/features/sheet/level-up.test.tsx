@@ -7,6 +7,7 @@ import LevelUp from '@/app/(tabs)/characters/[id]/level-up';
 import type { ClassInfo, ClassLevelInfo } from '@/rules/character/types';
 import { planLevelUp } from '@/rules/level-up';
 import { settingsDefaults, useSettings } from '@/stores/settings';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { asiFromPicks, rollDie, toggleAsiPick } from './level-up-ui';
@@ -275,5 +276,18 @@ describe('Edit screen', () => {
     expect(screen.getByLabelText('Save changes').props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(screen.getByLabelText('Save changes'));
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('accessibility', () => {
+  it('level-up (with an ability score improvement) and edit have named controls', async () => {
+    await renderWithTheme(<LevelUp />);
+    await fireEvent.press(screen.getByLabelText(/^Fighter \(level 3\)/));
+    expectAccessible();
+  });
+
+  it('the edit screen', async () => {
+    await renderWithTheme(<EditCharacter />);
+    expectAccessible();
   });
 });

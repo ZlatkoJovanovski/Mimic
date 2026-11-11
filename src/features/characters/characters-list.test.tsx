@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 
 import Characters from '@/app/(tabs)/characters';
 import { Snackbar } from '@/components/ui/Snackbar';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { hpFraction } from './components/CharacterCard';
@@ -183,5 +184,24 @@ describe('Snackbar', () => {
     await fireEvent.press(screen.getByLabelText('Undo'));
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('accessibility', () => {
+  it('the card menu is reachable with a screen reader action, not only by long press', async () => {
+    await renderWithTheme(<Characters />);
+    const card = screen.getByLabelText('Elara, High Elf Wizard 3, 9 / 18 HP');
+    expect(card.props.accessibilityActions).toEqual([
+      { name: 'menu', label: 'More actions: duplicate, export, delete' },
+    ]);
+    await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'menu' } });
+    expect(screen.getByLabelText('Duplicate')).toBeTruthy();
+  });
+
+  it('the list and its menu have named controls', async () => {
+    await renderWithTheme(<Characters />);
+    expectAccessible();
+    await fireEvent(screen.getByLabelText('Elara, High Elf Wizard 3, 9 / 18 HP'), 'longPress');
+    expectAccessible();
   });
 });

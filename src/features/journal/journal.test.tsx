@@ -5,6 +5,7 @@ import { act, fireEvent, renderHook, screen } from '@testing-library/react-nativ
 import Journal from '@/app/(tabs)/more/journal';
 import type { Note } from '@/db/user/repos/notes';
 import { HIT_END, HIT_START } from '@/features/compendium/fts-query';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 import { CharacterNotes } from './components/CharacterNotes';
@@ -226,5 +227,24 @@ describe('Character notes tab', () => {
     mockNotes = [];
     await renderWithTheme(<CharacterNotes characterId="c1" />);
     expect(screen.getByText('No notes for this character yet.')).toBeTruthy();
+  });
+});
+
+describe('accessibility', () => {
+  it('the list, the editor and the character notes have named controls', async () => {
+    await renderWithTheme(<Journal />);
+    expectAccessible();
+  });
+
+  it('the editor has named controls in both views', async () => {
+    await renderWithTheme(<NoteEditor note={note({})} onSave={jest.fn()} onDelete={jest.fn()} />);
+    expectAccessible();
+    await fireEvent.press(screen.getByLabelText('Preview'));
+    expectAccessible();
+  });
+
+  it('the character notes tab has named controls', async () => {
+    await renderWithTheme(<CharacterNotes characterId="c1" />);
+    expectAccessible();
   });
 });

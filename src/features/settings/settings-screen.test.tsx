@@ -4,6 +4,7 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import Settings from '@/app/(tabs)/more/settings';
 import { settingsDefaults, useSettings } from '@/stores/settings';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 const mockReplace = jest.fn();
@@ -122,5 +123,14 @@ describe('Reset all data', () => {
     await act(async () => mockReset.mock.calls[0]![1].onError(new Error('x')));
     expect(screen.getByText('Could not reset. Nothing was changed.')).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+});
+
+describe('accessibility', () => {
+  it('every control has a name and a role', async () => {
+    await renderWithTheme(<Settings />);
+    expectAccessible();
+    await fireEvent.press(screen.getByLabelText('Reset all data…'));
+    expectAccessible();
   });
 });

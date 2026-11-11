@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
+import { useReduceMotion } from '@/lib/use-reduce-motion';
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
 
@@ -29,8 +30,14 @@ const makeStyles = (t: Theme) =>
 /** Bottom sheet built on Modal. Tapping the backdrop or the system back button closes it. */
 export function Sheet({ visible, title, onClose, children }: Props) {
   const styles = useStyles(makeStyles);
+  const reduceMotion = useReduceMotion();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? 'none' : 'slide'}
+      onRequestClose={onClose}
+    >
       <Pressable
         style={styles.backdrop}
         onPress={onClose}

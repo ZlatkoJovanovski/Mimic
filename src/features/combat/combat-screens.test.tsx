@@ -6,6 +6,7 @@ import AddCombatants from '@/app/(tabs)/combat/[encounterId]/add';
 import EncounterScreen from '@/app/(tabs)/combat/[encounterId]';
 import CombatScreen from '@/app/(tabs)/combat';
 import type { Combatant, EncounterView } from '@/db/user/repos/encounters';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 const mockPush = jest.fn();
@@ -327,5 +328,27 @@ describe('Add combatants', () => {
       [{ kind: 'custom', name: 'Trap', hpMax: 20, ac: 10, initBonus: 0 }],
       expect.anything(),
     );
+  });
+});
+
+describe('accessibility', () => {
+  it('the list, the encounter, its sheet and the add screen have named controls', async () => {
+    mockEncounters = [{ id: 'e1', name: 'Ambush', status: 'active', round: 3 }];
+    await renderWithTheme(<CombatScreen />);
+    expectAccessible();
+  });
+
+  it('the encounter screen and the combatant sheet', async () => {
+    await renderWithTheme(<EncounterScreen />);
+    expectAccessible();
+    await fireEvent.press(screen.getByLabelText(/^Goblin 1\./));
+    expectAccessible();
+  });
+
+  it.each(['Party', 'Monsters', 'Custom'])('the add screen, %s tab', async (tab) => {
+    mockView = { ...view('setup'), combatants: [] };
+    await renderWithTheme(<AddCombatants />);
+    await fireEvent.press(screen.getByLabelText(tab));
+    expectAccessible();
   });
 });

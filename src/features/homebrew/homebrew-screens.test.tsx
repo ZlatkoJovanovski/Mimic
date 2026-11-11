@@ -5,6 +5,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import HomebrewHome from '@/app/(tabs)/more/homebrew';
 import HomebrewScreen from '@/app/(tabs)/more/homebrew/[kind]/[id]';
 import type { HomebrewEntry } from '@/db/user/repos/homebrew';
+import { expectAccessible } from '@/test/a11y';
 import { renderWithTheme } from '@/test/render';
 
 const mockPush = jest.fn();
@@ -166,5 +167,28 @@ describe('Homebrew editor', () => {
     mockParams = { kind: 'dragon', id: 'new' };
     await renderWithTheme(<HomebrewScreen />);
     expect(screen.getByText('Homebrew not found')).toBeTruthy();
+  });
+});
+
+describe('accessibility', () => {
+  it('the list and each editor have named controls', async () => {
+    mockEntries = [shieldEntry()];
+    await renderWithTheme(<HomebrewHome />);
+    expectAccessible();
+  });
+
+  it.each(['item', 'spell', 'feature', 'monster', 'condition'])('the %s editor', async (kind) => {
+    mockParams = { kind, id: 'new' };
+    await renderWithTheme(<HomebrewScreen />);
+    expectAccessible();
+  });
+
+  it('the item editor with every section open', async () => {
+    mockParams = { kind: 'item', id: 'h1' };
+    mockEntry = shieldEntry();
+    await renderWithTheme(<HomebrewScreen />);
+    await fireEvent.press(screen.getByLabelText('Is a weapon'));
+    await fireEvent.press(screen.getByLabelText('Is a magic item'));
+    expectAccessible();
   });
 });
