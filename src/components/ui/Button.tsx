@@ -20,15 +20,15 @@ interface Props {
 const makeStyles = (t: Theme) =>
   StyleSheet.create({
     base: {
-      minHeight: t.minTouch,
+      minHeight: t.minTouch + 4,
       paddingHorizontal: t.space.xl,
-      borderRadius: t.radius.md,
+      borderRadius: t.radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
     },
     primary: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
-    secondary: { backgroundColor: 'transparent', borderColor: t.colors.border },
+    secondary: { backgroundColor: t.colors.surfaceAlt, borderColor: t.colors.border },
     danger: { backgroundColor: t.colors.danger, borderColor: t.colors.danger },
     disabled: { opacity: 0.45 },
     pressed: { opacity: 0.8 },

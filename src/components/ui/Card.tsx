@@ -7,11 +7,13 @@ const makeStyles = (t: Theme) =>
   StyleSheet.create({
     card: {
       backgroundColor: t.colors.surfaceAlt,
-      borderRadius: t.radius.md,
-      borderWidth: 1,
+      borderRadius: t.radius.lg,
+      // Light: soft shadow lifts the card. Dark: shadows vanish, so a faint outline instead.
+      borderWidth: t.scheme === 'dark' ? 1 : 0,
       borderColor: t.colors.border,
       padding: t.space.lg,
       gap: t.space.sm,
+      ...t.elevation.card,
     },
   });
 

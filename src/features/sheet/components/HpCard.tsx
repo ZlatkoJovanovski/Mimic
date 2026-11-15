@@ -33,7 +33,7 @@ const makeStyles = (t: Theme) =>
       textAlign: 'center',
       borderWidth: 1,
       borderColor: t.colors.border,
-      borderRadius: t.radius.md,
+      borderRadius: t.radius.pill,
       color: t.colors.text,
       backgroundColor: t.colors.surface,
       ...t.type.title,

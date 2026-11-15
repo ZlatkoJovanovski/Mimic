@@ -44,13 +44,24 @@ export const colors: Record<ColorScheme, Colors> = { light, dark };
 /** 4-pt spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 6, md: 12, lg: 20, pill: 999 } as const;
+export const radius = { sm: 8, md: 14, lg: 22, pill: 999 } as const;
+
+/** Soft elevation for cards and floating bars (Android uses `elevation`). */
+export const elevation = {
+  card: {
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+} as const;
 
 export const type = {
-  display: { fontSize: 32, lineHeight: 40, fontWeight: '700' },
-  title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
+  display: { fontSize: 34, lineHeight: 42, fontWeight: '800', letterSpacing: -0.5 },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2 },
   body: { fontSize: 16, lineHeight: 24, fontWeight: '400' },
-  label: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
+  label: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
   mono: { fontSize: 15, lineHeight: 20, fontWeight: '400', fontFamily: 'monospace' },
 } as const;
 
@@ -64,11 +75,12 @@ export interface Theme {
   colors: Colors;
   space: typeof space;
   radius: typeof radius;
+  elevation: typeof elevation;
   type: typeof type;
   minTouch: number;
   hitSlop: typeof hitSlop;
 }
 
 export function createTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: colors[scheme], space, radius, type, minTouch, hitSlop };
+  return { scheme, colors: colors[scheme], space, radius, elevation, type, minTouch, hitSlop };
 }

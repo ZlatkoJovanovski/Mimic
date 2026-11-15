@@ -22,6 +22,7 @@ const makeStyles = (t: Theme) =>
       borderRadius: t.radius.pill,
       borderWidth: 1,
       borderColor: t.colors.border,
+      backgroundColor: t.colors.surfaceAlt,
     },
     selected: { backgroundColor: t.colors.primary, borderColor: t.colors.primary },
   });

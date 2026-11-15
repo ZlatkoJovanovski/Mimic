@@ -19,12 +19,23 @@ const makeStyles = (t: Theme) =>
     card: {
       padding: t.space.lg,
       gap: t.space.sm,
-      borderRadius: t.radius.md,
-      borderWidth: 1,
+      borderRadius: t.radius.lg,
+      borderWidth: t.scheme === 'dark' ? 1 : 0,
       borderColor: t.colors.border,
       backgroundColor: t.colors.surfaceAlt,
       minHeight: t.minTouch * 1.5,
+      ...t.elevation.card,
     },
+    head: { flexDirection: 'row', alignItems: 'center', gap: t.space.md },
+    avatar: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: t.colors.primary,
+    },
+    names: { flex: 1, gap: 2 },
     pressed: { opacity: 0.85 },
     top: {
       flexDirection: 'row',
@@ -32,8 +43,8 @@ const makeStyles = (t: Theme) =>
       alignItems: 'baseline',
       gap: t.space.sm,
     },
-    track: { height: 8, borderRadius: 4, backgroundColor: t.colors.border, overflow: 'hidden' },
-    fill: { height: '100%', borderRadius: 4 },
+    track: { height: 10, borderRadius: 5, backgroundColor: t.colors.border, overflow: 'hidden' },
+    fill: { height: '100%', borderRadius: 5 },
   });
 
 /** Fraction of maximum HP remaining, clamped to 0..1 (0 when the maximum is unknown). */
@@ -61,16 +72,33 @@ export function CharacterCard({ data, onPress, onLongPress }: Props) {
       }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
+      <View style={styles.head}>
+        <View
+          style={styles.avatar}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Text variant="title" tone="onPrimary">
+            {data.name.trim().charAt(0).toUpperCase()}
+          </Text>
+        </View>
+        <View style={styles.names}>
+          <Text variant="title" numberOfLines={1}>
+            {data.name}
+          </Text>
+          {data.subtitle ? (
+            <Text tone="muted" numberOfLines={1}>
+              {data.subtitle}
+            </Text>
+          ) : null}
+        </View>
+      </View>
       <View style={styles.top}>
-        <Text variant="title" style={{ flexShrink: 1 }}>
-          {data.name}
-        </Text>
         <Text variant="label" tone="muted">
           {hpText}
           {data.hpTemp > 0 ? ` +${data.hpTemp}` : ''}
         </Text>
       </View>
-      {data.subtitle ? <Text tone="muted">{data.subtitle}</Text> : null}
       <View
         style={styles.track}
         accessibilityElementsHidden
