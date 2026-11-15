@@ -16,16 +16,18 @@ const makeStyles = (t: Theme) =>
   StyleSheet.create({
     pill: {
       minWidth: 84,
-      minHeight: t.minTouch + 12,
+      flexGrow: 1,
+      minHeight: t.minTouch + 16,
       paddingHorizontal: t.space.md,
       paddingVertical: t.space.sm,
       alignItems: 'center',
       justifyContent: 'center',
       gap: 2,
-      borderRadius: t.radius.md,
-      borderWidth: 1,
+      borderRadius: t.radius.lg,
+      borderWidth: t.scheme === 'dark' ? 1 : 0,
       borderColor: t.colors.border,
       backgroundColor: t.colors.surfaceAlt,
+      ...t.elevation.card,
     },
     pressed: { opacity: 0.8 },
   });

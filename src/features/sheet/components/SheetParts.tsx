@@ -24,10 +24,11 @@ const makeStyles = (t: Theme) =>
       alignItems: 'center',
       justifyContent: 'center',
       gap: 2,
-      borderRadius: t.radius.md,
-      borderWidth: 1,
+      borderRadius: t.radius.lg,
+      borderWidth: t.scheme === 'dark' ? 1 : 0,
       borderColor: t.colors.border,
       backgroundColor: t.colors.surfaceAlt,
+      ...t.elevation.card,
     },
     row: {
       flexDirection: 'row',
