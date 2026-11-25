@@ -10,11 +10,12 @@ export const ThemeContext = createContext<Theme>(createTheme('light'));
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const setting = useSettings((s) => s.colorScheme);
+  const palette = useSettings((s) => s.palette);
   const system = useColorScheme();
   const scheme: ColorScheme =
     setting === 'system' ? (system === 'dark' ? 'dark' : 'light') : setting;
 
-  const theme = useMemo(() => createTheme(scheme), [scheme]);
+  const theme = useMemo(() => createTheme(scheme, palette), [scheme, palette]);
 
   const navTheme = useMemo(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;

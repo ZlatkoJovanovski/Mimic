@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { PaletteSwatches } from '@/features/settings/PaletteSwatches';
 import { Chip } from '@/components/ui/Chip';
 import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -62,6 +63,7 @@ export default function Settings() {
           value={s.colorScheme}
           onChange={s.setColorScheme}
         />
+        <PaletteSwatches value={s.palette} onChange={s.setPalette} />
       </Card>
 
       <Card>

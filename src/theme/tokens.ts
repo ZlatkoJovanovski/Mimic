@@ -39,7 +39,81 @@ const dark: Record<keyof typeof light, string> = {
 
 export type Colors = Record<keyof typeof light, string>;
 
-export const colors: Record<ColorScheme, Colors> = { light, dark };
+/** Colour schemes the user can pick in Settings. Each has a light and a dark variant. */
+export const PALETTE_IDS = ['crimson', 'arcane', 'forest', 'ocean'] as const;
+export type PaletteId = (typeof PALETTE_IDS)[number];
+
+const arcaneLight: Colors = {
+  ...light,
+  surface: '#F8F7FC',
+  surfaceAlt: '#ECEAF5',
+  text: '#1A1823',
+  textMuted: '#5A5670',
+  primary: '#5B3FA8',
+  border: '#D3CFE3',
+};
+const arcaneDark: Colors = {
+  ...dark,
+  surface: '#121019',
+  surfaceAlt: '#1D1A29',
+  text: '#EFEBFA',
+  textMuted: '#B0A9C6',
+  primary: '#A68BF0',
+  onPrimary: '#140C2A',
+  border: '#342F48',
+  inverseAction: '#5B3FA8',
+};
+const forestLight: Colors = {
+  ...light,
+  surface: '#F6F8F3',
+  surfaceAlt: '#E8EEE2',
+  text: '#1A1F18',
+  textMuted: '#4F594A',
+  primary: '#2F6B3C',
+  success: '#2E7D4F',
+  border: '#CBD6C2',
+};
+const forestDark: Colors = {
+  ...dark,
+  surface: '#111612',
+  surfaceAlt: '#1B231C',
+  text: '#E9F0E6',
+  textMuted: '#A9B8A4',
+  primary: '#7CCB8B',
+  onPrimary: '#0B1D10',
+  border: '#2E3C30',
+  inverseAction: '#2F6B3C',
+};
+const oceanLight: Colors = {
+  ...light,
+  surface: '#F4F8FA',
+  surfaceAlt: '#E3EDF2',
+  text: '#131D22',
+  textMuted: '#495B65',
+  primary: '#14607F',
+  border: '#C5D6DE',
+};
+const oceanDark: Colors = {
+  ...dark,
+  surface: '#0F1417',
+  surfaceAlt: '#182126',
+  text: '#E6F0F5',
+  textMuted: '#A3B6C0',
+  primary: '#6CC0E3',
+  onPrimary: '#08202B',
+  border: '#2B3A42',
+  inverseAction: '#14607F',
+};
+
+export const palettes: Record<PaletteId, Record<ColorScheme, Colors>> = {
+  crimson: { light, dark },
+  arcane: { light: arcaneLight, dark: arcaneDark },
+  forest: { light: forestLight, dark: forestDark },
+  ocean: { light: oceanLight, dark: oceanDark },
+};
+
+/** The default (crimson) colours. */
+export const colors: Record<ColorScheme, Colors> = palettes.crimson;
 
 /** 4-pt spacing scale. */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
@@ -72,6 +146,7 @@ export const hitSlop = { top: 8, bottom: 8, left: 8, right: 8 } as const;
 
 export interface Theme {
   scheme: ColorScheme;
+  palette: PaletteId;
   colors: Colors;
   space: typeof space;
   radius: typeof radius;
@@ -81,6 +156,16 @@ export interface Theme {
   hitSlop: typeof hitSlop;
 }
 
-export function createTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: colors[scheme], space, radius, elevation, type, minTouch, hitSlop };
+export function createTheme(scheme: ColorScheme, palette: PaletteId = 'crimson'): Theme {
+  return {
+    scheme,
+    palette,
+    colors: palettes[palette][scheme],
+    space,
+    radius,
+    elevation,
+    type,
+    minTouch,
+    hitSlop,
+  };
 }

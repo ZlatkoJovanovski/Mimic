@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Stepper } from '@/components/ui/Stepper';
 import { Text } from '@/components/ui/Text';
+import { hpFraction } from '@/features/characters/components/CharacterCard';
 import { useT } from '@/i18n';
 import {
   applyDamage,
@@ -40,6 +41,8 @@ const makeStyles = (t: Theme) =>
     },
     buttons: { flexDirection: 'row', gap: t.space.sm, flexWrap: 'wrap', alignItems: 'center' },
     grow: { flex: 1 },
+    track: { height: 12, borderRadius: 6, backgroundColor: t.colors.border, overflow: 'hidden' },
+    fill: { height: '100%', borderRadius: 6 },
     deaths: { gap: t.space.sm },
   });
 
@@ -79,6 +82,22 @@ export function HpCard({ state, onChange }: Props) {
             {t(`combat.status.${status}`)}
           </Text>
         ) : null}
+      </View>
+
+      <View
+        style={styles.track}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <View
+          style={[
+            styles.fill,
+            {
+              width: `${Math.round(hpFraction(state.current, state.max) * 100)}%`,
+              backgroundColor: status === 'ok' ? theme.colors.hp : theme.colors.danger,
+            },
+          ]}
+        />
       </View>
 
       <View style={styles.buttons}>

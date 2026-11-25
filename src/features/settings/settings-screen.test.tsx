@@ -36,6 +36,16 @@ beforeEach(() => {
 });
 
 describe('Settings screen', () => {
+  it('changes the colour scheme', async () => {
+    await renderWithTheme(<Settings />);
+    expect(useSettings.getState().palette).toBe('crimson');
+    await act(async () => fireEvent.press(screen.getByTestId('palette-forest')));
+    expect(useSettings.getState().palette).toBe('forest');
+    expect(screen.getByRole('radio', { name: 'Forest' }).props.accessibilityState.selected).toBe(
+      true,
+    );
+  });
+
   it('changes the theme', async () => {
     await renderWithTheme(<Settings />);
     await fireEvent.press(screen.getByLabelText('Dark'));

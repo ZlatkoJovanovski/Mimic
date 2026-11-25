@@ -5,6 +5,8 @@ import { View } from 'react-native';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
+import { SectionHeader } from '@/components/ui/SectionHeader';
+import { useTheme } from '@/theme/use-theme';
 import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { Snackbar } from '@/components/ui/Snackbar';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -44,6 +46,7 @@ import { refLabel } from '@/lib/ref-label';
 
 export default function CharacterSheet() {
   const t = useT();
+  const theme = useTheme();
   const router = useRouter();
   const { id, tab: tabParam } = useLocalSearchParams<{ id: string; tab?: string }>();
   const tab = parseTab(tabParam);
@@ -89,11 +92,19 @@ export default function CharacterSheet() {
     <>
       <Stack.Screen options={{ title: sheet.name }} />
       <Screen>
-        <View>
-          <Text variant="title" accessibilityRole="header">
+        <View
+          style={{
+            backgroundColor: theme.colors.primary,
+            borderRadius: theme.radius.lg,
+            padding: theme.space.lg,
+            gap: 2,
+            ...theme.elevation.card,
+          }}
+        >
+          <Text variant="display" tone="onPrimary" accessibilityRole="header" numberOfLines={2}>
             {sheet.name}
           </Text>
-          <Text tone="muted">{subtitle}</Text>
+          <Text tone="onPrimary">{subtitle}</Text>
         </View>
 
         <SegmentedControl<SheetTab>
@@ -106,13 +117,9 @@ export default function CharacterSheet() {
         {tab === 'overview' ? (
           <>
             <SheetHeader sheet={sheet} open={setTarget} />
-            <Text variant="title" accessibilityRole="header">
-              {t('sheet.abilities')}
-            </Text>
+            <SectionHeader>{t('sheet.abilities')}</SectionHeader>
             <AbilityGrid sheet={sheet} open={setTarget} />
-            <Text variant="title" accessibilityRole="header">
-              {t('sheet.saves')}
-            </Text>
+            <SectionHeader>{t('sheet.saves')}</SectionHeader>
             <SavesList sheet={sheet} open={setTarget} onRoll={roller.check} />
             <Button
               testID="level-up-open"
@@ -129,9 +136,7 @@ export default function CharacterSheet() {
 
         {tab === 'skills' ? (
           <>
-            <Text variant="title" accessibilityRole="header">
-              {t('sheet.skills')}
-            </Text>
+            <SectionHeader>{t('sheet.skills')}</SectionHeader>
             <SkillsList sheet={sheet} open={setTarget} onRoll={roller.check} />
           </>
         ) : null}
@@ -173,9 +178,7 @@ export default function CharacterSheet() {
             </View>
             {rest && rest.resources.length > 0 ? (
               <>
-                <Text variant="title" accessibilityRole="header">
-                  {t('rest.resources')}
-                </Text>
+                <SectionHeader>{t('rest.resources')}</SectionHeader>
                 <ResourceTracker
                   resources={rest.resources}
                   onChange={(r, current) =>
@@ -187,17 +190,13 @@ export default function CharacterSheet() {
                 />
               </>
             ) : null}
-            <Text variant="title" accessibilityRole="header">
-              {t('combat.attacks')}
-            </Text>
+            <SectionHeader>{t('combat.attacks')}</SectionHeader>
             <AttacksList
               attacks={sheet.attacks}
               onAttack={roller.attack}
               onDamage={roller.damage}
             />
-            <Text variant="title" accessibilityRole="header">
-              {t('combat.conditions')}
-            </Text>
+            <SectionHeader>{t('combat.conditions')}</SectionHeader>
             <ConditionsEditor
               conditions={(conditions.data ?? []).map((c) => ({ index: c.index, name: c.name }))}
               active={data.aggregate.conditions.map((c) => c.conditionRef)}
@@ -215,9 +214,7 @@ export default function CharacterSheet() {
         ) : null}
         {tab === 'features' ? (
           <>
-            <Text variant="title" accessibilityRole="header">
-              {t('features.proficiencies')}
-            </Text>
+            <SectionHeader>{t('features.proficiencies')}</SectionHeader>
             <ProficienciesList proficiencies={sheet.proficiencies} />
             <FeaturesList
               traits={featureDetails.data?.traits ?? []}

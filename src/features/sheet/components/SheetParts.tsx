@@ -20,7 +20,7 @@ const makeStyles = (t: Theme) =>
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: t.space.sm },
     ability: {
       width: '31.5%',
-      minHeight: 92,
+      minHeight: 104,
       alignItems: 'center',
       justifyContent: 'center',
       gap: 2,
@@ -29,6 +29,16 @@ const makeStyles = (t: Theme) =>
       borderColor: t.colors.border,
       backgroundColor: t.colors.surfaceAlt,
       ...t.elevation.card,
+    },
+    scorePill: {
+      minWidth: 40,
+      paddingHorizontal: t.space.sm,
+      paddingVertical: 2,
+      alignItems: 'center',
+      borderRadius: t.radius.pill,
+      borderWidth: 1,
+      borderColor: t.colors.border,
+      backgroundColor: t.colors.surface,
     },
     row: {
       flexDirection: 'row',
@@ -142,15 +152,22 @@ export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }
             style={({ pressed }) => [styles.ability, pressed && styles.pressed]}
           >
             {/* Three cards per row: cap the growth so the numbers stay inside the cards. */}
-            <Text variant="label" tone="muted" maxFontSizeMultiplier={1.5}>
+            <Text
+              variant="label"
+              tone="primary"
+              maxFontSizeMultiplier={1.5}
+              style={{ letterSpacing: 1.2 }}
+            >
               {a.toUpperCase()}
             </Text>
             <Text variant="display" maxFontSizeMultiplier={1.5}>
               {formatModifier(ab.modifier)}
             </Text>
-            <Text variant="label" tone="muted" maxFontSizeMultiplier={1.5}>
-              {ab.score.value}
-            </Text>
+            <View style={styles.scorePill}>
+              <Text variant="label" maxFontSizeMultiplier={1.5}>
+                {ab.score.value}
+              </Text>
+            </View>
           </Pressable>
         );
       })}

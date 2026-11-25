@@ -815,7 +815,14 @@
     },
     "uiHaptics": "Vibration on buttons",
     "uiHapticsOn": "Vibrate on buttons: on",
-    "uiHapticsOff": "Vibrate on buttons: off"
+    "uiHapticsOff": "Vibrate on buttons: off",
+    "palette": {
+      "title": "Colour scheme",
+      "crimson": "Crimson",
+      "arcane": "Arcane",
+      "forest": "Forest",
+      "ocean": "Ocean"
+    }
   },
   "abilities": {
     "str": "Strength",

@@ -1,6 +1,6 @@
 import { contrastRatio } from '@/lib/contrast';
 
-import { colors, type ColorScheme, type Colors } from './tokens';
+import { PALETTE_IDS, palettes, type ColorScheme, type Colors, type PaletteId } from './tokens';
 
 /** Text must reach 4.5:1 (WCAG AA); lines and graphics that carry meaning 3:1. */
 const TEXT = 4.5;
@@ -29,12 +29,17 @@ const PAIRS: Pair[] = [
   ['border', 'surface', 1.1, 'dividers (decorative)'],
 ];
 
-describe.each<ColorScheme>(['light', 'dark'])('%s theme contrast', (scheme) => {
-  it.each(PAIRS)('%s on %s is at least %s:1 (%s)', (fg, bg, min) => {
-    const ratio = contrastRatio(colors[scheme][fg], colors[scheme][bg]);
-    expect(ratio).toBeGreaterThanOrEqual(min);
-  });
-});
+const CASES = PALETTE_IDS.flatMap((p) => (['light', 'dark'] as const).map((s) => [p, s] as const));
+
+describe.each<[PaletteId, ColorScheme]>(CASES.map((c) => [...c]))(
+  '%s %s theme contrast',
+  (palette, scheme) => {
+    it.each(PAIRS)('%s on %s is at least %s:1 (%s)', (fg, bg, min) => {
+      const c = palettes[palette][scheme];
+      expect(contrastRatio(c[fg], c[bg])).toBeGreaterThanOrEqual(min);
+    });
+  },
+);
 
 describe('contrastRatio', () => {
   it('matches known values', () => {

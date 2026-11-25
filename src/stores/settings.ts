@@ -1,5 +1,6 @@
 import Storage from 'expo-sqlite/kv-store';
 import type { LanguageSetting } from '@/i18n';
+import type { PaletteId } from '@/theme/tokens';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -9,6 +10,8 @@ export type HpMethod = 'average' | 'roll' | 'manual';
 
 export interface SettingsState {
   colorScheme: ColorSchemeSetting;
+  /** The accent colour scheme. */
+  palette: PaletteId;
   /** The interface language: follow the phone, or a fixed one. */
   language: LanguageSetting;
   encumbranceVariant: EncumbranceVariant;
@@ -24,6 +27,7 @@ export interface SettingsState {
   /** When the last automatic backup was made (ms), or null. */
   lastAutoBackupAt: number | null;
   setColorScheme: (value: ColorSchemeSetting) => void;
+  setPalette: (value: PaletteId) => void;
   setLanguage: (value: LanguageSetting) => void;
   setEncumbranceVariant: (value: EncumbranceVariant) => void;
   setCoinWeight: (value: boolean) => void;
@@ -36,6 +40,7 @@ export interface SettingsState {
 
 export const settingsDefaults = {
   colorScheme: 'system',
+  palette: 'crimson',
   language: 'system',
   encumbranceVariant: 'standard',
   coinWeight: false,
@@ -60,6 +65,7 @@ export const useSettings = create<SettingsState>()(
     (set) => ({
       ...settingsDefaults,
       setColorScheme: (colorScheme) => set({ colorScheme }),
+      setPalette: (palette) => set({ palette }),
       setLanguage: (language) => set({ language }),
       setEncumbranceVariant: (encumbranceVariant) => set({ encumbranceVariant }),
       setCoinWeight: (coinWeight) => set({ coinWeight }),
@@ -75,6 +81,7 @@ export const useSettings = create<SettingsState>()(
       storage: createJSONStorage(() => syncStorage),
       partialize: (s) => ({
         colorScheme: s.colorScheme,
+        palette: s.palette,
         language: s.language,
         encumbranceVariant: s.encumbranceVariant,
         coinWeight: s.coinWeight,
