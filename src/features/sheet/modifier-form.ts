@@ -51,12 +51,23 @@ export const TARGET_GROUPS: TargetGroup[] = [
 
 export const ALL_TARGETS: string[] = TARGET_GROUPS.flatMap((g) => g.targets.map((t) => t.value));
 
-export const modifierFormSchema = z.object({
-  target: z.string().refine((t) => ALL_TARGETS.includes(t), 'Choose what this changes'),
-  op: z.enum(['add', 'set', 'min']),
-  value: z.number().int().min(-99, 'Too small').max(99, 'Too large'),
-  label: z.string().trim().min(1, 'Give it a name').max(60, 'Name is too long'),
-});
+/** Targets that can carry bonus dice: they are rolled together with the attack or damage. */
+export const DICE_TARGETS = ['attack', 'damage'];
+const BONUS_DICE = /^[1-9]\d?d(?:4|6|8|10|12|20|100)$/;
+
+export const modifierFormSchema = z
+  .object({
+    target: z.string().refine((t) => ALL_TARGETS.includes(t), 'Choose what this changes'),
+    op: z.enum(['add', 'set', 'min']),
+    value: z.number().int().min(-99, 'Too small').max(99, 'Too large'),
+    label: z.string().trim().min(1, 'Give it a name').max(60, 'Name is too long'),
+    /** Bonus dice instead of a flat value, such as "1d4". Only for attack and damage rolls. */
+    dice: z.string().trim().toLowerCase().regex(BONUS_DICE, 'Use dice like 1d4 or 2d6').optional(),
+  })
+  .refine((f) => !f.dice || (DICE_TARGETS.includes(f.target) && f.op === 'add'), {
+    message: 'Dice can only be added to attack or damage rolls',
+    path: ['dice'],
+  });
 export type ModifierForm = z.infer<typeof modifierFormSchema>;
 
 /** The group a target belongs to, for showing the right second row of choices. */

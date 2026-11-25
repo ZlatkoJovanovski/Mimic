@@ -179,6 +179,9 @@
     "changes": "What does it change?",
     "value": "Amount",
     "name": "Name",
+    "flat": "Flat number",
+    "dice": "Dice",
+    "diceLabel": "Dice to roll (such as 1d4)",
     "namePlaceholder": "Ring of Protection",
     "addButton": "Add modifier"
   },

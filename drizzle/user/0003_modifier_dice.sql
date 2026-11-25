@@ -1,0 +1,1 @@
+ALTER TABLE `modifiers` ADD `dice` text;

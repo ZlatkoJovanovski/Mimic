@@ -14,6 +14,8 @@ export interface Modifier {
   label: string;
   /** Free text shown next to the value when the bonus only applies sometimes. */
   note?: string;
+  /** Bonus dice such as "1d4" (an aura or a spell). Rolled with the attack or damage, never summed. */
+  dice?: string;
   /** Only applies to some attacks: "ranged", "melee" or "dueling" (one-handed melee, no other weapon). */
   appliesTo?: 'ranged' | 'melee' | 'dueling';
   active?: boolean;
@@ -26,6 +28,7 @@ export interface ModifierRow {
   value: number;
   sourceLabel: string;
   active: number;
+  dice?: string | null;
 }
 
 export const fromRow = (r: ModifierRow): Modifier => ({
@@ -34,7 +37,26 @@ export const fromRow = (r: ModifierRow): Modifier => ({
   value: r.value,
   label: r.sourceLabel || 'Modifier',
   active: r.active === 1,
+  ...(r.dice ? { dice: r.dice } : {}),
 });
+
+/** A dice bonus to roll along with an attack or damage roll. */
+export interface BonusDice {
+  label: string;
+  dice: string;
+}
+
+/** Active dice bonuses for a target ("attack" or "damage"), honouring `appliesTo`. */
+export const bonusDiceFor = (
+  mods: Modifier[],
+  target: string,
+  applies: (m: Modifier) => boolean = () => true,
+): BonusDice[] =>
+  mods
+    .filter(
+      (m) => m.active !== false && m.target === target && m.op === 'add' && m.dice && applies(m),
+    )
+    .map((m) => ({ label: m.label, dice: m.dice! }));
 
 /** Active modifiers that apply to any of the given targets. */
 export const modifiersFor = (mods: Modifier[], ...targets: string[]): Modifier[] =>
@@ -45,7 +67,7 @@ export const modifiersFor = (mods: Modifier[], ...targets: string[]): Modifier[]
  *   base -> set (the highest set value replaces the base) -> add (all summed) -> min (floor).
  */
 export function applyModifiers(base: Derived, mods: Modifier[]): Derived {
-  const active = mods.filter((m) => m.active !== false);
+  const active = mods.filter((m) => m.active !== false && !m.dice);
   let entries: BreakdownEntry[] = [...base.breakdown];
   let value = base.value;
 

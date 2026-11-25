@@ -48,6 +48,8 @@ describe('useSheetRoller', () => {
       damageDice: '1d8',
       damageBonus: { value: 3 },
       attackBonus: { value: 5 },
+      attackBonusDice: [],
+      damageBonusDice: [],
     } as never;
     await act(async () => hook.current.damage(attack, true));
     expect(mockPerform).toHaveBeenCalledWith(
@@ -55,5 +57,40 @@ describe('useSheetRoller', () => {
     );
     await act(async () => hook.current.attack(attack));
     expect(mockPerform).toHaveBeenLastCalledWith(expect.objectContaining({ expression: '1d20+5' }));
+  });
+});
+
+describe('useSheetRoller bonus dice', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const weapon = {
+    name: 'Longsword',
+    damageDice: '1d8',
+    damageBonus: { value: 3 },
+    damageBonusDice: [{ label: 'Aura', dice: '1d4' }],
+    attackBonus: { value: 5 },
+    attackBonusDice: [{ label: 'Bless', dice: '1d4' }],
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const a = weapon as any;
+
+  it('rolls the weapon dice together with the bonus dice', async () => {
+    mockPerform.mockReturnValue(result(9, null));
+    const { result: hook } = await renderHook(() => useSheetRoller('c1'));
+    await act(async () => hook.current.damage(a, false));
+    expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('1d8+1d4+3');
+  });
+
+  it('doubles every die on a critical hit but not the flat bonus', async () => {
+    mockPerform.mockReturnValue(result(9, null));
+    const { result: hook } = await renderHook(() => useSheetRoller('c1'));
+    await act(async () => hook.current.damage(a, true));
+    expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('2d8+2d4+3');
+  });
+
+  it('adds attack bonus dice to the d20', async () => {
+    mockPerform.mockReturnValue(result(9, 5));
+    const { result: hook } = await renderHook(() => useSheetRoller('c1'));
+    await act(async () => hook.current.attack(a));
+    expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('1d20+5+1d4');
   });
 });

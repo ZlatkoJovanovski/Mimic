@@ -25,11 +25,13 @@ const makeStyles = (t: Theme) =>
 
 /** Total damage text such as "1d8 + 5 slashing". */
 export function damageText(
-  a: Pick<DerivedAttack, 'damageDice' | 'damageBonus' | 'damageType'>,
+  a: Pick<DerivedAttack, 'damageDice' | 'damageBonus' | 'damageType'> &
+    Partial<Pick<DerivedAttack, 'damageBonusDice'>>,
 ): string {
   const bonus = a.damageBonus.value;
   const flat = bonus === 0 ? '' : bonus > 0 ? ` + ${bonus}` : ` − ${Math.abs(bonus)}`;
-  return `${a.damageDice}${flat} ${a.damageType}`;
+  const extra = (a.damageBonusDice ?? []).map((d) => ` + ${d.dice}`).join('');
+  return `${a.damageDice}${extra}${flat} ${a.damageType}`;
 }
 
 /** Weapon attacks with buttons to roll to hit, damage and critical-hit damage. */

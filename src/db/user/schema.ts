@@ -148,6 +148,8 @@ export const modifiers = sqliteTable(
     target: text('target').notNull(),
     op: text('op', { enum: MODIFIER_OPS }).notNull(),
     value: integer('value').notNull(),
+    /** Bonus dice such as "1d4" (an aura or a spell); set instead of a flat value, only for attack and damage. */
+    dice: text('dice'),
     sourceLabel: text('source_label').notNull().default(''),
     sourceRef: text('source_ref'),
     active: integer('active').notNull().default(1),

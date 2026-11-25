@@ -199,3 +199,24 @@ describe('unarmed strike', () => {
     ).toBe(6);
   });
 });
+
+describe('bonus dice', () => {
+  const aura: Modifier = { target: 'damage', op: 'add', value: 0, label: 'Aura', dice: '1d4' };
+  const bless: Modifier = { target: 'attack', op: 'add', value: 0, label: 'Bless', dice: '1d4' };
+
+  it('keeps dice bonuses out of the flat numbers and lists them to roll', () => {
+    const a = attack({ modifiers: [aura, bless] });
+    expect(a.damageBonus.value).toBe(3);
+    expect(a.attackBonus.value).toBe(5);
+    expect(a.damageBonusDice).toEqual([{ label: 'Aura', dice: '1d4' }]);
+    expect(a.attackBonusDice).toEqual([{ label: 'Bless', dice: '1d4' }]);
+  });
+
+  it('ignores switched-off dice bonuses', () => {
+    expect(attack({ modifiers: [{ ...aura, active: false }] }).damageBonusDice).toEqual([]);
+  });
+
+  it('also applies to an unarmed strike', () => {
+    expect(unarmedStrike(3, 2, [aura]).damageBonusDice).toHaveLength(1);
+  });
+});

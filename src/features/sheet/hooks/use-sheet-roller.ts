@@ -48,14 +48,18 @@ export function useSheetRoller(characterId: string) {
     attack: (a: DerivedAttack) =>
       run(
         `${a.name} ${t('combat.rollAttack')}`,
-        withBonus('1d20', a.attackBonus.value),
+        [withBonus('1d20', a.attackBonus.value), ...a.attackBonusDice.map((d) => d.dice)].join('+'),
         true,
         a.disadvantage === true,
       ),
     damage: (a: DerivedAttack, crit: boolean) =>
       run(
         `${a.name} ${t(crit ? 'combat.rollCrit' : 'combat.rollDamage')}`,
-        damageExpression(a.damageDice, a.damageBonus.value, crit),
+        damageExpression(
+          [a.damageDice, ...a.damageBonusDice.map((d) => d.dice)].join('+'),
+          a.damageBonus.value,
+          crit,
+        ),
         false,
       ),
   };

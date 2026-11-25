@@ -16,6 +16,7 @@ import { LabeledInput } from '@/features/creation/components/LabeledInput';
 import { useCharacterSheet } from '@/features/sheet/hooks/use-character-sheet';
 import { useModifierActions } from '@/features/sheet/hooks/use-modifier-actions';
 import {
+  DICE_TARGETS,
   OP_LABELS,
   TARGET_GROUPS,
   groupOf,
@@ -25,8 +26,9 @@ import {
 import { useT } from '@/i18n';
 import { refLabel } from '@/lib/ref-label';
 
-const describe = (m: { target: string; op: string; value: number }) => {
+const describe = (m: { target: string; op: string; value: number; dice?: string | null }) => {
   const target = groupOf(m.target)?.targets.find((t) => t.value === m.target)?.label ?? m.target;
+  if (m.dice) return `${refLabel(target)} · +${m.dice}`;
   const value = m.op === 'add' && m.value > 0 ? `+${m.value}` : String(m.value);
   return `${refLabel(target)} · ${OP_LABELS[m.op as ModifierForm['op']] ?? m.op} ${value}`;
 };
@@ -40,7 +42,11 @@ export default function Modifiers() {
 
   const [form, setForm] = useState<ModifierForm>({ target: 'ac', op: 'add', value: 1, label: '' });
   const group = groupOf(form.target);
-  const valid = modifierFormSchema.safeParse(form);
+  const [asDice, setAsDice] = useState(false);
+  const [dice, setDice] = useState('1d4');
+  const canDice = DICE_TARGETS.includes(form.target) && form.op === 'add';
+  const useDice = asDice && canDice;
+  const valid = modifierFormSchema.safeParse(useDice ? { ...form, value: 0, dice } : form);
 
   const add = () =>
     valid.success &&
@@ -118,13 +124,33 @@ export default function Modifiers() {
             value={form.op}
             onChange={(op) => setForm((f) => ({ ...f, op }))}
           />
-          <Stepper
-            label={t('modifiers.value')}
-            value={form.value}
-            min={-99}
-            max={99}
-            onChange={(value) => setForm((f) => ({ ...f, value }))}
-          />
+          {canDice ? (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Chip
+                label={t('modifiers.flat')}
+                selected={!asDice}
+                onPress={() => setAsDice(false)}
+              />
+              <Chip label={t('modifiers.dice')} selected={asDice} onPress={() => setAsDice(true)} />
+            </View>
+          ) : null}
+          {useDice ? (
+            <LabeledInput
+              label={t('modifiers.diceLabel')}
+              placeholder="1d4"
+              autoCapitalize="none"
+              value={dice}
+              onChangeText={setDice}
+            />
+          ) : (
+            <Stepper
+              label={t('modifiers.value')}
+              value={form.value}
+              min={-99}
+              max={99}
+              onChange={(value) => setForm((f) => ({ ...f, value }))}
+            />
+          )}
           <LabeledInput
             label={t('modifiers.name')}
             placeholder={t('modifiers.namePlaceholder')}

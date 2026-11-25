@@ -75,3 +75,12 @@ describe('manual modifier repository', () => {
     expect(listModifiers(t.db, id)[0]!.active).toBe(1);
   });
 });
+
+describe('dice modifiers', () => {
+  it('stores bonus dice with a zero value', () => {
+    const { t, id } = setup();
+    addModifier(t.db, id, { target: 'damage', op: 'add', value: 5, label: 'Aura', dice: '1d4' });
+    const [row] = listModifiers(t.db, id);
+    expect(row).toMatchObject({ target: 'damage', value: 0, dice: '1d4' });
+  });
+});

@@ -1,6 +1,6 @@
 import type { AbilityKey } from '@/domain/enums';
 
-import { applyModifiers, type Modifier } from './modifiers';
+import { applyModifiers, bonusDiceFor, type BonusDice, type Modifier } from './modifiers';
 import { derived, ABILITY_NAMES, type Derived } from './types';
 
 export interface WeaponInfo {
@@ -26,6 +26,9 @@ export interface DerivedAttack {
   damageDice: string;
   damageType: string;
   damageBonus: Derived;
+  /** Dice added to the attack roll (for example a 1d4 blessing) and to the damage roll. */
+  attackBonusDice: BonusDice[];
+  damageBonusDice: BonusDice[];
   /** Damage dice when a versatile weapon is held in two hands. */
   versatileDice: string | null;
   properties: string[];
@@ -108,6 +111,8 @@ export function weaponAttack(i: AttackInput): DerivedAttack {
     damageDice: w.damage?.dice ?? '1',
     damageType: w.damage?.type ?? 'bludgeoning',
     damageBonus,
+    attackBonusDice: bonusDiceFor(i.modifiers, 'attack', applies),
+    damageBonusDice: bonusDiceFor(i.modifiers, 'damage', applies),
     versatileDice: w.properties.includes('versatile') ? (w.twoHandedDamage?.dice ?? null) : null,
     properties: w.properties,
     range: rangeText(w),
@@ -136,6 +141,16 @@ export function unarmedStrike(
     damageDice: '1',
     damageType: 'bludgeoning',
     damageBonus: derived([{ label: 'Strength modifier', value: strMod }]),
+    attackBonusDice: bonusDiceFor(
+      modifiers,
+      'attack',
+      (m) => !m.appliesTo || m.appliesTo === 'melee',
+    ),
+    damageBonusDice: bonusDiceFor(
+      modifiers,
+      'damage',
+      (m) => !m.appliesTo || m.appliesTo === 'melee',
+    ),
     versatileDice: null,
     properties: [],
     range: '5 ft.',

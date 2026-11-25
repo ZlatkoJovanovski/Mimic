@@ -55,3 +55,24 @@ describe('target groups', () => {
     expect(groupOf('nope')).toBeUndefined();
   });
 });
+
+describe('bonus dice', () => {
+  const base = { target: 'damage', op: 'add', value: 0, label: 'Aura' } as const;
+
+  it('accepts dice on attack and damage only', () => {
+    expect(modifierFormSchema.safeParse({ ...base, dice: '1d4' }).success).toBe(true);
+    expect(modifierFormSchema.safeParse({ ...base, target: 'attack', dice: '2D6' }).success).toBe(
+      true,
+    );
+    expect(modifierFormSchema.safeParse({ ...base, target: 'ac', dice: '1d4' }).success).toBe(
+      false,
+    );
+    expect(modifierFormSchema.safeParse({ ...base, op: 'set', dice: '1d4' }).success).toBe(false);
+  });
+
+  it('rejects things that are not dice', () => {
+    for (const d of ['d4', '1d7', '+1d4', 'abc', '0d6']) {
+      expect(modifierFormSchema.safeParse({ ...base, dice: d }).success).toBe(false);
+    }
+  });
+});
