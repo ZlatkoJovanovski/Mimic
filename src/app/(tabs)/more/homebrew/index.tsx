@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -50,9 +51,7 @@ export default function HomebrewHome() {
           if (mine.length === 0) return null;
           return (
             <View key={kind} style={{ gap: 8 }}>
-              <Text variant="title" accessibilityRole="header">
-                {t(`homebrew.kinds.${kind}`)}
-              </Text>
+              <SectionHeader>{t(`homebrew.kinds.${kind}`)}</SectionHeader>
               {mine.map((e) => (
                 <Button
                   key={e.id}

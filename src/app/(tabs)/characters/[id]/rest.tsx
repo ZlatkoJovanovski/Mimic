@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -62,9 +63,7 @@ export default function Rest() {
 
         {kind === 'short' ? (
           <View style={{ gap: 8 }}>
-            <Text variant="title" accessibilityRole="header">
-              {t('rest.hitDice')}
-            </Text>
+            <SectionHeader>{t('rest.hitDice')}</SectionHeader>
             <Text variant="label" tone="muted">
               {t('rest.hitDiceHint', { mod: modText })}
             </Text>
@@ -123,9 +122,7 @@ export default function Rest() {
           </View>
         ) : null}
 
-        <Text variant="title" accessibilityRole="header">
-          {t('rest.summary')}
-        </Text>
+        <SectionHeader>{t('rest.summary')}</SectionHeader>
         {plan.changes.length === 0 ? (
           <Text tone="muted">{t('rest.nothing')}</Text>
         ) : (

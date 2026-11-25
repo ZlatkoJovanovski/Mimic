@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { StyleSheet, View } from 'react-native';
 
 import { Markdown } from '@/components/ui/Markdown';
@@ -21,9 +22,7 @@ export function RuleDetail({
   return (
     <View style={styles.wrap}>
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {title}
-        </Text>
+        <SectionHeader>{title}</SectionHeader>
         {subtitle ? <Text tone="muted">{subtitle}</Text> : null}
       </View>
       <Markdown>{text}</Markdown>

@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,10 +21,11 @@ const makeStyles = (t: Theme) =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       padding: t.space.md,
-      borderRadius: t.radius.md,
+      borderRadius: t.radius.lg,
       backgroundColor: t.colors.surfaceAlt,
-      borderWidth: 1,
+      borderWidth: t.scheme === 'dark' ? 1 : 0,
       borderColor: t.colors.border,
+      ...t.elevation.card,
     },
     ability: { alignItems: 'center', minWidth: 44 },
     entry: { gap: 2 },
@@ -40,9 +42,7 @@ export function MonsterStatBlock({ monster }: { monster: Monster }) {
   return (
     <View style={styles.wrap}>
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {monster.name}
-        </Text>
+        <SectionHeader>{monster.name}</SectionHeader>
         <Text tone="muted">{[monster.size, monster.type].filter(Boolean).join(' ')}</Text>
       </View>
 
@@ -94,9 +94,7 @@ export function MonsterStatBlock({ monster }: { monster: Monster }) {
 
       {block.sections.map((s) => (
         <View key={s.title} style={{ gap: 8 }}>
-          <Text variant="title" accessibilityRole="header">
-            {s.title}
-          </Text>
+          <SectionHeader>{s.title}</SectionHeader>
           {s.entries.map((e, i) => (
             <View key={`${e.name}-${i}`} style={styles.entry}>
               {e.name ? <Text variant="label">{e.name}</Text> : null}

@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -85,9 +86,7 @@ export function FeaturesList({
     <View style={{ gap: 16 }}>
       {traits.length > 0 ? (
         <View>
-          <Text variant="title" accessibilityRole="header">
-            {t('features.traits')}
-          </Text>
+          <SectionHeader>{t('features.traits')}</SectionHeader>
           {traits.map((i) => (
             <FeatureRow key={i.index} item={i} applied={applied.includes(i.index)} />
           ))}
@@ -95,9 +94,7 @@ export function FeaturesList({
       ) : null}
       {sorted.length > 0 ? (
         <View>
-          <Text variant="title" accessibilityRole="header">
-            {t('features.classFeatures')}
-          </Text>
+          <SectionHeader>{t('features.classFeatures')}</SectionHeader>
           {sorted.map((i) => (
             <FeatureRow key={i.index} item={i} applied={applied.includes(i.index)} />
           ))}

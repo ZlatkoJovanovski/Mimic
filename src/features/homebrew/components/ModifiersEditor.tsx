@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -31,9 +32,7 @@ export function ModifiersEditor({ modifiers, onChange }: Props) {
     onChange(modifiers.map((m, j) => (j === i ? { ...m, ...patch } : m)));
   return (
     <View style={{ gap: 12 }}>
-      <Text variant="title" accessibilityRole="header">
-        {t('homebrew.modifiers')}
-      </Text>
+      <SectionHeader>{t('homebrew.modifiers')}</SectionHeader>
       <Text variant="label" tone="muted">
         {t('homebrew.modifiersHint')}
       </Text>

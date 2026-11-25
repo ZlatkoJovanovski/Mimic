@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -75,9 +76,7 @@ export function InventoryTab({ characterId, items, purse, load }: Props) {
         g.items.length === 0 ? null : (
           <View key={g.container?.id ?? 'loose'} style={{ gap: 8 }}>
             {g.container ? (
-              <Text variant="title" accessibilityRole="header">
-                {t('inventory.inside', { name: g.container.name })}
-              </Text>
+              <SectionHeader>{t('inventory.inside', { name: g.container.name })}</SectionHeader>
             ) : null}
             {g.items.map((item) => (
               <ItemRow

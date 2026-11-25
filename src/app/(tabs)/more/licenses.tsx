@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Linking, Pressable } from 'react-native';
 
 import { Screen } from '@/components/ui/Screen';
@@ -16,36 +17,26 @@ export default function Licenses() {
   const t = useT();
   return (
     <Screen>
-      <Text variant="title" accessibilityRole="header">
-        {t('licenses.disclaimerTitle')}
-      </Text>
+      <SectionHeader>{t('licenses.disclaimerTitle')}</SectionHeader>
       <Text variant="label">{DISCLAIMER}</Text>
 
-      <Text variant="title" accessibilityRole="header">
-        {t('licenses.srdTitle')}
-      </Text>
+      <SectionHeader>{t('licenses.srdTitle')}</SectionHeader>
       <Text variant="label">{SRD_ATTRIBUTION}</Text>
       <Text variant="label" tone="muted">
         {t('licenses.modified')}
       </Text>
 
-      <Text variant="title" accessibilityRole="header">
-        {t('licenses.creditsTitle')}
-      </Text>
+      <SectionHeader>{t('licenses.creditsTitle')}</SectionHeader>
       {DATA_CREDITS.map((c) => (
         <Text key={c.name} variant="label">
           {c.text}
         </Text>
       ))}
 
-      <Text variant="title" accessibilityRole="header">
-        {t('licenses.oglTitle')}
-      </Text>
+      <SectionHeader>{t('licenses.oglTitle')}</SectionHeader>
       <Text variant="label">{OGL_NOTICE}</Text>
 
-      <Text variant="title" accessibilityRole="header">
-        {t('licenses.documentsTitle')}
-      </Text>
+      <SectionHeader>{t('licenses.documentsTitle')}</SectionHeader>
       {OPEN5E_DOCUMENTS.map((d) => (
         <Pressable
           key={d.key}

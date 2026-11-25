@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useRouter, type Href } from 'expo-router';
 import { View } from 'react-native';
 
@@ -67,9 +68,7 @@ export default function RaceStep() {
 
       {race.data && race.data.subraces.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Text variant="title" accessibilityRole="header">
-            {t('creation.subrace')}
-          </Text>
+          <SectionHeader>{t('creation.subrace')}</SectionHeader>
           {race.data.subraces.map((s) => (
             <OptionCard
               key={s.index}
@@ -94,9 +93,7 @@ export default function RaceStep() {
 
       {draft.raceRef && (traits.data?.length ?? 0) > 0 ? (
         <View style={{ gap: 8 }}>
-          <Text variant="title" accessibilityRole="header">
-            {t('creation.traits')}
-          </Text>
+          <SectionHeader>{t('creation.traits')}</SectionHeader>
           {traits.data!.map((tr) => (
             <View key={tr.name} style={{ gap: 2 }}>
               <Text variant="label">{tr.name}</Text>

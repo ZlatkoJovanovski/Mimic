@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -162,9 +163,7 @@ export function SpellsTab({
 
       {hasSlots ? (
         <View>
-          <Text variant="title" accessibilityRole="header">
-            {t('spells.slots')}
-          </Text>
+          <SectionHeader>{t('spells.slots')}</SectionHeader>
           <SlotTracker
             state={data.slotState}
             onChange={(slot, used) => actions.slotUsed.mutate({ slot, used })}
@@ -202,9 +201,9 @@ export function SpellsTab({
 
       {levels.map((level) => (
         <View key={level} style={{ gap: 8 }}>
-          <Text variant="title" accessibilityRole="header">
+          <SectionHeader>
             {level === 0 ? t('spells.cantrips') : t('spells.levelN', { level })}
-          </Text>
+          </SectionHeader>
           {data.spells
             .filter((s) => s.level === level)
             .map((s) => (

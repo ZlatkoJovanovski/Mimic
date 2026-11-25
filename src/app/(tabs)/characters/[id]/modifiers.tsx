@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -81,9 +82,7 @@ export default function Modifiers() {
           </View>
         )}
 
-        <Text variant="title" accessibilityRole="header">
-          {t('modifiers.add')}
-        </Text>
+        <SectionHeader>{t('modifiers.add')}</SectionHeader>
         <View style={{ gap: 12 }}>
           <Text variant="label" tone="muted">
             {t('modifiers.changes')}

@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useQuery } from '@tanstack/react-query';
 import { StyleSheet, View } from 'react-native';
 
@@ -34,9 +35,7 @@ export function ClassDetail({ cls }: { cls: SrdClass }) {
 
   return (
     <View style={styles.wrap}>
-      <Text variant="title" accessibilityRole="header">
-        {cls.name}
-      </Text>
+      <SectionHeader>{cls.name}</SectionHeader>
       <Facts
         facts={[
           { label: t('compendium.hitDie'), value: `d${cls.hitDie}` },
@@ -64,9 +63,7 @@ export function ClassDetail({ cls }: { cls: SrdClass }) {
           },
         ]}
       />
-      <Text variant="title" accessibilityRole="header">
-        {t('compendium.classFeatures')}
-      </Text>
+      <SectionHeader>{t('compendium.classFeatures')}</SectionHeader>
       {(data?.features ?? []).map((f) => (
         <View key={f.index} style={styles.entry}>
           <Text variant="label">
@@ -85,9 +82,7 @@ export function RaceDetail({ race, traits }: { race: Race; traits: Trait[] }) {
   const styles = useStyles(makeStyles);
   return (
     <View style={styles.wrap}>
-      <Text variant="title" accessibilityRole="header">
-        {race.name}
-      </Text>
+      <SectionHeader>{race.name}</SectionHeader>
       <Facts
         facts={[
           { label: t('compendium.size'), value: race.size },

@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { StyleSheet, View } from 'react-native';
 
 import { Markdown } from '@/components/ui/Markdown';
@@ -25,9 +26,7 @@ export function SpellDetail({ spell }: { spell: Spell }) {
   return (
     <View style={styles.wrap}>
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {spell.name}
-        </Text>
+        <SectionHeader>{spell.name}</SectionHeader>
         <Text tone="muted">{spellSubtitle(spell)}</Text>
       </View>
       {spell.concentration || spell.ritual ? (

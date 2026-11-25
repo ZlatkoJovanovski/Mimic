@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -46,9 +47,7 @@ export function CurrencyCard({ purse, onChange }: Props) {
 
   return (
     <Card>
-      <Text variant="title" accessibilityRole="header">
-        {t('inventory.coins')}
-      </Text>
+      <SectionHeader>{t('inventory.coins')}</SectionHeader>
       <View accessible accessibilityLabel={formatPurse(purse)} style={{ gap: 4 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           {COINS.map((c) => (

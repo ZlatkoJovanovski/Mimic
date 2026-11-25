@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useRouter, type Href } from 'expo-router';
 import { View } from 'react-native';
 
@@ -80,9 +81,7 @@ export default function ClassStep() {
 
       {guided && cls.data && cls.data.level1Subclasses.length > 0 ? (
         <View style={{ gap: 8 }}>
-          <Text variant="title" accessibilityRole="header">
-            {t('creation.subclass')}
-          </Text>
+          <SectionHeader>{t('creation.subclass')}</SectionHeader>
           {cls.data.level1Subclasses.map((s) => (
             <OptionCard
               key={s.index}

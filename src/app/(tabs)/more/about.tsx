@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import Constants from 'expo-constants';
 import { useRouter, type Href } from 'expo-router';
 
@@ -23,9 +24,7 @@ export default function About() {
       <Text variant="label" tone="muted">
         {t('about.licenceLine')}
       </Text>
-      <Text variant="title" accessibilityRole="header">
-        {t('about.attributionTitle')}
-      </Text>
+      <SectionHeader>{t('about.attributionTitle')}</SectionHeader>
       <Text variant="label">{SRD_ATTRIBUTION}</Text>
       <Text variant="label" tone="muted">
         {DISCLAIMER}

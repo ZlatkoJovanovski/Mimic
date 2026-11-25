@@ -24,10 +24,11 @@ const makeStyles = (t: Theme) =>
       gap: t.space.md,
       minHeight: t.minTouch,
       padding: t.space.md,
-      borderRadius: t.radius.md,
+      borderRadius: t.radius.lg,
       borderWidth: 1,
       borderColor: t.colors.border,
-      backgroundColor: t.colors.surface,
+      backgroundColor: t.colors.surfaceAlt,
+      ...t.elevation.card,
     },
     selected: {
       borderColor: t.colors.primary,

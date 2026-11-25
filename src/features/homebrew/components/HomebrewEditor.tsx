@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -81,11 +82,7 @@ export function HomebrewEditor({ initial, existing, saving, error, onSave, onDel
     </View>
   );
 
-  const heading = (key: string) => (
-    <Text variant="title" accessibilityRole="header">
-      {t(key)}
-    </Text>
-  );
+  const heading = (key: string) => <SectionHeader>{t(key)}</SectionHeader>;
 
   return (
     <View style={{ gap: 12 }}>

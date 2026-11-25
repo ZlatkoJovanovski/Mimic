@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { StyleSheet, View } from 'react-native';
 
 import { Card } from '@/components/ui/Card';
@@ -60,9 +61,7 @@ export function ReviewSummary({ sheet, data }: { sheet: DerivedSheet; data: Revi
   return (
     <View style={styles.wrap}>
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {data.name}
-        </Text>
+        <SectionHeader>{data.name}</SectionHeader>
         <Text tone="muted">
           {[
             data.raceName,

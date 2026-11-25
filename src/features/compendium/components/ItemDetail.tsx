@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { StyleSheet, View } from 'react-native';
 
 import { Markdown } from '@/components/ui/Markdown';
@@ -21,9 +22,7 @@ export function EquipmentDetail({ item }: { item: Equipment }) {
   return (
     <View style={styles.wrap}>
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {item.name}
-        </Text>
+        <SectionHeader>{item.name}</SectionHeader>
         <Text tone="muted">{refLabel(item.category)}</Text>
       </View>
       <Facts
@@ -45,9 +44,7 @@ export function MagicItemDetail({ item }: { item: MagicItem }) {
   return (
     <View style={styles.wrap}>
       <View>
-        <Text variant="title" accessibilityRole="header">
-          {item.name}
-        </Text>
+        <SectionHeader>{item.name}</SectionHeader>
         <Text tone="muted">{item.rarity ? refLabel(item.rarity) : t('compendium.magicItem')}</Text>
       </View>
       {item.requiresAttunement ? <Badge label={t('compendium.attunement')} /> : null}

@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -82,9 +83,7 @@ export default function DiceScreen() {
 
       {last ? <RollResult result={last.result} label={last.label} /> : null}
 
-      <Text variant="title" accessibilityRole="header">
-        {t('dice.history')}
-      </Text>
+      <SectionHeader>{t('dice.history')}</SectionHeader>
       <HistoryList rolls={history.data ?? []} />
       {(history.data?.length ?? 0) > 0 ? (
         <Button label={t('dice.clear')} variant="secondary" onPress={() => clear.mutate()} />

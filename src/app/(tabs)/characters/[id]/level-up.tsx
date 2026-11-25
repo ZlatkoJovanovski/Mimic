@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -91,9 +92,7 @@ export default function LevelUp() {
       <Screen>
         <Text>{t('levelUp.intro', { name: sheet.name, level: sheet.totalLevel })}</Text>
 
-        <Text variant="title" accessibilityRole="header">
-          {t('levelUp.chooseClass')}
-        </Text>
+        <SectionHeader>{t('levelUp.chooseClass')}</SectionHeader>
         <View style={{ gap: 8 }}>
           {(plans.data ?? []).map((c) => (
             <OptionCard
@@ -126,9 +125,9 @@ export default function LevelUp() {
 
         {plan && plan.blockedReasons.length === 0 ? (
           <View style={{ gap: 16 }}>
-            <Text variant="title" accessibilityRole="header">
+            <SectionHeader>
               {t('levelUp.gains', { class: chosen!.name, level: plan.newClassLevel })}
-            </Text>
+            </SectionHeader>
 
             {features.data && features.data.features.length > 0 ? (
               <Card>
@@ -178,9 +177,7 @@ export default function LevelUp() {
 
             {plan.subclass.required ? (
               <View style={{ gap: 8 }}>
-                <Text variant="title" accessibilityRole="header">
-                  {t('creation.subclass')}
-                </Text>
+                <SectionHeader>{t('creation.subclass')}</SectionHeader>
                 {plan.subclass.options.map((s) => (
                   <OptionCard
                     key={s}
@@ -194,9 +191,7 @@ export default function LevelUp() {
 
             {plan.asi ? (
               <View style={{ gap: 8 }}>
-                <Text variant="title" accessibilityRole="header">
-                  {t('levelUp.asiTitle')}
-                </Text>
+                <SectionHeader>{t('levelUp.asiTitle')}</SectionHeader>
                 <SegmentedControl<AsiMode>
                   options={[
                     { value: 'one', label: t('levelUp.asiOne') },

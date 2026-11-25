@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 
@@ -51,9 +52,7 @@ export default function Settings() {
   return (
     <Screen>
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('settings.appearance')}
-        </Text>
+        <SectionHeader>{t('settings.appearance')}</SectionHeader>
         <SegmentedControl<ColorSchemeSetting>
           options={[
             { value: 'system', label: t('settings.theme.system') },
@@ -67,9 +66,7 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('settings.language.title')}
-        </Text>
+        <SectionHeader>{t('settings.language.title')}</SectionHeader>
         <SegmentedControl<LanguageSetting>
           options={[
             { value: 'system', label: t('settings.language.system') },
@@ -88,9 +85,7 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('settings.rules')}
-        </Text>
+        <SectionHeader>{t('settings.rules')}</SectionHeader>
         <Text variant="label" tone="muted">
           {t('settings.encumbrance')}
         </Text>
@@ -127,9 +122,7 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('settings.dice')}
-        </Text>
+        <SectionHeader>{t('settings.dice')}</SectionHeader>
         <Chip
           label={s.diceHaptics ? t('settings.hapticsOn') : t('settings.hapticsOff')}
           accessibilityLabel={t('settings.haptics')}
@@ -145,9 +138,7 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('settings.data')}
-        </Text>
+        <SectionHeader>{t('settings.data')}</SectionHeader>
         <Button
           label={t('settings.openBackup')}
           variant="secondary"
@@ -156,9 +147,7 @@ export default function Settings() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('settings.reset.title')}
-        </Text>
+        <SectionHeader>{t('settings.reset.title')}</SectionHeader>
         <Text variant="label" tone="muted">
           {t('settings.reset.hint')}
         </Text>

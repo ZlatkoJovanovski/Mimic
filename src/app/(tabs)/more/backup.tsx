@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -78,9 +79,7 @@ export default function Backup() {
       <Text>{t('backup.intro')}</Text>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('backup.exportTitle')}
-        </Text>
+        <SectionHeader>{t('backup.exportTitle')}</SectionHeader>
         <Text variant="label" tone="muted">
           {t('backup.exportHint')}
         </Text>
@@ -99,9 +98,7 @@ export default function Backup() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('backup.importTitle')}
-        </Text>
+        <SectionHeader>{t('backup.importTitle')}</SectionHeader>
         <Text variant="label" tone="muted">
           {t('backup.importHint')}
         </Text>
@@ -114,9 +111,7 @@ export default function Backup() {
       </Card>
 
       <Card>
-        <Text variant="title" accessibilityRole="header">
-          {t('backup.autoTitle')}
-        </Text>
+        <SectionHeader>{t('backup.autoTitle')}</SectionHeader>
         <Text variant="label" tone="muted">
           {t('backup.autoHint')}
         </Text>
