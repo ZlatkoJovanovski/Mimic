@@ -37,4 +37,6 @@ export interface MulticlassPrereqs {
   choose: number;
   abilities: { ability: string; min: number }[];
   proficiencies: string[];
+  /** Skill proficiencies chosen when taking a first level in the class (Bard, Ranger, Rogue). */
+  proficiencyChoices?: { choose: number; from: string[] }[];
 }

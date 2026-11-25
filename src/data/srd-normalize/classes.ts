@@ -36,6 +36,14 @@ function multiclass(o: unknown): MulticlassPrereqs {
       min: num(rec(e).minimum_score),
     })),
     proficiencies: idxs(m.proficiencies),
+    proficiencyChoices: arr(m.proficiency_choices)
+      .map((c) => ({
+        choose: num(rec(c).choose, 1),
+        from: arr(rec(rec(c).from).options)
+          .map((opt) => idx(rec(opt).item))
+          .filter((i) => i !== ''),
+      }))
+      .filter((c) => c.from.length > 0),
   };
 }
 

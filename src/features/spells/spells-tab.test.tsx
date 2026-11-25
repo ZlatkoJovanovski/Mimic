@@ -90,6 +90,16 @@ describe('Spells tab', () => {
     });
   });
 
+  it('will not cast anything while armor without proficiency is worn', async () => {
+    await renderWithTheme(<SpellsTab {...props} data={data()} castingBlocked />);
+    await fireEvent.press(screen.getByLabelText('Cast Fire Bolt'));
+    expect(
+      screen.getByText('You cannot cast spells while wearing armor you are not proficient with.'),
+    ).toBeTruthy();
+    expect(screen.queryByLabelText('Cast Fire Bolt with the chosen slot')).toBeNull();
+    expect(mockActions.cast.mutate).not.toHaveBeenCalled();
+  });
+
   it('gives a used slot back when its pip is tapped', async () => {
     const d = data();
     d.slotState = { ...d.slotState, used: [2, 0, 0, 0, 0, 0, 0, 0, 0] };

@@ -49,6 +49,10 @@ function multiclassInfo(raw: unknown): ClassInfo['multiclass'] {
       min: num(rec(a).min),
     })),
     proficiencies: arr(m.proficiencies).filter((p): p is string => typeof p === 'string'),
+    proficiencyChoices: arr(m.proficiencyChoices).map((c) => ({
+      choose: num(rec(c).choose, 1),
+      from: arr(rec(c).from).filter((p): p is string => typeof p === 'string'),
+    })),
   };
 }
 

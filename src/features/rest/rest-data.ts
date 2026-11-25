@@ -3,6 +3,7 @@ import { getClasses, getClassLevels } from '@/db/srd/repos/classes';
 import type { SrdDb } from '@/db/srd/repos/common';
 import type { CharacterAggregate } from '@/db/user/repos/characters';
 import { ABILITY_KEYS, type AbilityKey } from '@/domain/enums';
+import type { GrantedFeature } from '@/features/sheet/homebrew-items';
 import type { CharacterSnapshot, DerivedSheet } from '@/rules/character/types';
 import type { RestState } from '@/rules/rest';
 import {
@@ -22,7 +23,13 @@ export interface RestData {
 
 export function loadRestData(
   db: SrdDb,
-  input: { aggregate: CharacterAggregate; snapshot: CharacterSnapshot; sheet: DerivedSheet },
+  input: {
+    aggregate: CharacterAggregate;
+    snapshot: CharacterSnapshot;
+    sheet: DerivedSheet;
+    /** Homebrew features the character has; those with a limited resource add one to track. */
+    homebrewFeatures?: readonly GrantedFeature[];
+  },
 ): RestData {
   const { aggregate, snapshot, sheet } = input;
   const infos = new Map(
@@ -35,7 +42,7 @@ export function loadRestData(
     ABILITY_KEYS.map((a) => [a, sheet.abilities[a].modifier]),
   ) as Record<AbilityKey, number>;
 
-  const defs = defaultResources(
+  const classDefs = defaultResources(
     snapshot.classes.map((c) => ({
       classIndex: c.classIndex,
       level: c.level,
@@ -45,6 +52,22 @@ export function loadRestData(
     })),
     mods,
   );
+  const defs: ResourceDef[] = [
+    ...classDefs,
+    ...(input.homebrewFeatures ?? []).flatMap((f) =>
+      f.data.resource
+        ? [
+            {
+              key: `hb:${f.id}`,
+              name: f.data.resource.name,
+              max: f.data.resource.max,
+              resetOn: f.data.resource.resetOn,
+              classIndex: 'homebrew',
+            },
+          ]
+        : [],
+    ),
+  ];
   const resources = resolveResources(
     defs,
     aggregate.resources.map((r) => ({

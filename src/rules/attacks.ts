@@ -16,6 +16,8 @@ export interface WeaponInfo {
 
 export interface DerivedAttack {
   name: string;
+  /** Set by the sheet when worn armor without proficiency gives disadvantage on this attack. */
+  disadvantage?: boolean;
   itemIndex: string | null;
   ability: AbilityKey;
   proficient: boolean;

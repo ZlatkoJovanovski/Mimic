@@ -80,6 +80,8 @@ export interface ClassInfo {
     choose: number;
     abilities: { ability: string; min: number }[];
     proficiencies: string[];
+    /** Skills to pick from when taking a first level in the class. */
+    proficiencyChoices?: { choose: number; from: string[] }[];
   };
 }
 
@@ -156,10 +158,15 @@ export const emptyLookups = (): RulesLookups => ({
 export interface DerivedAbility {
   score: Derived;
   modifier: number;
+  /** A plain ability check: the modifier plus manual bonuses for this ability's checks. */
+  check: Derived;
+  /** Disadvantage on this ability's checks (armor without proficiency, for Strength and Dexterity). */
+  disadvantage?: boolean;
 }
 
 export interface DerivedSave extends Derived {
   proficient: boolean;
+  disadvantage?: boolean;
 }
 
 export interface DerivedSkill extends Derived {
@@ -176,6 +183,10 @@ export interface ArmorPenalties {
   notProficient: string[];
   /** Worn armor that gives disadvantage on Stealth checks. */
   stealthDisadvantage: boolean;
+  /** Without proficiency, Strength and Dexterity checks, saves and attacks have disadvantage. */
+  disadvantage: boolean;
+  /** Without proficiency the character cannot cast spells. */
+  spellcastingBlocked: boolean;
 }
 
 export interface DerivedSpellcasting {

@@ -24,6 +24,7 @@ export interface ItemForm {
   armorDex: boolean;
   armorMax: string;
   armorStr: string;
+  armorStealth: boolean;
   weaponOn: boolean;
   weaponCategory: 'Simple' | 'Martial';
   melee: boolean;
@@ -112,6 +113,7 @@ export function emptyForm(kind: HomebrewKind): HomebrewForm {
         armorDex: true,
         armorMax: '',
         armorStr: '',
+        armorStealth: false,
         weaponOn: false,
         weaponCategory: 'Simple',
         melee: true,
@@ -218,6 +220,7 @@ export function formToInput(f: HomebrewForm): HomebrewInput {
                 dexBonus: f.armorCategory === 'Shield' ? false : f.armorDex,
                 maxBonus: numOrNull(f.armorMax),
                 strMinimum: num(f.armorStr) ?? 0,
+                stealthDisadvantage: f.armorStealth,
               }
             : null,
           weapon: f.weaponOn
@@ -321,6 +324,7 @@ export function formFromEntry(e: HomebrewEntry): HomebrewForm {
         armorDex: d.armor?.dexBonus ?? true,
         armorMax: str(d.armor?.maxBonus),
         armorStr: d.armor && d.armor.strMinimum > 0 ? String(d.armor.strMinimum) : '',
+        armorStealth: d.armor?.stealthDisadvantage ?? false,
         weaponOn: d.weapon !== null,
         weaponCategory: d.weapon?.category ?? base.weaponCategory,
         melee: d.weapon?.melee ?? true,

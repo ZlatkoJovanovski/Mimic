@@ -178,6 +178,18 @@ describe('breakdowns and details', () => {
     expect(sheet.abilities.dex.score.value).toBeLessThanOrEqual(20);
   });
 
+  it('ability checks are the modifier plus manual bonuses for that ability', () => {
+    const base = load('fighter-1-human').snapshot;
+    const plain = deriveCharacter(base, loadRulesLookups(db, base));
+    expect(plain.abilities.str.check.value).toBe(plain.abilities.str.modifier);
+    const boosted: CharacterSnapshot = {
+      ...base,
+      modifiers: [{ target: 'check:str', op: 'add', value: 2, label: 'Gauntlets' }],
+    };
+    const sheet = deriveCharacter(boosted, loadRulesLookups(db, boosted));
+    expect(sheet.abilities.str.check.value).toBe(plain.abilities.str.modifier + 2);
+  });
+
   describe('armor penalties', () => {
     const wearing = (name: string, itemIndex: string, snapshot: CharacterSnapshot) => ({
       ...snapshot,
@@ -189,7 +201,23 @@ describe('breakdowns and details', () => {
 
     it('flags armor the character is not proficient with', () => {
       const monk = wearing('Leather Armor', 'leather-armor', load('monk-5-human').snapshot);
-      expect(sheetOf(monk).armorPenalties.notProficient).toEqual(['Leather Armor']);
+      const sheet = sheetOf(monk);
+      expect(sheet.armorPenalties.notProficient).toEqual(['Leather Armor']);
+      expect(sheet.armorPenalties.spellcastingBlocked).toBe(true);
+    });
+
+    it('gives disadvantage on Strength and Dexterity rolls, but not others, without proficiency', () => {
+      const sheet = sheetOf(
+        wearing('Leather Armor', 'leather-armor', load('monk-5-human').snapshot),
+      );
+      expect(sheet.skills.athletics!.disadvantage).toBe(true);
+      expect(sheet.skills.acrobatics!.disadvantage).toBe(true);
+      expect(sheet.skills.arcana!.disadvantage).toBeUndefined();
+      expect(sheet.saves.dex.disadvantage).toBe(true);
+      expect(sheet.saves.wis.disadvantage).toBeUndefined();
+      expect(sheet.abilities.str.disadvantage).toBe(true);
+      expect(sheet.abilities.con.disadvantage).toBeUndefined();
+      expect(sheet.attacks.every((a) => a.disadvantage === true)).toBe(true);
     });
 
     it('has no penalty for proficient armor, and Stealth disadvantage comes from the armor', () => {
@@ -203,7 +231,12 @@ describe('breakdowns and details', () => {
 
     it('has no penalty when nothing is worn', () => {
       const sheet = sheetOf(load('monk-5-human').snapshot);
-      expect(sheet.armorPenalties).toEqual({ notProficient: [], stealthDisadvantage: false });
+      expect(sheet.armorPenalties).toEqual({
+        notProficient: [],
+        stealthDisadvantage: false,
+        disadvantage: false,
+        spellcastingBlocked: false,
+      });
     });
   });
 

@@ -25,6 +25,8 @@ interface Props {
   data: SpellcastingData;
   /** Constitution save DC after the latest damage taken while concentrating. */
   concentrationDC: number | null;
+  /** Wearing armor without proficiency: spells cannot be cast. */
+  castingBlocked?: boolean;
   onRollConcentrationSave: () => void;
   onConcentrationEnded: () => void;
 }
@@ -35,6 +37,7 @@ export function SpellsTab({
   characterId,
   data,
   concentrationDC,
+  castingBlocked,
   onRollConcentrationSave,
   onConcentrationEnded,
 }: Props) {
@@ -108,7 +111,7 @@ export function SpellsTab({
 
   const startCast = (s: SpellListEntry) => {
     // A plain cantrip needs no choices.
-    if (s.level === 0 && !s.concentration) {
+    if (s.level === 0 && !s.concentration && !castingBlocked) {
       confirmCast(s, canCast(data.slotState, s).slot, false);
     } else setCasting(s);
   };
@@ -232,6 +235,7 @@ export function SpellsTab({
         state={data.slotState}
         concentrationRef={data.concentrationRef}
         concentrationName={concName}
+        blocked={castingBlocked}
         onClose={() => setCasting(null)}
         onConfirm={(slot, ritual) => casting && confirmCast(casting, slot, ritual)}
       />

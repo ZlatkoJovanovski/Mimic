@@ -21,6 +21,8 @@ interface Props {
   /** The spell reference of the spell currently concentrated on. */
   concentrationRef: string | null;
   concentrationName: string | null;
+  /** Armor without proficiency: nothing can be cast. */
+  blocked?: boolean;
   onClose: () => void;
   onConfirm: (slot: SlotChoice | null, asRitual: boolean) => void;
 }
@@ -34,6 +36,7 @@ export function CastSheet({
   state,
   concentrationRef,
   concentrationName,
+  blocked = false,
   onClose,
   onConfirm,
 }: Props) {
@@ -56,12 +59,17 @@ export function CastSheet({
   return (
     <Sheet visible title={t('spells.castTitle', { name: spell.name })} onClose={onClose}>
       <View style={{ gap: 12 }}>
-        {replaces ? (
+        {blocked ? (
+          <Text tone="danger" accessibilityRole="alert">
+            {t('spells.armorBlocked')}
+          </Text>
+        ) : null}
+        {replaces && !blocked ? (
           <Text tone="danger" accessibilityLiveRegion="polite">
             {t('spells.replaceConcentration', { name: concentrationName ?? '' })}
           </Text>
         ) : null}
-        {slots.length > 0 ? (
+        {blocked ? null : slots.length > 0 ? (
           <>
             <Text variant="label" tone="muted">
               {t('spells.chooseSlot')}
@@ -85,7 +93,7 @@ export function CastSheet({
         ) : (
           <Text tone="danger">{t('spells.noSlots')}</Text>
         )}
-        {spell.ritual ? (
+        {spell.ritual && !blocked ? (
           <Button
             label={t('spells.castRitual')}
             variant="secondary"

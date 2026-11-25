@@ -71,6 +71,25 @@ const info = new Map<string, ClassInfo>([
     },
   ],
   [
+    'rogue',
+    {
+      index: 'rogue',
+      name: 'Rogue',
+      hitDie: 8,
+      savingThrows: ['dex', 'int'],
+      proficiencyIndexes: [],
+      spellcastingAbility: null,
+      multiclass: {
+        choose: 0,
+        abilities: [{ ability: 'dex', min: 12 }],
+        proficiencies: ['light-armor'],
+        proficiencyChoices: [
+          { choose: 1, from: ['skill-stealth', 'skill-acrobatics', 'skill-athletics'] },
+        ],
+      },
+    },
+  ],
+  [
     'wizard',
     {
       index: 'wizard',
@@ -117,6 +136,7 @@ function plansFor(fighterLevel: number) {
   return [
     { classIndex: 'fighter', name: 'Fighter', current: true, plan: make('fighter') },
     { classIndex: 'wizard', name: 'Wizard', current: false, plan: make('wizard') },
+    { classIndex: 'rogue', name: 'Rogue', current: false, plan: make('rogue') },
   ];
 }
 
@@ -124,6 +144,11 @@ const sheetData = {
   sheet: {
     name: 'Brannoc',
     totalLevel: 3,
+    skills: {
+      athletics: { level: 'proficient' },
+      stealth: { level: 'none' },
+      acrobatics: { level: 'none' },
+    },
     abilities: Object.fromEntries(
       Object.entries(scores).map(([k, v]) => [
         k,
@@ -166,6 +191,23 @@ describe('Level up screen', () => {
     expect(screen.getByText('Choose a class to continue.')).toBeTruthy();
   });
 
+  it('a first level in Rogue asks for a skill the character does not have, and needs it picked', async () => {
+    await renderWithTheme(<LevelUp />);
+    await fireEvent.press(screen.getByLabelText(/^Rogue/));
+    expect(screen.getByText(/choose 1 skill proficiency/)).toBeTruthy();
+    // Athletics is already known, so it is not offered.
+    expect(screen.queryByLabelText('Athletics')).toBeNull();
+    expect(screen.getByLabelText('Level up').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText('Choose 1 skill to gain proficiency in.')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Stealth'));
+    expect(screen.getByLabelText('Level up').props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(screen.getByLabelText('Level up'));
+    expect(mockApply).toHaveBeenCalledWith(
+      expect.objectContaining({ classRef: 'srd:rogue', skills: ['skill-stealth'] }),
+      expect.anything(),
+    );
+  });
+
   it('a fighter going from 3 to 4 must choose an Ability Score Improvement', async () => {
     await renderWithTheme(<LevelUp />);
     await fireEvent.press(screen.getByLabelText(/^Fighter \(level 3\)/));
@@ -186,6 +228,7 @@ describe('Level up screen', () => {
         subclassRef: null,
         asi: { str: 2 },
         proficiencies: [],
+        skills: [],
       },
       expect.anything(),
     );

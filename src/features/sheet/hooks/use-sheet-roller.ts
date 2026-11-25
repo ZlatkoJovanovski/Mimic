@@ -16,22 +16,23 @@ export function useSheetRoller(characterId: string) {
   const mode = useDiceTray((s) => s.mode);
   const [message, setMessage] = useState<string | null>(null);
 
-  const run = (label: string, expression: string, withMode: boolean) => {
+  const run = (label: string, expression: string, withMode: boolean, forceDisadvantage = false) => {
+    // Forced disadvantage (armor without proficiency) cancels advantage from the dice tray.
+    const used = !withMode
+      ? 'normal'
+      : forceDisadvantage
+        ? mode === 'adv'
+          ? 'normal'
+          : 'dis'
+        : mode;
     try {
-      const r = performRoll({
-        expression,
-        label,
-        characterId,
-        mode: withMode ? mode : 'normal',
-      });
+      const r = performRoll({ expression, label, characterId, mode: used });
       void client.invalidateQueries({ queryKey: rollKeys.all });
       const crit = critState(r);
       const suffix =
         crit === 'crit' ? ` ${t('dice.crit')}` : crit === 'fumble' ? ` ${t('dice.fumble')}` : '';
       const modeText =
-        withMode && mode !== 'normal'
-          ? ` (${t(mode === 'adv' ? 'dice.advantage' : 'dice.disadvantage')})`
-          : '';
+        used !== 'normal' ? ` (${t(used === 'adv' ? 'dice.advantage' : 'dice.disadvantage')})` : '';
       setMessage(`${label}${modeText}: ${r.total}${suffix}`);
     } catch (e) {
       setMessage(e instanceof ParseError ? e.message : t('dice.failed'));
@@ -42,9 +43,15 @@ export function useSheetRoller(characterId: string) {
     message,
     dismiss: () => setMessage(null),
     /** An ability check or saving throw: d20 plus the bonus. */
-    check: (label: string, bonus: number) => run(label, withBonus('1d20', bonus), true),
+    check: (label: string, bonus: number, disadvantage = false) =>
+      run(label, withBonus('1d20', bonus), true, disadvantage),
     attack: (a: DerivedAttack) =>
-      run(`${a.name} ${t('combat.rollAttack')}`, withBonus('1d20', a.attackBonus.value), true),
+      run(
+        `${a.name} ${t('combat.rollAttack')}`,
+        withBonus('1d20', a.attackBonus.value),
+        true,
+        a.disadvantage === true,
+      ),
     damage: (a: DerivedAttack, crit: boolean) =>
       run(
         `${a.name} ${t(crit ? 'combat.rollCrit' : 'combat.rollDamage')}`,

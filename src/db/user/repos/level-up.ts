@@ -21,6 +21,8 @@ export interface LevelUpApply {
   asi?: AsiChoice | { feat: string } | null;
   /** Proficiencies gained by taking a first level in a new class (slugs such as "light-armor"). */
   proficiencies?: string[];
+  /** Skills chosen for a first level in a new class (slugs such as "skill-stealth"). */
+  skills?: string[];
 }
 
 const kindOf = (slug: string): 'armor' | 'weapon' | 'tool' =>
@@ -91,6 +93,32 @@ export function applyLevelUp(db: UserDb, characterId: string, input: LevelUpAppl
       tx.insert(characterChoices)
         .values({ id: newId(), characterId, key, value: input.asi, ...stamp() })
         .run();
+    }
+
+    if (!row && input.skills?.length) {
+      const haveSkills = new Set(
+        tx
+          .select()
+          .from(characterProficiencies)
+          .where(eq(characterProficiencies.characterId, characterId))
+          .all()
+          .filter((p) => p.kind === 'skill')
+          .map((p) => p.ref.replace(/^skill-/, '')),
+      );
+      for (const slug of input.skills) {
+        if (haveSkills.has(slug.replace(/^skill-/, ''))) continue;
+        tx.insert(characterProficiencies)
+          .values({
+            id: newId(),
+            characterId,
+            kind: 'skill',
+            ref: slug,
+            level: 'proficient',
+            source: 'class',
+            ...stamp(),
+          })
+          .run();
+      }
     }
 
     if (!row && input.proficiencies?.length) {

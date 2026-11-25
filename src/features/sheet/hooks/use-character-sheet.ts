@@ -9,7 +9,7 @@ import type { CharacterSnapshot, DerivedSheet } from '@/rules/character/types';
 import { perf } from '@/lib/perf';
 import { useSettings } from '@/stores/settings';
 
-import { applyHomebrewItems, loadHomebrewItems } from '../homebrew-items';
+import { applyHomebrew, type GrantedFeature } from '../homebrew-items';
 import { loadRulesLookups } from '../rules-lookups';
 import { snapshotFromAggregate } from '../snapshot';
 
@@ -22,6 +22,8 @@ export interface SheetData {
   classLine: string;
   /** Subclass names, in class order. */
   subclassNames: string[];
+  /** Homebrew features given to this character. */
+  homebrewFeatures: GrantedFeature[];
 }
 
 /**
@@ -39,7 +41,7 @@ export function useCharacterSheet(id: string) {
       if (!aggregate) return null;
       const base = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
       const lookups = loadRulesLookups(getSrdDb(), base);
-      const snapshot = applyHomebrewItems(base, lookups, loadHomebrewItems(getUserDb(), base));
+      const { snapshot, features: homebrewFeatures } = applyHomebrew(getUserDb(), base, lookups);
       const sheet = deriveCharacter(snapshot, lookups);
       const data: SheetData = {
         aggregate,
@@ -50,6 +52,7 @@ export function useCharacterSheet(id: string) {
           .map((c) => `${lookups.classes.get(c.classIndex)?.name ?? c.classIndex} ${c.level}`)
           .join(' / '),
         subclassNames: snapshot.classes.flatMap((c) => (c.subclassIndex ? [c.subclassIndex] : [])),
+        homebrewFeatures,
       };
       perf.record('sheet: load and derive', (globalThis.performance?.now?.() ?? Date.now()) - t0);
       return data;

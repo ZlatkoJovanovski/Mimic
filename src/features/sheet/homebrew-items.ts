@@ -5,7 +5,8 @@
  */
 import type { UserDb } from '@/db/user/repos/common';
 import { getHomebrew } from '@/db/user/repos/homebrew';
-import type { ItemData } from '@/domain/homebrew';
+import { grantedFeatureIds } from '@/db/user/repos/granted-features';
+import type { FeatureData, ItemData } from '@/domain/homebrew';
 import type { CharacterSnapshot, EquipmentInfo, RulesLookups } from '@/rules/character/types';
 import type { Modifier } from '@/rules/modifiers';
 
@@ -97,4 +98,52 @@ export function applyHomebrewItems(
     return { ...i, name: i.name === i.itemIndex ? item.name : i.name };
   });
   return { ...snapshot, inventory, modifiers: [...snapshot.modifiers, ...modifiers] };
+}
+
+/** A homebrew feature a character has been given: its text, bonuses and optional limited resource. */
+export interface GrantedFeature {
+  id: string;
+  name: string;
+  data: FeatureData;
+}
+
+/** Load the homebrew features granted to the snapshot's character. Deleted ones are left out. */
+export function loadGrantedFeatures(db: UserDb, snapshot: CharacterSnapshot): GrantedFeature[] {
+  const out: GrantedFeature[] = [];
+  for (const id of grantedFeatureIds(snapshot.choices)) {
+    const entry = getHomebrew(db, id);
+    if (entry && entry.kind === 'feature') out.push({ id, name: entry.name, data: entry.data });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Add the modifiers of granted features to the snapshot. */
+export function applyGrantedFeatures(
+  snapshot: CharacterSnapshot,
+  features: readonly GrantedFeature[],
+): CharacterSnapshot {
+  if (features.length === 0) return snapshot;
+  const modifiers: Modifier[] = features.flatMap((f) =>
+    f.data.modifiers.map((m) => ({
+      target: m.target,
+      op: m.op,
+      value: m.value,
+      label: m.label || f.name,
+      note: m.note,
+      appliesTo: m.appliesTo,
+      active: true,
+    })),
+  );
+  return { ...snapshot, modifiers: [...snapshot.modifiers, ...modifiers] };
+}
+
+/** Everything homebrew that changes a character's numbers: carried items and granted features. */
+export function applyHomebrew(
+  db: UserDb,
+  base: CharacterSnapshot,
+  lookups: RulesLookups,
+): { snapshot: CharacterSnapshot; features: GrantedFeature[] } {
+  const withItems = applyHomebrewItems(base, lookups, loadHomebrewItems(db, base));
+  const features = loadGrantedFeatures(db, base);
+  return { snapshot: applyGrantedFeatures(withItems, features), features };
 }

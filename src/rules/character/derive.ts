@@ -64,6 +64,8 @@ function armorPenaltiesFor(equipped: EquipmentInfo[], proficient: Set<string>): 
   return {
     notProficient,
     stealthDisadvantage: worn.some((e) => e.armor!.stealthDisadvantage === true),
+    disadvantage: notProficient.length > 0,
+    spellcastingBlocked: notProficient.length > 0,
   };
 }
 
@@ -191,7 +193,8 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     const subtotal = entries.reduce((sum, e) => sum + e.value, 0);
     if (subtotal > cap) entries.push({ label: `Capped at ${cap}`, value: cap - subtotal });
     const score = applyModifiers(derived(entries), modifiersFor(s.modifiers, `ability:${a}`));
-    abilities[a] = { score, modifier: abilityModifier(score.value) };
+    const modifier = abilityModifier(score.value);
+    abilities[a] = { score, modifier, check: derived([{ label: 'Modifier', value: modifier }]) };
   }
   const mod = (a: AbilityKey) => abilities[a].modifier;
   const mods = Object.fromEntries(ABILITY_KEYS.map((a) => [a, mod(a)])) as Abilities;
@@ -255,6 +258,21 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     else if (p.kind === 'instrument') fixed.instruments.add(p.ref);
   }
 
+  // --- What the worn armor costs ---
+  const armorPenalties = armorPenaltiesFor(equipped, fixed.armor);
+  const physical = (a: AbilityKey) => a === 'str' || a === 'dex';
+  const armorHampers = (a: AbilityKey) => armorPenalties.disadvantage && physical(a);
+
+  // Plain ability checks: the modifier plus manual bonuses, with the armor disadvantage flag.
+  for (const a of ABILITY_KEYS) {
+    const ab = abilities[a];
+    ab.check = applyModifiers(
+      derived([{ label: `${ABILITY_NAMES[a]} modifier`, value: ab.modifier }]),
+      manual(`check:${a}`),
+    );
+    if (armorHampers(a)) ab.disadvantage = true;
+  }
+
   // --- Saving throws: only the FIRST class grants proficiency (multiclassing rule) ---
   const saves = {} as Record<AbilityKey, DerivedSave>;
   for (const a of ABILITY_KEYS) {
@@ -265,11 +283,8 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
       ...manual(`save:${a}`),
       ...manual('save:all'),
     ]);
-    saves[a] = { ...result, proficient };
+    saves[a] = { ...result, proficient, ...(armorHampers(a) ? { disadvantage: true } : {}) };
   }
-
-  // --- What the worn armor costs ---
-  const armorPenalties = armorPenaltiesFor(equipped, fixed.armor);
 
   // --- Skills ---
   const skills: Record<string, DerivedSkill> = {};
@@ -293,7 +308,9 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
       ability,
       level,
       passive: passiveScore(result.value),
-      ...(skill === 'stealth' && armorPenalties.stealthDisadvantage ? { disadvantage: true } : {}),
+      ...((skill === 'stealth' && armorPenalties.stealthDisadvantage) || armorHampers(ability)
+        ? { disadvantage: true }
+        : {}),
     };
   }
 
@@ -410,6 +427,7 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     }),
   );
   attacks.push(unarmedStrike(mod('str'), pb, attackMods));
+  for (const a of attacks) if (armorHampers(a.ability)) a.disadvantage = true;
 
   // --- Spellcasting (one entry per spellcasting class) ---
   const spellcasting: DerivedSpellcasting[] = [];

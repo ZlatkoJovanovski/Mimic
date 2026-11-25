@@ -137,7 +137,11 @@
     "confirm": "Level up",
     "button": "Level up",
     "hpGain_one": "You gain {{count}} hit point (Constitution {{con}}).",
-    "hpGain_other": "You gain {{count}} hit points (Constitution {{con}})."
+    "hpGain_other": "You gain {{count}} hit points (Constitution {{con}}).",
+    "pickSkills_one": "Choose {{count}} skill to gain proficiency in.",
+    "pickSkills_other": "Choose {{count}} skills to gain proficiency in.",
+    "skillChoice_one": "Taking a first level in this class: choose {{count}} skill proficiency.",
+    "skillChoice_other": "Taking a first level in this class: choose {{count}} skill proficiencies."
   },
   "edit": {
     "title": "Edit character",
@@ -159,7 +163,9 @@
     "instruments": "Instruments",
     "languages": "Languages",
     "proficiencies": "Proficiencies",
-    "manageModifiers": "Manage modifiers"
+    "manageModifiers": "Manage modifiers",
+    "homebrew": "Homebrew features",
+    "manageHomebrew": "Give homebrew features"
   },
   "modifiers": {
     "title": "Modifiers",
@@ -458,7 +464,8 @@
     "castUsing": "Cast {{name}} using a level {{level}} slot.",
     "castFree": "Cast {{name}}.",
     "limitReached_one": "You can prepare at most {{count}} spell. Unprepare one first.",
-    "limitReached_other": "You can prepare at most {{count}} spells. Unprepare one first."
+    "limitReached_other": "You can prepare at most {{count}} spells. Unprepare one first.",
+    "armorBlocked": "You cannot cast spells while wearing armor you are not proficient with."
   },
   "inventory": {
     "coins": "Coins",
@@ -671,7 +678,8 @@
     "actionDesc": "Action {{n}}: description",
     "addAction": "Add an action",
     "removeAction": "Remove action",
-    "removeActionN": "Remove action {{n}}"
+    "removeActionN": "Remove action {{n}}",
+    "stealthDisadvantage": "Disadvantage on Stealth checks"
   },
   "backup": {
     "intro": "Your characters, notes and homebrew live only on this device. Export a backup file now and then and keep it somewhere safe.",
@@ -803,5 +811,15 @@
     "savingThrowProficient": "{{name}} saving throw {{value}}, proficient",
     "skill": "{{name}} {{value}}",
     "skillLevel": "{{name}} {{value}}, {{level}}"
+  },
+  "homebrewFeatures": {
+    "title": "Homebrew features",
+    "intro": "Features you made in More > Homebrew. A feature you give this character adds its bonuses to the sheet and its uses to the rest screen.",
+    "emptyTitle": "No homebrew features yet",
+    "emptyMessage": "Create one in More > Homebrew, then come back here.",
+    "give": "Give",
+    "remove": "Remove",
+    "giveFor": "Give {{name}} to this character",
+    "removeFor": "Remove {{name}} from this character"
   }
 }

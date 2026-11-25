@@ -138,6 +138,7 @@ export function HomebrewEditor({ initial, existing, saving, error, onSave, onDel
               ? null
               : text(t('homebrew.maxDex'), 'armorMax', { filter: digits })}
             {text(t('homebrew.strMin'), 'armorStr', { filter: digits })}
+            {flag(t('homebrew.stealthDisadvantage'), 'armorStealth')}
           </>
         ) : null}
 

@@ -6,7 +6,7 @@ import { getAggregates, listCharacters } from '@/db/user/repos/characters';
 import { perf } from '@/lib/perf';
 import { useScreenFocused } from '@/lib/use-focused';
 import { useSettings } from '@/stores/settings';
-import { applyHomebrewItems, loadHomebrewItems } from '@/features/sheet/homebrew-items';
+import { applyHomebrew } from '@/features/sheet/homebrew-items';
 import { loadRulesLookups } from '@/features/sheet/rules-lookups';
 import { snapshotFromAggregate } from '@/features/sheet/snapshot';
 import { deriveCharacter } from '@/rules/character/derive';
@@ -51,7 +51,7 @@ export function useCharacterCards() {
           if (!aggregate) return [];
           const base = snapshotFromAggregate(aggregate, { encumbranceVariant, coinWeight });
           const lookups = loadRulesLookups(getSrdDb(), base);
-          const snapshot = applyHomebrewItems(base, lookups, loadHomebrewItems(getUserDb(), base));
+          const { snapshot } = applyHomebrew(getUserDb(), base, lookups);
           const sheet = deriveCharacter(snapshot, lookups);
           const raceName = snapshot.raceIndex
             ? (lookups.races.get(snapshot.raceIndex)?.name ?? '')

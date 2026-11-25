@@ -22,7 +22,7 @@ import { useT } from '@/i18n';
 import { useSettings } from '@/stores/settings';
 import { refLabel } from '@/lib/ref-label';
 import { levelHpGain, validateAsi } from '@/rules/level-up';
-import { abilityName } from '@/i18n/names';
+import { abilityName, skillName } from '@/i18n/names';
 
 export default function LevelUp() {
   const t = useT();
@@ -41,6 +41,7 @@ export default function LevelUp() {
   const [subclass, setSubclass] = useState<string | null>(null);
   const [asiMode, setAsiMode] = useState<AsiMode>('one');
   const [picks, setPicks] = useState<AbilityKey[]>([]);
+  const [skillPicks, setSkillPicks] = useState<string[]>([]);
 
   const chosen = plans.data?.find((p) => p.classIndex === classIndex);
   const plan = chosen?.plan;
@@ -64,11 +65,28 @@ export default function LevelUp() {
   const asiChoice = asiFromPicks(asiMode, picks);
   const asiError = plan?.asi ? validateAsi(scores, asiChoice) : null;
 
+  // A first level in Bard, Ranger or Rogue lets the character pick a skill they do not have yet.
+  const skillChoice = plan?.skillChoices[0];
+  const skillOptions = (skillChoice?.from ?? []).filter(
+    (s) => (sheet.skills[s.replace(/^skill-/, '')]?.level ?? 'none') === 'none',
+  );
+  const skillsNeeded = skillChoice ? Math.min(skillChoice.choose, skillOptions.length) : 0;
+  const toggleSkill = (s: string) =>
+    setSkillPicks((prev) =>
+      prev.includes(s)
+        ? prev.filter((p) => p !== s)
+        : prev.length < (skillChoice?.choose ?? 0)
+          ? [...prev, s]
+          : prev,
+    );
+
   let blocked: string | null = null;
   if (!plan) blocked = t('levelUp.pickClass');
   else if (plan.blockedReasons.length > 0) blocked = plan.blockedReasons[0]!;
   else if (plan.subclass.required && !subclass) blocked = t('creation.pickSubclass');
   else if (asiError) blocked = asiError;
+  else if (skillPicks.length < skillsNeeded)
+    blocked = t('levelUp.pickSkills', { count: skillsNeeded });
 
   const confirm = () => {
     if (!plan || !chosen || blocked) return;
@@ -81,6 +99,7 @@ export default function LevelUp() {
         subclassRef: plan.subclass.required ? `srd:${subclass}` : null,
         asi: plan.asi ? asiChoice : null,
         proficiencies: plan.proficienciesGained,
+        skills: skillPicks,
       },
       { onSuccess: () => router.back() },
     );
@@ -110,6 +129,7 @@ export default function LevelUp() {
               disabled={c.plan.blockedReasons.length > 0}
               onPress={() => {
                 setClassIndex(c.classIndex);
+                setSkillPicks([]);
                 setSubclass(null);
                 setPicks([]);
                 setHpMode(defaultMode);
@@ -210,6 +230,24 @@ export default function LevelUp() {
                       label={`${abilityName(a)} ${scores[a]}`}
                       selected={picks.includes(a)}
                       onPress={() => setPicks(toggleAsiPick(asiMode, picks, a))}
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {skillOptions.length > 0 && skillChoice ? (
+              <View style={{ gap: 8 }}>
+                <Text variant="label" tone="muted">
+                  {t('levelUp.skillChoice', { count: skillsNeeded })}
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {skillOptions.map((s) => (
+                    <Chip
+                      key={s}
+                      label={skillName(s.replace(/^skill-/, ''))}
+                      selected={skillPicks.includes(s)}
+                      onPress={() => toggleSkill(s)}
                     />
                   ))}
                 </View>

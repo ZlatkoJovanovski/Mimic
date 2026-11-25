@@ -93,18 +93,13 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 
 ## Known rules gaps
 
-Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency, multiclass spell slots, multiclass prerequisites and proficiencies (applied on level-up), armor proficiency and Stealth penalties, hit point roll limits, Primal Champion, and the ten golden characters.
+Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency, multiclass spell slots, multiclass prerequisites and proficiencies (applied on level-up), armor proficiency and Stealth penalties, hit point roll limits, Primal Champion, plain ability checks (with manual bonuses), armor without proficiency (disadvantage on Strength and Dexterity rolls, no spellcasting), homebrew features given to a character (bonuses, text and a tracked resource), multiclass skill choices at level-up, and the ten golden characters.
 
-Still open (small):
-
-1. Plain ability checks as a separate derived value. The modifier is shown, and manual `check:<ability>` modifiers apply to skills and initiative, but not to an ability's own check.
-2. Armor without proficiency is flagged on the sheet, but the app does not stop spells being cast and does not roll with disadvantage automatically.
-3. Homebrew features cannot be granted to a character (homebrew items already change the numbers).
-4. A homebrew armor's "Stealth disadvantage" can be stored but has no checkbox in the editor yet.
-5. Multiclass skill choices (Bard, Ranger, Rogue) are not offered at level-up; add them on the Skills screen.
+Nothing in the rules review is still open. Possible future refinements: automatic disadvantage on initiative rolls (initiative has no roll button yet), and feats as a choice at ability score improvements.
 
 ## Change log
 
 - 2026-11-25: removed the Combat tab (encounter tracker screens, hooks, Maestro flow). The character sheet keeps its own Combat tab.
 - 2026-11-25: deleted the encounter tracker code, its tables (migration 0002) and its backup entries. Older backup files that contain encounters still import (unknown tables are ignored).
 - 2026-11-25: armor penalties (proficiency, Stealth), hit point roll limits and Primal Champion added to the rules.
+- 2026-11-25: finished the remaining rules items: ability checks, enforced armor penalties, homebrew features granted to characters (stored as character choices, no migration), Stealth checkbox for homebrew armor, skill choices on a first level in Bard, Ranger or Rogue (library version 3).

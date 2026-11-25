@@ -65,6 +65,8 @@ export interface LevelUpPlan {
   asi: boolean;
   /** Armor, weapon and tool proficiencies gained when taking a first level in a new class. */
   proficienciesGained: string[];
+  /** Skills to choose when taking a first level in a new class (Bard, Ranger, Rogue). */
+  skillChoices: { choose: number; from: string[] }[];
   /** Feature indexes gained at this level. */
   features: string[];
   cantripsGained: number;
@@ -134,6 +136,7 @@ export function planLevelUp(i: LevelUpInput): LevelUpPlan {
     },
     asi: isAsiLevel(i.classIndex, newClassLevel),
     proficienciesGained: isNewClass ? (info?.multiclass?.proficiencies ?? []) : [],
+    skillChoices: isNewClass ? (info?.multiclass?.proficiencyChoices ?? []) : [],
     features: next?.featureIndexes ?? [],
     cantripsGained: Math.max(0, (next?.cantripsKnown ?? 0) - (prevSlots?.cantripsKnown ?? 0)),
     spellsGained: Math.max(0, (next?.spellsKnown ?? 0) - (prevSlots?.spellsKnown ?? 0)),

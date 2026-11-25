@@ -145,7 +145,15 @@ export function ArmorNotice({ sheet }: { sheet: DerivedSheet }) {
 }
 
 /** Six ability cards: modifier large, score small. */
-export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }) {
+export function AbilityGrid({
+  sheet,
+  open,
+  onRoll,
+}: {
+  sheet: DerivedSheet;
+  open: Open;
+  onRoll?: (label: string, bonus: number, disadvantage?: boolean) => void;
+}) {
   const styles = useStyles(makeStyles);
   const t = useT();
   return (
@@ -167,6 +175,20 @@ export function AbilityGrid({ sheet, open }: { sheet: DerivedSheet; open: Open }
                 value: ab.score,
               })
             }
+            onLongPress={
+              onRoll
+                ? () => onRoll(abilityName(a), ab.check.value, ab.disadvantage === true)
+                : undefined
+            }
+            accessibilityActions={
+              onRoll
+                ? [{ name: 'roll', label: t('dice.rollCheck', { name: abilityName(a) }) }]
+                : undefined
+            }
+            onAccessibilityAction={(e) => {
+              if (e.nativeEvent.actionName === 'roll' && onRoll)
+                onRoll(abilityName(a), ab.check.value, ab.disadvantage === true);
+            }}
             style={({ pressed }) => [styles.ability, pressed && styles.pressed]}
           >
             {/* Three cards per row: cap the growth so the numbers stay inside the cards. */}
@@ -221,7 +243,7 @@ export function SavesList({
 }: {
   sheet: DerivedSheet;
   open: Open;
-  onRoll?: (label: string, bonus: number) => void;
+  onRoll?: (label: string, bonus: number, disadvantage?: boolean) => void;
 }) {
   const styles = useStyles(makeStyles);
   const t = useT();
@@ -250,7 +272,12 @@ export function SavesList({
               <Text style={styles.rowName}>{abilityName(a)}</Text>
               <Text>{formatModifier(s.value)}</Text>
             </Pressable>
-            {onRoll ? <RollButton label={name} onPress={() => onRoll(name, s.value)} /> : null}
+            {onRoll ? (
+              <RollButton
+                label={name}
+                onPress={() => onRoll(name, s.value, s.disadvantage === true)}
+              />
+            ) : null}
           </View>
         );
       })}
@@ -266,7 +293,7 @@ export function SkillsList({
 }: {
   sheet: DerivedSheet;
   open: Open;
-  onRoll?: (label: string, bonus: number) => void;
+  onRoll?: (label: string, bonus: number, disadvantage?: boolean) => void;
 }) {
   const styles = useStyles(makeStyles);
   const t = useT();
@@ -307,7 +334,10 @@ export function SkillsList({
               <Text>{formatModifier(s.value)}</Text>
             </Pressable>
             {onRoll ? (
-              <RollButton label={skillName(key)} onPress={() => onRoll(skillName(key), s.value)} />
+              <RollButton
+                label={skillName(key)}
+                onPress={() => onRoll(skillName(key), s.value, s.disadvantage === true)}
+              />
             ) : null}
           </View>
         ))}

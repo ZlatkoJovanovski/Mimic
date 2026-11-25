@@ -116,6 +116,29 @@ describe('applyLevelUp', () => {
     expect(derive(t, id).proficiencies.armor).toContain('light-armor');
   });
 
+  it('adds the skill chosen on a first level in a new class, and skips one already known', () => {
+    const { t, id } = fighter();
+    applyLevelUp(t.db, id, {
+      classRef: 'srd:rogue',
+      hitDie: 8,
+      hpDie: 5,
+      hpGain: 7,
+      skills: ['skill-stealth'],
+    });
+    expect(derive(t, id).skills.stealth!.level).toBe('proficient');
+
+    // A second level in the class does not add skills again.
+    applyLevelUp(t.db, id, {
+      classRef: 'srd:rogue',
+      hitDie: 8,
+      hpDie: 5,
+      hpGain: 7,
+      skills: ['skill-persuasion'],
+    });
+    const skillRows = getAggregate(t.db, id)!.proficiencies.filter((p) => p.kind === 'skill');
+    expect(skillRows.map((p) => p.ref)).not.toContain('skill-persuasion');
+  });
+
   it('replaces an earlier choice for the same level instead of duplicating it', () => {
     const { t, id } = fighter();
     t.sqlite.prepare('update character_classes set level = 3 where character_id = ?').run(id);

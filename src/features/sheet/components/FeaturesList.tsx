@@ -72,9 +72,12 @@ export function FeaturesList({
   traits,
   features,
   applied,
+  homebrew = [],
 }: {
   traits: FeatureItem[];
   features: FeatureItem[];
+  /** Features the user made and gave to this character. */
+  homebrew?: FeatureItem[];
   /** Indexes whose effect is already included in the sheet numbers. */
   applied: string[];
 }) {
@@ -89,6 +92,14 @@ export function FeaturesList({
           <SectionHeader>{t('features.traits')}</SectionHeader>
           {traits.map((i) => (
             <FeatureRow key={i.index} item={i} applied={applied.includes(i.index)} />
+          ))}
+        </View>
+      ) : null}
+      {homebrew.length > 0 ? (
+        <View>
+          <SectionHeader>{t('features.homebrew')}</SectionHeader>
+          {homebrew.map((i) => (
+            <FeatureRow key={i.index} item={i} applied />
           ))}
         </View>
       ) : null}

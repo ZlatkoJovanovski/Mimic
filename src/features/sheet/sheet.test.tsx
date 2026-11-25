@@ -155,6 +155,7 @@ beforeEach(() => {
       aggregate: aggregate(),
       snapshot,
       subclassNames: [],
+      homebrewFeatures: [],
     },
   });
 });
@@ -216,7 +217,7 @@ describe('Character sheet', () => {
     mockParams = { id: 'c1', tab: 'skills' };
     await renderWithTheme(<CharacterSheet />);
     await fireEvent.press(screen.getByLabelText('Roll d20 for Stealth'));
-    expect(mockRoller.check).toHaveBeenCalledWith('Stealth', 6);
+    expect(mockRoller.check).toHaveBeenCalledWith('Stealth', 6, false);
   });
 
   it('shows a message when the character does not exist', async () => {

@@ -70,6 +70,27 @@ describe('ASI levels', () => {
   });
 });
 
+describe('planLevelUp: skills for a new class', () => {
+  const cls = (classIndex: string, level: number) => ({
+    classIndex,
+    subclassIndex: null,
+    level,
+    hpRolls: [],
+  });
+
+  it('offers a skill choice to a character taking a first Rogue level', () => {
+    const p = plan([cls('fighter', 3)], 'rogue');
+    expect(p.skillChoices).toHaveLength(1);
+    expect(p.skillChoices[0]!.choose).toBe(1);
+    expect(p.skillChoices[0]!.from).toEqual(expect.arrayContaining(['skill-stealth']));
+  });
+
+  it('offers none for a class that gives no skill, or when continuing a class', () => {
+    expect(plan([cls('rogue', 3)], 'rogue').skillChoices).toEqual([]);
+    expect(plan([cls('rogue', 3)], 'fighter').skillChoices).toEqual([]);
+  });
+});
+
 describe('planLevelUp: continuing a class', () => {
   it('a fighter going from 3 to 4 gets an Ability Score Improvement', () => {
     const p = plan([fighter(3, 'champion')], 'fighter');

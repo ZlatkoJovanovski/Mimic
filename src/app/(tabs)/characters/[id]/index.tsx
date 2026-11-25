@@ -120,7 +120,7 @@ export default function CharacterSheet() {
             <SheetHeader sheet={sheet} open={setTarget} />
             <ArmorNotice sheet={sheet} />
             <SectionHeader>{t('sheet.abilities')}</SectionHeader>
-            <AbilityGrid sheet={sheet} open={setTarget} />
+            <AbilityGrid sheet={sheet} open={setTarget} onRoll={roller.check} />
             <SectionHeader>{t('sheet.saves')}</SectionHeader>
             <SavesList sheet={sheet} open={setTarget} onRoll={roller.check} />
             <Button
@@ -222,6 +222,18 @@ export default function CharacterSheet() {
               traits={featureDetails.data?.traits ?? []}
               features={featureDetails.data?.features ?? []}
               applied={sheet.appliedEffects}
+              homebrew={data.homebrewFeatures.map((f) => ({
+                index: `hb:${f.id}`,
+                name: f.name,
+                desc: f.data.desc,
+                level: null,
+                classIndex: null,
+              }))}
+            />
+            <Button
+              label={t('features.manageHomebrew')}
+              variant="secondary"
+              onPress={() => router.push(`/characters/${id}/homebrew-features` as Href)}
             />
             <Button
               label={t('features.manageModifiers')}
@@ -235,6 +247,7 @@ export default function CharacterSheet() {
             characterId={id}
             data={spellcasting}
             concentrationDC={concDC}
+            castingBlocked={sheet.armorPenalties.spellcastingBlocked}
             onRollConcentrationSave={rollConcSave}
             onConcentrationEnded={() => setConcDC(null)}
           />
