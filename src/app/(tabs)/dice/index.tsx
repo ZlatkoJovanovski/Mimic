@@ -10,7 +10,10 @@ import { LabeledInput } from '@/features/creation/components/LabeledInput';
 import { HistoryList } from '@/features/dice/components/HistoryList';
 import { RollResult } from '@/features/dice/components/RollResult';
 import { useClearRolls, useRoll, useRollHistory } from '@/features/dice/hooks/use-roll';
+import { useShake } from '@/features/dice/hooks/use-shake';
 import { useT } from '@/i18n';
+import { useScreenFocused } from '@/lib/use-focused';
+import { useSettings } from '@/stores/settings';
 import { ParseError } from '@/rules/dice/types';
 import { useDiceTray, type RollMode } from '@/stores/dice-tray';
 
@@ -32,6 +35,11 @@ export default function DiceScreen() {
     );
   };
 
+  // Shaking the phone rolls what is typed (or a d20 when nothing is) while this tab is shown.
+  const focused = useScreenFocused();
+  const shakeToRoll = useSettings((s) => s.shakeToRoll);
+  useShake(() => run(expression.trim() === '' ? '1d20' : expression, true), focused && shakeToRoll);
+
   return (
     <Screen>
       <SegmentedControl<RollMode>
@@ -46,6 +54,11 @@ export default function DiceScreen() {
       <Text variant="label" tone="muted">
         {t('dice.modeHint')}
       </Text>
+      {shakeToRoll ? (
+        <Text variant="label" tone="muted">
+          {t('dice.shakeHint')}
+        </Text>
+      ) : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {QUICK_DICE.map((n) => (

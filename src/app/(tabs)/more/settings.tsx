@@ -130,6 +130,18 @@ export default function Settings() {
           onPress={() => s.setDiceHaptics(!s.diceHaptics)}
         />
         <Chip
+          label={s.diceAnimation ? t('settings.diceAnimationOn') : t('settings.diceAnimationOff')}
+          accessibilityLabel={t('settings.diceAnimation')}
+          selected={s.diceAnimation}
+          onPress={() => s.setDiceAnimation(!s.diceAnimation)}
+        />
+        <Chip
+          label={s.shakeToRoll ? t('settings.shakeOn') : t('settings.shakeOff')}
+          accessibilityLabel={t('settings.shake')}
+          selected={s.shakeToRoll}
+          onPress={() => s.setShakeToRoll(!s.shakeToRoll)}
+        />
+        <Chip
           label={s.uiHaptics ? t('settings.uiHapticsOn') : t('settings.uiHapticsOff')}
           accessibilityLabel={t('settings.uiHaptics')}
           selected={s.uiHaptics}

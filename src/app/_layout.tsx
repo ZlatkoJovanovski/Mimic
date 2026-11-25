@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import '@/i18n';
 import { DatabaseGate } from '@/db/DatabaseGate';
+import { DiceStage } from '@/features/dice/components/DiceStage';
 import { installIdGenerator } from '@/lib/install-id-generator';
 import { queryClient } from '@/lib/query-client';
 import { ThemeProvider } from '@/theme/ThemeProvider';
@@ -45,6 +46,7 @@ export default function RootLayout() {
         <DatabaseGate>
           <QueryClientProvider client={queryClient}>
             <ThemedStack />
+            <DiceStage />
           </QueryClientProvider>
         </DatabaseGate>
       </ThemeProvider>

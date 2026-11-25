@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import * as Haptics from 'expo-haptics';
 
+import { useDiceStage } from '@/stores/dice-stage';
 import { settingsDefaults, useSettings } from '@/stores/settings';
 import { createTestUserDb } from '@/test/db';
 
@@ -35,6 +36,24 @@ beforeEach(() => {
   useSettings.setState({ ...settingsDefaults });
 });
 
+describe('dice on screen', () => {
+  it('puts the roll on the dice stage, with its label', () => {
+    useDiceStage.setState({ roll: null });
+    const r = performRoll({ expression: '2d6', label: 'Damage' });
+    const shown = useDiceStage.getState().roll;
+    expect(shown?.total).toBe(r.total);
+    expect(shown?.label).toBe('Damage');
+    expect(shown?.dice).toHaveLength(2);
+  });
+
+  it('leaves the stage empty when the animation is off', () => {
+    useDiceStage.setState({ roll: null });
+    useSettings.getState().setDiceAnimation(false);
+    performRoll({ expression: '1d20' });
+    expect(useDiceStage.getState().roll).toBeNull();
+  });
+});
+
 describe('dice vibration setting', () => {
   it('vibrates on a roll when it is on', () => {
     performRoll({ expression: '1d20' });
@@ -43,9 +62,14 @@ describe('dice vibration setting', () => {
 
   it('is silent when it is off, but still rolls and saves', () => {
     useSettings.getState().setDiceHaptics(false);
+    const before = (
+      mockDb.sqlite.prepare('select count(*) as n from roll_history').get() as { n: number }
+    ).n;
     const r = performRoll({ expression: '2d6+1' });
     expect(Haptics.impactAsync).not.toHaveBeenCalled();
     expect(r.total).toBeGreaterThanOrEqual(3);
-    expect(mockDb.sqlite.prepare('select count(*) as n from roll_history').get()).toEqual({ n: 2 });
+    expect(mockDb.sqlite.prepare('select count(*) as n from roll_history').get()).toEqual({
+      n: before + 1,
+    });
   });
 });

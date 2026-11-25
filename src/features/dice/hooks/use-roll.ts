@@ -5,6 +5,7 @@ import { getUserDb } from '@/db/user/client';
 import { addRoll, clearRolls, listRolls } from '@/db/user/repos/rolls';
 import { rollDice } from '@/rules/dice/roll';
 import type { RollResult } from '@/rules/dice/types';
+import { useDiceStage } from '@/stores/dice-stage';
 import { useDiceTray, type RollMode } from '@/stores/dice-tray';
 import { useSettings } from '@/stores/settings';
 
@@ -31,6 +32,7 @@ export function performRoll(req: RollRequest): RollResult {
   const result = rollDice(withMode(req.expression, req.mode), cryptoRng);
   addRoll(getUserDb(), { result, label: req.label, characterId: req.characterId });
   useDiceTray.getState().setLast({ label: req.label ?? '', result });
+  if (useSettings.getState().diceAnimation) useDiceStage.getState().show(result, req.label);
   if (useSettings.getState().diceHaptics) {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }

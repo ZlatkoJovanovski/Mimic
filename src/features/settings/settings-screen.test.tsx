@@ -36,6 +36,14 @@ beforeEach(() => {
 });
 
 describe('Settings screen', () => {
+  it('switches the dice animation and shake to roll', async () => {
+    await renderWithTheme(<Settings />);
+    expect(useSettings.getState()).toMatchObject({ diceAnimation: true, shakeToRoll: true });
+    await act(async () => fireEvent.press(screen.getByLabelText('Dice animation')));
+    await act(async () => fireEvent.press(screen.getByLabelText('Shake to roll')));
+    expect(useSettings.getState()).toMatchObject({ diceAnimation: false, shakeToRoll: false });
+  });
+
   it('changes the colour scheme', async () => {
     await renderWithTheme(<Settings />);
     expect(useSettings.getState().palette).toBe('crimson');

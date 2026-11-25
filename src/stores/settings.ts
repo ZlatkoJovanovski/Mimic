@@ -20,6 +20,10 @@ export interface SettingsState {
   hpMethod: HpMethod;
   /** A light vibration when dice are rolled. */
   diceHaptics: boolean;
+  /** Show the dice on screen and let them tumble when a roll is made. */
+  diceAnimation: boolean;
+  /** Shaking the phone on the Dice screen rolls the current expression. */
+  shakeToRoll: boolean;
   /** Small vibrations for buttons such as slots, turns and casting. */
   uiHaptics: boolean;
   /** Save a backup file once a day in the background. */
@@ -34,6 +38,8 @@ export interface SettingsState {
   setHpMethod: (value: HpMethod) => void;
   setDiceHaptics: (value: boolean) => void;
   setUiHaptics: (value: boolean) => void;
+  setDiceAnimation: (value: boolean) => void;
+  setShakeToRoll: (value: boolean) => void;
   setAutoBackup: (value: boolean) => void;
   setLastAutoBackupAt: (value: number | null) => void;
 }
@@ -47,6 +53,8 @@ export const settingsDefaults = {
   hpMethod: 'average',
   diceHaptics: true,
   uiHaptics: true,
+  diceAnimation: true,
+  shakeToRoll: true,
   autoBackup: true,
   lastAutoBackupAt: null,
 } as const;
@@ -72,6 +80,8 @@ export const useSettings = create<SettingsState>()(
       setHpMethod: (hpMethod) => set({ hpMethod }),
       setDiceHaptics: (diceHaptics) => set({ diceHaptics }),
       setUiHaptics: (uiHaptics) => set({ uiHaptics }),
+      setDiceAnimation: (diceAnimation) => set({ diceAnimation }),
+      setShakeToRoll: (shakeToRoll) => set({ shakeToRoll }),
       setAutoBackup: (autoBackup) => set({ autoBackup }),
       setLastAutoBackupAt: (lastAutoBackupAt) => set({ lastAutoBackupAt }),
     }),
@@ -88,6 +98,8 @@ export const useSettings = create<SettingsState>()(
         hpMethod: s.hpMethod,
         diceHaptics: s.diceHaptics,
         uiHaptics: s.uiHaptics,
+        diceAnimation: s.diceAnimation,
+        shakeToRoll: s.shakeToRoll,
         autoBackup: s.autoBackup,
         lastAutoBackupAt: s.lastAutoBackupAt,
       }),

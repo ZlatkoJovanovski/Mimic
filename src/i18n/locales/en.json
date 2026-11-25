@@ -420,7 +420,10 @@
     "crit": "Natural 20!",
     "fumble": "Natural 1",
     "failed": "Could not roll.",
-    "rollCheck": "Roll d20 for {{name}}"
+    "rollCheck": "Roll d20 for {{name}}",
+    "stageClose": "Rolled {{result}}. Tap to close.",
+    "stageMore": "{{count}} more dice not shown",
+    "shakeHint": "Shake your phone to roll the expression above."
   },
   "spells": {
     "slots": "Spell slots",
@@ -770,7 +773,13 @@
       "arcane": "Arcane",
       "forest": "Forest",
       "ocean": "Ocean"
-    }
+    },
+    "diceAnimation": "Dice animation",
+    "diceAnimationOn": "Rolling dice on screen: on",
+    "diceAnimationOff": "Rolling dice on screen: off",
+    "shake": "Shake to roll",
+    "shakeOn": "Shake to roll: on",
+    "shakeOff": "Shake to roll: off"
   },
   "abilities": {
     "str": "Strength",
