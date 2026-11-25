@@ -9,7 +9,7 @@ import { settingsDefaults, useSettings } from '@/stores/settings';
 import { renderWithTheme } from '@/test/render';
 
 import { stageFromResult } from '../stage';
-import { DiceStage, LINGER_MS, TUMBLE_MS } from './DiceStage';
+import { DiceStage, TUMBLE_MS } from './DiceStage';
 
 jest.mock('expo-sqlite/kv-store', () => {
   const mem = new Map<string, string>();
@@ -90,14 +90,19 @@ describe('DiceStage', () => {
     await renderWithTheme(<DiceStage />);
     await act(async () => useDiceStage.getState().show(roll('1d8')));
     await fireEvent.press(screen.getByTestId('dice-stage'));
+    await act(async () => jest.advanceTimersByTime(200));
+    await act(async () => jest.advanceTimersByTime(49));
+    expect(useDiceStage.getState().roll).not.toBeNull();
+    await act(async () => jest.advanceTimersByTime(1));
     expect(useDiceStage.getState().roll).toBeNull();
   });
 
-  it('closes by itself after the result has been shown for a while', async () => {
+  it('stays on screen until it is tapped', async () => {
     await renderWithTheme(<DiceStage />);
     await act(async () => useDiceStage.getState().show(roll('1d8')));
-    await act(async () => jest.advanceTimersByTime(TUMBLE_MS + LINGER_MS + 500));
-    expect(useDiceStage.getState().roll).toBeNull();
+    await act(async () => jest.advanceTimersByTime(TUMBLE_MS + 5000));
+    expect(useDiceStage.getState().roll).not.toBeNull();
+    expect(screen.getByTestId('dice-stage')).toBeTruthy();
   });
 
   it('stays hidden when the animation is switched off', async () => {
