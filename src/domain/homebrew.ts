@@ -49,6 +49,7 @@ const armorSchema = z.object({
   dexBonus: z.boolean().default(true),
   maxBonus: z.number().int().min(0).max(10).nullable().default(null),
   strMinimum: z.number().int().min(0).max(30).default(0),
+  stealthDisadvantage: z.boolean().default(false),
 });
 
 const weaponSchema = z.object({

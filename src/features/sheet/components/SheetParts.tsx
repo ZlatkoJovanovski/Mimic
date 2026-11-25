@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import { ABILITY_KEYS } from '@/domain/enums';
 import { formatModifier } from '@/features/compendium/format';
@@ -123,6 +124,23 @@ export function SheetHeader({ sheet, open }: { sheet: DerivedSheet; open: Open }
         }
       />
     </View>
+  );
+}
+
+/** Warnings about what the character wears: no proficiency, or armor that hampers Stealth. */
+export function ArmorNotice({ sheet }: { sheet: DerivedSheet }) {
+  const t = useT();
+  const { notProficient, stealthDisadvantage } = sheet.armorPenalties;
+  if (notProficient.length === 0 && !stealthDisadvantage) return null;
+  return (
+    <Card>
+      {notProficient.length > 0 ? (
+        <Text tone="danger" accessibilityRole="alert">
+          {t('sheet.armor.notProficient', { names: notProficient.join(', ') })}
+        </Text>
+      ) : null}
+      {stealthDisadvantage ? <Text tone="muted">{t('sheet.armor.stealth')}</Text> : null}
+    </Card>
   );
 }
 
@@ -280,6 +298,11 @@ export function SkillsList({
                 <Text variant="label" tone="muted">
                   {s.ability.toUpperCase()} · {t('sheet.passive', { value: s.passive })}
                 </Text>
+                {s.disadvantage ? (
+                  <Text variant="label" tone="danger">
+                    {t('sheet.armor.disadvantage')}
+                  </Text>
+                ) : null}
               </View>
               <Text>{formatModifier(s.value)}</Text>
             </Pressable>

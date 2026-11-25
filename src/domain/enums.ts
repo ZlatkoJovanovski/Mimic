@@ -15,8 +15,6 @@ export const MODIFIER_OPS = ['add', 'set', 'min'] as const;
 export const SLOT_KINDS = ['standard', 'pact'] as const;
 export const RESET_ON = ['short', 'long', 'dawn', 'manual'] as const;
 export const HOMEBREW_KINDS = ['item', 'spell', 'feature', 'monster', 'condition'] as const;
-export const ENCOUNTER_STATUS = ['setup', 'active', 'ended'] as const;
-export const COMBATANT_KINDS = ['character', 'monster', 'custom'] as const;
 
 export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 export const ABILITY_KEYS: readonly AbilityKey[] = ['str', 'dex', 'con', 'int', 'wis', 'cha'];

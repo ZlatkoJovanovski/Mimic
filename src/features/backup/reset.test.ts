@@ -3,7 +3,6 @@ import { setIdGenerator } from '@/domain/ids';
 import { createCampaign } from '@/db/user/repos/campaigns';
 import { createCharacter, getAggregate } from '@/db/user/repos/characters';
 import { setClock } from '@/db/user/repos/common';
-import { addCombatants, createEncounter } from '@/db/user/repos/encounters';
 import { createHomebrew } from '@/db/user/repos/homebrew';
 import { addItem } from '@/db/user/repos/inventory';
 import { createNote, searchNotes } from '@/db/user/repos/notes';
@@ -43,8 +42,6 @@ describe('resetUserData', () => {
     addItem(t.db, c, { customName: 'Rope' });
     createNote(t.db, { characterId: c, title: 'Plan', body: 'Rob the vault' });
     createHomebrew(t.db, { kind: 'condition', name: 'Dazzled', data: { desc: 'Cannot see.' } });
-    const enc = createEncounter(t.db, { name: 'Ambush' });
-    addCombatants(t.db, enc, [{ kind: 'custom', name: 'Trap', hpMax: 5, ac: 10 }]);
     addRoll(t.db, { result: rollDice('1d20', seededRng(1)) });
     expect(countRows(buildBackup(t.db))).toBeGreaterThan(5);
     expect(searchNotes(t.db, 'vault')).toHaveLength(1);

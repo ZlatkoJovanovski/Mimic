@@ -47,9 +47,7 @@ export function maxHp(i: MaxHpInput): Derived {
       totalLevel += 1;
       const isCharacterFirstLevel = index === 0 && lvl === 1;
       const rollIndex = index === 0 ? lvl - 2 : lvl - 1;
-      const die = isCharacterFirstLevel
-        ? c.hitDie
-        : (c.rolls?.[rollIndex] ?? averageHpPerLevel(c.hitDie));
+      const die = isCharacterFirstLevel ? c.hitDie : clampRoll(c.rolls?.[rollIndex], c.hitDie);
       dice += die;
       gained += hpGain(c.hitDie, i.conMod, isCharacterFirstLevel ? c.hitDie : die);
     }
@@ -70,6 +68,12 @@ export function maxHp(i: MaxHpInput): Derived {
   ];
   const result = derived(entries);
   return result.value < 1 ? { value: 1, breakdown: result.breakdown } : result;
+}
+
+/** A recorded hit point roll can only be 1 to the size of the die; a missing one counts as the average. */
+export function clampRoll(roll: number | undefined, hitDie: number): number {
+  if (roll === undefined) return averageHpPerLevel(hitDie);
+  return Math.min(hitDie, Math.max(1, Math.floor(roll)));
 }
 
 /** Hit dice available to spend on rests: one die per level, grouped by die size. */

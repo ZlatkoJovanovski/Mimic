@@ -33,6 +33,7 @@ function equipmentInfo(row: ReturnType<typeof getManyEquipment>[number]): Equipm
           dexBonus: a.dexBonus === true,
           maxBonus: numOrNull(a.maxBonus),
           strMinimum: num(a.strMinimum),
+          stealthDisadvantage: a.stealthDisadvantage === true,
         }
       : null,
     weapon: weaponInfo(row),

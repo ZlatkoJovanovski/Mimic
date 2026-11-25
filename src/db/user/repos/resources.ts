@@ -109,7 +109,6 @@ export function applyRest(
       .values({
         id: newId(),
         characterId,
-        encounterId: null,
         type: kind === 'short' ? 'short_rest' : 'long_rest',
         payload: { healed: plan.healed, changes: plan.changes },
         ...stamp(),

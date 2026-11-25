@@ -48,6 +48,7 @@ function toEquipment(index: string, item: HomebrewItem): EquipmentInfo {
           dexBonus: data.armor.dexBonus,
           maxBonus: data.armor.maxBonus,
           strMinimum: data.armor.strMinimum,
+          stealthDisadvantage: data.armor.stealthDisadvantage,
         }
       : null,
     weapon: data.weapon

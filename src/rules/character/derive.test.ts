@@ -163,6 +163,50 @@ describe('breakdowns and details', () => {
     expect(deriveCharacter(armored, loadRulesLookups(db, armored)).speed.value).toBe(30);
   });
 
+  it('Primal Champion adds 4 to Strength and Constitution and raises their cap to 24', () => {
+    const base = load('barbarian-3-half-orc').snapshot;
+    const champion: CharacterSnapshot = {
+      ...base,
+      abilities: { ...base.abilities, str: 18, con: 18 },
+      classes: [{ ...base.classes[0]!, level: 20 }],
+    };
+    const sheet = deriveCharacter(champion, loadRulesLookups(db, champion));
+    expect(sheet.features).toContain('primal-champion');
+    // 18 base + 2 racial (half-orc Str) + 4 = 24 (capped); Con 18 + 1 + 4 = 23.
+    expect(sheet.abilities.str.score.value).toBe(24);
+    expect(sheet.abilities.con.score.value).toBe(23);
+    expect(sheet.abilities.dex.score.value).toBeLessThanOrEqual(20);
+  });
+
+  describe('armor penalties', () => {
+    const wearing = (name: string, itemIndex: string, snapshot: CharacterSnapshot) => ({
+      ...snapshot,
+      inventory: [
+        { itemIndex, name, quantity: 1, weightEach: null, equipped: true, attuned: false },
+      ],
+    });
+    const sheetOf = (s: CharacterSnapshot) => deriveCharacter(s, loadRulesLookups(db, s));
+
+    it('flags armor the character is not proficient with', () => {
+      const monk = wearing('Leather Armor', 'leather-armor', load('monk-5-human').snapshot);
+      expect(sheetOf(monk).armorPenalties.notProficient).toEqual(['Leather Armor']);
+    });
+
+    it('has no penalty for proficient armor, and Stealth disadvantage comes from the armor', () => {
+      const fighter = wearing('Chain Mail', 'chain-mail', load('fighter-1-human').snapshot);
+      const sheet = sheetOf(fighter);
+      expect(sheet.armorPenalties.notProficient).toEqual([]);
+      expect(sheet.armorPenalties.stealthDisadvantage).toBe(true);
+      expect(sheet.skills.stealth!.disadvantage).toBe(true);
+      expect(sheet.skills.athletics!.disadvantage).toBeUndefined();
+    });
+
+    it('has no penalty when nothing is worn', () => {
+      const sheet = sheetOf(load('monk-5-human').snapshot);
+      expect(sheet.armorPenalties).toEqual({ notProficient: [], stealthDisadvantage: false });
+    });
+  });
+
   it('lists proficiencies from the first class, traits and choices', () => {
     const { snapshot } = load('fighter-1-human');
     const p = deriveCharacter(snapshot, loadRulesLookups(db, snapshot)).proficiencies;

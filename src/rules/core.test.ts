@@ -1,7 +1,7 @@
 import { armorClass, type ArmorInfo } from './armor-class';
 import { canAfford, emptyPurse, exchange, formatPurse, fromCp, pay, toCp } from './currency';
 import { carriedWeight, coinCount, encumbrance } from './encumbrance';
-import { averageHpPerLevel, hitDicePool, hpGain, maxHp } from './hp';
+import { averageHpPerLevel, clampRoll, hitDicePool, hpGain, maxHp } from './hp';
 import {
   canDecrease,
   canIncrease,
@@ -532,5 +532,15 @@ describe('experience points', () => {
     expect(xpProgress(150)).toEqual({ level: 1, toNext: 150, fraction: 0.5 });
     expect(xpProgress(300)).toMatchObject({ level: 2, toNext: 600 });
     expect(xpProgress(400_000)).toEqual({ level: 20, toNext: null, fraction: 1 });
+  });
+});
+
+describe('recorded hit point rolls', () => {
+  it('stay between 1 and the size of the die', () => {
+    expect(clampRoll(undefined, 8)).toBe(averageHpPerLevel(8));
+    expect(clampRoll(0, 8)).toBe(1);
+    expect(clampRoll(-3, 8)).toBe(1);
+    expect(clampRoll(12, 8)).toBe(8);
+    expect(clampRoll(5, 8)).toBe(5);
   });
 });

@@ -166,6 +166,16 @@ export interface DerivedSkill extends Derived {
   ability: AbilityKey;
   level: ProficiencyLevel;
   passive: number;
+  /** Disadvantage on this skill's checks (heavy armor and Stealth, for example). */
+  disadvantage?: boolean;
+}
+
+/** Consequences of what the character wears. */
+export interface ArmorPenalties {
+  /** Names of worn armor or shields the character is not proficient with. */
+  notProficient: string[];
+  /** Worn armor that gives disadvantage on Stealth checks. */
+  stealthDisadvantage: boolean;
 }
 
 export interface DerivedSpellcasting {
@@ -185,6 +195,7 @@ export interface DerivedSheet {
   initiative: Derived;
   passivePerception: number;
   armorClass: Derived;
+  armorPenalties: ArmorPenalties;
   speed: Derived;
   hp: { max: Derived; current: number; temp: number };
   hitDice: { die: number; count: number }[];

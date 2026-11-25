@@ -149,7 +149,6 @@ export default function Backup() {
                 characters: count(file, 'characters'),
                 notes: count(file, 'notes'),
                 homebrew: count(file, 'homebrew'),
-                encounters: count(file, 'encounters'),
               })}
             </Text>
             <Text variant="label" tone="muted">

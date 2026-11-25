@@ -8,7 +8,7 @@ import { BACKUP_TABLES } from './tables';
 
 /**
  * Delete everything the user made: characters and all that belongs to them, notes, homebrew,
- * encounters, history. One transaction, so it either all goes or nothing does. The search indexes
+ * history. One transaction, so it either all goes or nothing does. The search indexes
  * follow through their triggers.
  */
 export function resetUserData(db: UserDb): void {

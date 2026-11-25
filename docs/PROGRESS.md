@@ -91,16 +91,20 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [ ] P6.5 Store listing
 - [ ] P6.6 Closed test
 
-## Known rules gaps (from the independent rules review)
+## Known rules gaps
 
-Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency and the ten golden characters. Open items, ranked:
+Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency, multiclass spell slots, multiclass prerequisites and proficiencies (applied on level-up), armor proficiency and Stealth penalties, hit point roll limits, Primal Champion, and the ten golden characters.
 
-1. Proficiencies gained when multiclassing (armor, weapons, tools, one skill for some classes). Saving throws stay first-class only. Plan: with level-up (P3.12).
-2. Multiclass spell slots: done (src/rules/spells, Spells tab). Ten hand-checked golden characters cover single-class, multiclass, Pact Magic and half-casters.
-3. Armor penalties: no proficiency with worn armor (disadvantage, no spellcasting) and stealth disadvantage. Plan: P3.10.
-4. Multiclass prerequisites (13 in the relevant abilities). Plan: P3.12.
-5. Plain ability checks as derived values; validation of rolled HP dice (1 to die size); ability score cap exceptions (Primal Champion).
+Still open (small):
+
+1. Plain ability checks as a separate derived value. The modifier is shown, and manual `check:<ability>` modifiers apply to skills and initiative, but not to an ability's own check.
+2. Armor without proficiency is flagged on the sheet, but the app does not stop spells being cast and does not roll with disadvantage automatically.
+3. Homebrew features cannot be granted to a character (homebrew items already change the numbers).
+4. A homebrew armor's "Stealth disadvantage" can be stored but has no checkbox in the editor yet.
+5. Multiclass skill choices (Bard, Ranger, Rogue) are not offered at level-up; add them on the Skills screen.
 
 ## Change log
 
-- 2026-11-25: removed the Combat tab (encounter tracker screens, hooks, Maestro flow). The database tables, repo (`encounters.ts`), rules (`rules/combat.ts`) and backup support stay, so existing data and backups still work. The character sheet keeps its own Combat tab.
+- 2026-11-25: removed the Combat tab (encounter tracker screens, hooks, Maestro flow). The character sheet keeps its own Combat tab.
+- 2026-11-25: deleted the encounter tracker code, its tables (migration 0002) and its backup entries. Older backup files that contain encounters still import (unknown tables are ignored).
+- 2026-11-25: armor penalties (proficiency, Stealth), hit point roll limits and Primal Champion added to the rules.

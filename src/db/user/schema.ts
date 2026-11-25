@@ -1,5 +1,5 @@
 /**
- * User database (mimic.db): characters, inventory, notes, encounters, homebrew.
+ * User database (mimic.db): characters, inventory, notes, homebrew.
  * Every table has `id` (uuid text), `created_at`, `updated_at` (epoch ms), except the two
  * composite-key tables (spell_slot_usage, character_conditions).
  * Content is referenced by ContentRef strings ("srd:<index>" or "hb:<id>"); see src/domain/content-ref.ts.
@@ -18,8 +18,6 @@ import {
 
 import {
   ABILITY_METHODS,
-  COMBATANT_KINDS,
-  ENCOUNTER_STATUS,
   HOMEBREW_KINDS,
   MODIFIER_OPS,
   PROFICIENCY_KINDS,
@@ -267,42 +265,6 @@ export const notes = sqliteTable(
   ],
 );
 
-export const encounters = sqliteTable(
-  'encounters',
-  {
-    ...common(),
-    campaignId: text('campaign_id').references(() => campaigns.id, { onDelete: 'set null' }),
-    name: text('name').notNull(),
-    round: integer('round').notNull().default(1),
-    turnIndex: integer('turn_index').notNull().default(0),
-    status: text('status', { enum: ENCOUNTER_STATUS }).notNull().default('setup'),
-  },
-  (t) => [index('encounters_campaign_idx').on(t.campaignId)],
-);
-
-export const combatants = sqliteTable(
-  'combatants',
-  {
-    ...common(),
-    encounterId: text('encounter_id')
-      .notNull()
-      .references(() => encounters.id, { onDelete: 'cascade' }),
-    kind: text('kind', { enum: COMBATANT_KINDS }).notNull(),
-    ref: text('ref'),
-    name: text('name').notNull(),
-    initiative: real('initiative'),
-    initBonus: integer('init_bonus').notNull().default(0),
-    hpCurrent: integer('hp_current').notNull().default(0),
-    hpMax: integer('hp_max').notNull().default(0),
-    hpTemp: integer('hp_temp').notNull().default(0),
-    ac: integer('ac').notNull().default(10),
-    conditions: json<string[]>('conditions').notNull().default([]),
-    hidden: integer('hidden').notNull().default(0),
-    sort: integer('sort').notNull().default(0),
-  },
-  (t) => [index('combatants_encounter_idx').on(t.encounterId)],
-);
-
 /** Capped to the latest 500 rows by the repository on insert. */
 export const rollHistory = sqliteTable(
   'roll_history',
@@ -323,12 +285,8 @@ export const activityLog = sqliteTable(
   {
     ...common(),
     characterId: text('character_id').references(() => characters.id, { onDelete: 'set null' }),
-    encounterId: text('encounter_id').references(() => encounters.id, { onDelete: 'set null' }),
     type: text('type').notNull(),
     payload: json<Record<string, unknown>>('payload').notNull(),
   },
-  (t) => [
-    index('activity_log_character_idx').on(t.characterId),
-    index('activity_log_encounter_idx').on(t.encounterId),
-  ],
+  (t) => [index('activity_log_character_idx').on(t.characterId)],
 );

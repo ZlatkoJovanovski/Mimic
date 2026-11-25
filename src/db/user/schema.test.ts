@@ -39,8 +39,6 @@ describe('user schema', () => {
       'inventory_items',
       'homebrew',
       'notes',
-      'encounters',
-      'combatants',
       'roll_history',
       'activity_log',
       'notes_fts',

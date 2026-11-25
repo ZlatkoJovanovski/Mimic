@@ -15,6 +15,7 @@ import { BreakdownSheet, type BreakdownTarget } from '@/features/sheet/component
 import {
   AbilityGrid,
   SavesList,
+  ArmorNotice,
   SheetHeader,
   SkillsList,
 } from '@/features/sheet/components/SheetParts';
@@ -117,6 +118,7 @@ export default function CharacterSheet() {
         {tab === 'overview' ? (
           <>
             <SheetHeader sheet={sheet} open={setTarget} />
+            <ArmorNotice sheet={sheet} />
             <SectionHeader>{t('sheet.abilities')}</SectionHeader>
             <AbilityGrid sheet={sheet} open={setTarget} />
             <SectionHeader>{t('sheet.saves')}</SectionHeader>

@@ -37,7 +37,5 @@ export const BACKUP_TABLES: readonly BackupTable[] = [
   { name: 'inventory_items', table: s.inventoryItems, keys: ['id'] },
   { name: 'homebrew', table: s.homebrew, keys: ['id'] },
   { name: 'notes', table: s.notes, keys: ['id'] },
-  { name: 'encounters', table: s.encounters, keys: ['id'] },
-  { name: 'combatants', table: s.combatants, keys: ['id'] },
   { name: 'activity_log', table: s.activityLog, keys: ['id'] },
 ];

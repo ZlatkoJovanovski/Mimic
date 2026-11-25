@@ -8,6 +8,8 @@ export interface ArmorInfo {
   dexBonus: boolean;
   /** Cap on the Dexterity bonus (2 for medium armor), or null for no cap. */
   maxBonus: number | null;
+  /** Wearing it gives disadvantage on Dexterity (Stealth) checks. */
+  stealthDisadvantage?: boolean;
 }
 
 export type UnarmoredFormula = 'barbarian' | 'monk' | 'draconic';

@@ -44,7 +44,6 @@ const file = (scope: 'full' | 'characters' = 'full'): BackupFile => ({
     characters: [{}, {}, {}],
     notes: [{}, {}],
     homebrew: [{}],
-    encounters: [],
   },
 });
 
@@ -99,7 +98,7 @@ describe('Backup screen', () => {
     await renderWithTheme(<Backup />);
     await fireEvent.press(screen.getByLabelText('Choose a file'));
     await act(async () => mockChoose.mock.calls[0]![1].onSuccess(file()));
-    expect(screen.getByText(/Characters: 3, notes: 2, homebrew: 1, encounters: 0/)).toBeTruthy();
+    expect(screen.getByText(/Characters: 3, notes: 2, homebrew: 1/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Merge into this device'));
     expect(mockRestore).toHaveBeenCalledWith({ file: file(), mode: 'merge' }, expect.anything());
     await act(async () =>

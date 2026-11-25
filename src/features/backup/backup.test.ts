@@ -8,7 +8,6 @@ import {
   updateCharacter,
 } from '@/db/user/repos/characters';
 import { setClock } from '@/db/user/repos/common';
-import { addCombatants, createEncounter, startEncounter } from '@/db/user/repos/encounters';
 import { createHomebrew } from '@/db/user/repos/homebrew';
 import { addItem } from '@/db/user/repos/inventory';
 import { createNote, searchNotes, softDeleteNote } from '@/db/user/repos/notes';
@@ -94,13 +93,7 @@ function populate(db: TestUserDb) {
     tags: ['loot'],
     sessionDate: '2026-03-14',
   });
-  const enc = createEncounter(db.db, { name: 'Ambush', campaignId: campaign });
-  addCombatants(db.db, enc, [
-    { kind: 'character', ref: c1, name: 'Aelindra', initiative: 15, hpMax: 18, ac: 13 },
-    { kind: 'monster', ref: 'srd:goblin', name: 'Goblin', initiative: 12, hpMax: 7, ac: 15 },
-  ]);
-  startEncounter(db.db, enc);
-  return { campaign, c1, c2, hb, hbSpell, bag, note, enc };
+  return { campaign, c1, c2, hb, hbSpell, bag, note };
 }
 
 /** Every backed-up table, rows sorted by their key, for comparing two databases. */
@@ -121,7 +114,7 @@ describe('round trip', () => {
   it('export, wipe, import restores everything identically', () => {
     populate(a);
     const before = dump(a);
-    expect(countRows(buildBackup(a.db))).toBeGreaterThan(20);
+    expect(countRows(buildBackup(a.db))).toBeGreaterThan(15);
 
     const text = serializeBackup(buildBackup(a.db));
     const summary = importBackup(b.db, parseBackup(text), 'replace');
@@ -256,6 +249,18 @@ describe('merge', () => {
   });
 });
 
+describe('backups from older versions', () => {
+  it('still import when they contain the removed encounter tables', () => {
+    const { c1 } = populate(a);
+    const file = buildBackup(a.db, { now: 0 });
+    file.tables.encounters = [{ id: 'old', name: 'Ambush', round: 1 }];
+    file.tables.combatants = [{ id: 'old-c', encounterId: 'old', name: 'Goblin' }];
+    for (const row of file.tables.activity_log ?? []) row.encounterId = 'old';
+    importBackup(b.db, parseBackup(serializeBackup(file)), 'merge');
+    expect(getAggregate(b.db, c1)!.character.name).toBe('Aelindra');
+  });
+});
+
 describe('character export', () => {
   it('holds only the chosen characters with what they use', () => {
     const { c1, hb, hbSpell } = populate(a);
@@ -264,12 +269,9 @@ describe('character export', () => {
     expect(file.tables.characters!.map((c) => c.name)).toEqual(['Aelindra']);
     expect(file.tables.characters![0]!.campaignId).toBeNull();
     expect(file.tables.campaigns).toEqual([]);
-    expect(file.tables.encounters).toEqual([]);
-    expect(file.tables.combatants).toEqual([]);
     expect(file.tables.homebrew!.map((h) => h.id).sort()).toEqual([hb, hbSpell].sort());
     expect(file.tables.notes![0]!.campaignId).toBeNull();
     expect(file.tables.inventory_items).toHaveLength(3);
-    expect(file.tables.activity_log!.every((r) => r.encounterId === null)).toBe(true);
   });
 
   it('merges into a database that has never seen the character', () => {

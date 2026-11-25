@@ -60,7 +60,6 @@ export function buildBackup(
       ) as BackupRow[];
       tables[def.name] = rows.map((r) => {
         if (def.name === 'notes') return { ...r, campaignId: null };
-        if (def.name === 'activity_log') return { ...r, encounterId: null };
         return r;
       });
     }

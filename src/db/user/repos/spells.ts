@@ -111,7 +111,6 @@ export function castSpell(
       .values({
         id: newId(),
         characterId,
-        encounterId: null,
         type: 'cast',
         payload: {
           spell: input.spellRef,

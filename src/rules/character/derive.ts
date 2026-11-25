@@ -16,6 +16,7 @@ import { derived, ABILITY_NAMES, type BreakdownEntry, type ProficiencyLevel } fr
 import { xpProgress } from '../xp';
 import {
   type Abilities,
+  type ArmorPenalties,
   type CharacterSnapshot,
   type DerivedAbility,
   type DerivedSave,
@@ -39,6 +40,31 @@ function collectStrings(v: unknown, out: string[] = []): string[] {
   else if (Array.isArray(v)) v.forEach((x) => collectStrings(x, out));
   else if (v && typeof v === 'object') Object.values(v).forEach((x) => collectStrings(x, out));
   return out;
+}
+
+/** The proficiency indexes that cover a piece of armor ("all-armor" covers everything). */
+const ARMOR_PROFICIENCY: Record<string, string> = {
+  Light: 'light-armor',
+  Medium: 'medium-armor',
+  Heavy: 'heavy-armor',
+  Shield: 'shields',
+};
+
+function armorPenaltiesFor(equipped: EquipmentInfo[], proficient: Set<string>): ArmorPenalties {
+  const worn = equipped.filter(
+    (e) =>
+      e.armor && (ARMOR_CATEGORIES.includes(e.armor.category) || e.armor.category === 'Shield'),
+  );
+  const notProficient = worn
+    .filter((e) => {
+      const need = ARMOR_PROFICIENCY[e.armor!.category];
+      return !proficient.has('all-armor') && (!need || !proficient.has(need));
+    })
+    .map((e) => e.name);
+  return {
+    notProficient,
+    stealthDisadvantage: worn.some((e) => e.armor!.stealthDisadvantage === true),
+  };
 }
 
 function classifyProficiency(index: string): 'save' | 'skill' | 'armor' | 'tool' | 'weapon' {
@@ -158,8 +184,12 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
       { label: 'Racial bonus', value: racial[a] ?? 0 },
       { label: 'Ability Score Improvements', value: asi[a] ?? 0 },
     ];
+    // Primal Champion (Barbarian 20): +4 Strength and Constitution, and their maximum becomes 24.
+    const primalChampion = features.includes('primal-champion') && (a === 'str' || a === 'con');
+    if (primalChampion) entries.push({ label: 'Primal Champion', value: 4 });
+    const cap = primalChampion ? 24 : 20;
     const subtotal = entries.reduce((sum, e) => sum + e.value, 0);
-    if (subtotal > 20) entries.push({ label: 'Capped at 20', value: 20 - subtotal });
+    if (subtotal > cap) entries.push({ label: `Capped at ${cap}`, value: cap - subtotal });
     const score = applyModifiers(derived(entries), modifiersFor(s.modifiers, `ability:${a}`));
     abilities[a] = { score, modifier: abilityModifier(score.value) };
   }
@@ -238,6 +268,9 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     saves[a] = { ...result, proficient };
   }
 
+  // --- What the worn armor costs ---
+  const armorPenalties = armorPenaltiesFor(equipped, fixed.armor);
+
   // --- Skills ---
   const skills: Record<string, DerivedSkill> = {};
   for (const [skill, ability] of Object.entries(SKILL_ABILITY)) {
@@ -255,7 +288,13 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
       ...manual(`skill:${skill}`),
       ...manual(`check:${ability}`),
     ]);
-    skills[skill] = { ...result, ability, level, passive: passiveScore(result.value) };
+    skills[skill] = {
+      ...result,
+      ability,
+      level,
+      passive: passiveScore(result.value),
+      ...(skill === 'stealth' && armorPenalties.stealthDisadvantage ? { disadvantage: true } : {}),
+    };
   }
 
   // --- Initiative: Dexterity check without proficiency (Jack of All Trades and Remarkable Athlete apply) ---
@@ -406,6 +445,7 @@ export function deriveCharacter(s: CharacterSnapshot, lookups: RulesLookups): De
     initiative,
     passivePerception: skills.perception!.passive,
     armorClass: ac,
+    armorPenalties,
     speed,
     hp: { max, current: s.hp.current, temp: s.hp.temp },
     hitDice,
