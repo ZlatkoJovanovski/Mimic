@@ -12,6 +12,5 @@ executionOrder:
     - create-character-quick
     - level-up
     - cast-spell-concentration
-    - combat-round
     - search-compendium
     - backup-roundtrip

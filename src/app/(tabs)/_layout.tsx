@@ -12,10 +12,6 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label hidden>{t('tabs.characters')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="person.fill" md="person" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="combat" accessibilityLabel={t('tabs.combat')}>
-        <NativeTabs.Trigger.Label hidden>{t('tabs.combat')}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="shield.fill" md="swords" />
-      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="dice" accessibilityLabel={t('tabs.dice')}>
         <NativeTabs.Trigger.Label hidden>{t('tabs.dice')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="dice.fill" md="casino" />

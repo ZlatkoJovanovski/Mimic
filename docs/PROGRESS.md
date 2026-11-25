@@ -100,3 +100,7 @@ Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, sav
 3. Armor penalties: no proficiency with worn armor (disadvantage, no spellcasting) and stealth disadvantage. Plan: P3.10.
 4. Multiclass prerequisites (13 in the relevant abilities). Plan: P3.12.
 5. Plain ability checks as derived values; validation of rolled HP dice (1 to die size); ability score cap exceptions (Primal Champion).
+
+## Change log
+
+- 2026-11-25: removed the Combat tab (encounter tracker screens, hooks, Maestro flow). The database tables, repo (`encounters.ts`), rules (`rules/combat.ts`) and backup support stay, so existing data and backups still work. The character sheet keeps its own Combat tab.

@@ -202,12 +202,11 @@ function knownWords(text: string): boolean {
 // --- the checks --------------------------------------------------------------------------------
 
 describe('Maestro flows', () => {
-  it('has the six flows from the plan and a shared create-character subflow', () => {
+  it('has the five flows from the plan and a shared create-character subflow', () => {
     expect(topFlows.sort()).toEqual(
       [
         'backup-roundtrip.yaml',
         'cast-spell-concentration.yaml',
-        'combat-round.yaml',
         'create-character-quick.yaml',
         'level-up.yaml',
         'search-compendium.yaml',

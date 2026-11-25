@@ -11,7 +11,6 @@ const appDir = path.join(__dirname, '..', 'app');
 
 const routes = [
   '/characters',
-  '/combat',
   '/dice',
   '/compendium',
   '/more',

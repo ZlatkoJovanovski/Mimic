@@ -24,7 +24,6 @@ The flows are in `.maestro/`:
 | `create-character-quick`   | Quick build of a human fighter; the card, the sheet and the skills tab show the numbers.                                                                  |
 | `level-up`                 | Fighter 1 to 2 with the average hit points; the list shows level 2.                                                                                       |
 | `cast-spell-concentration` | Wizard adds and prepares Detect Magic, casts it (concentration banner), takes damage and gets the Constitution save prompt with its DC and a roll button. |
-| `combat-round`             | Encounter with three numbered goblins, initiative, start, a full round into round 2, damage to one goblin, end with a summary.                            |
 | `search-compendium`        | Search "Fireball" (spell first) and a monster by part of its name.                                                                                        |
 | `backup-roundtrip`         | Create a character, restart (the app saves a daily copy), delete the character, restore it from the copy with Replace.                                    |
 
@@ -53,7 +52,7 @@ file export and import are checked by hand (`docs/DEVICE-CHECKS.md`).
 maestro test -e APP_ID=<android package> .maestro
 ```
 
-One flow: `maestro test -e APP_ID=<android package> .maestro/combat-round.yaml`.
+One flow: `maestro test -e APP_ID=<android package> .maestro/level-up.yaml`.
 Each flow clears the app's data first, so they do not depend on each other. The acceptance for the
 task is that the whole folder passes twice in a row.
 
