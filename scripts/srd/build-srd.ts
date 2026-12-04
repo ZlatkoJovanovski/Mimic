@@ -14,13 +14,14 @@ import path from 'node:path';
 
 import { normalizeOpen5e, type Open5eDocument } from '../../src/data/open5e-normalize';
 import { normalizeSrd, type RawSrd } from '../../src/data/srd-normalize';
+import { toPassages } from '../../src/data/srd-normalize/passages';
 import { SRD_DB_VERSION, SRD_SOURCES } from '../../src/data/srd-version';
 import * as schema from '../../src/db/srd/schema';
 
 const root = path.resolve(__dirname, '..', '..');
 const outFile = path.join(root, 'assets', 'db', 'srd.db');
-// Plan said 15 MB; raised to 20 MB when Open5e content was added (SQLite compresses well inside the APK).
-const MAX_BYTES = 20 * 1024 * 1024;
+// Plan said 15 MB; raised to 20 MB for Open5e content and to 24 MB for the oracle passage index (SQLite compresses well inside the APK).
+const MAX_BYTES = 24 * 1024 * 1024;
 /** Documents replaced by a newer edition that is also vendored (kept in data/ for provenance only). */
 const SUPERSEDED_DOCS = new Set(['tob']); // Tome of Beasts -> Tome of Beasts 1 (2023 Edition)
 
@@ -161,6 +162,18 @@ function main() {
     );
     for (const s of search) ins.run(s.kind, s.ref, s.name, s.body);
 
+    // 5b. passages for the rules oracle: entries cut into short quotable chunks, with stemming
+    // (grappling and grappled find each other).
+    sqlite.exec(
+      `CREATE VIRTUAL TABLE srd_passages USING fts5(kind UNINDEXED, ref UNINDEXED, source UNINDEXED, part UNINDEXED, name, body, tokenize='porter unicode61 remove_diacritics 2')`,
+    );
+    const insPassage = sqlite.prepare(
+      'INSERT INTO srd_passages (kind, ref, source, part, name, body) VALUES (?, ?, ?, ?, ?, ?)',
+    );
+    const passages = toPassages(search);
+    for (const p of passages) insPassage.run(p.kind, p.ref, p.source, p.part, p.name, p.body);
+    counts.passages = passages.length;
+
     // 6. metadata (no wall-clock values, so the build is reproducible)
     const meta = sqlite.prepare('INSERT INTO srd_meta (key, value) VALUES (?, ?)');
     meta.run('srd_version', String(SRD_DB_VERSION));
@@ -191,6 +204,10 @@ function main() {
     .prepare(`SELECT ref FROM srd_search WHERE srd_search MATCH 'fire*' AND kind = 'spell'`)
     .all() as { ref: string }[];
   if (!hit.some((h) => h.ref === 'fireball')) fail(`FTS5 MATCH 'fire*' did not return fireball`);
+  const grapple = sqlite
+    .prepare(`SELECT ref FROM srd_passages WHERE srd_passages MATCH 'grappling' AND kind = 'condition'`)
+    .all() as { ref: string }[];
+  if (!grapple.some((h) => h.ref === 'grappled')) fail('passage search for grappling did not find grappled');
 
   sqlite.close();
 
@@ -198,7 +215,7 @@ function main() {
   const size = fs.statSync(tmp).size;
   if (size > MAX_BYTES && !process.env.SRD_SKIP_SIZE_CHECK) {
     fs.rmSync(tmp, { force: true });
-    console.error(`srd:build FAILED: ${(size / 1048576).toFixed(1)} MB exceeds the 15 MB limit`);
+    console.error(`srd:build FAILED: ${(size / 1048576).toFixed(1)} MB exceeds the 24 MB limit`);
     process.exit(1);
   }
   fs.mkdirSync(path.dirname(outFile), { recursive: true });

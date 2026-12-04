@@ -2,7 +2,7 @@
  * Bump SRD_DB_VERSION whenever the content or schema of assets/db/srd.db changes.
  * On device, the app re-imports the bundled database when its stored version is lower.
  */
-export const SRD_DB_VERSION = 3;
+export const SRD_DB_VERSION = 4;
 
 /** Provenance of the vendored sources (also in each SOURCE.md under data). Fixed so builds are reproducible. */
 export const SRD_SOURCES = {

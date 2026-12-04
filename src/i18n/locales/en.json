@@ -842,5 +842,44 @@
     "remove": "Remove",
     "giveFor": "Give {{name}} to this character",
     "removeFor": "Remove {{name}} from this character"
+  },
+  "oracle": {
+    "title": "Ask the rules",
+    "entryTitle": "Ask a rules question",
+    "entryHint": "In your own words, typed or spoken",
+    "intro": "Ask about the rules in your own words. You get the matching passages of the rules, quoted word for word, with where they come from. Nothing is made up.",
+    "placeholder": "How does grappling work?",
+    "questionLabel": "Your question",
+    "ask": "Ask",
+    "otherBooks": "Include other books",
+    "tryTitle": "Try asking",
+    "searchedFor": "Searched for: {{notes}}",
+    "answerTitle": "Best match",
+    "partialTitle": "Closest match",
+    "partialNote": "Only part of your question was found. Check that this is what you meant.",
+    "moreTitle": "More from the rules",
+    "open": "Open the full entry",
+    "openFor": "Open the full entry for {{name}}",
+    "resultLabel": "{{name}}, {{kind}}, from {{source}}",
+    "noneTitle": "Nothing found",
+    "noneMessage": "The rules have nothing on that. Try other words, or look at similar entries below.",
+    "suggestionsTitle": "Entries with similar names",
+    "listen": "Ask by voice",
+    "stopListening": "Stop listening",
+    "listening": "Listening…",
+    "voice": {
+      "denied": "The microphone is needed to ask by voice. Allow it in Android settings.",
+      "no-speech": "I did not hear anything. Try again.",
+      "failed": "Could not recognise speech. Try again, or type the question."
+    },
+    "kind": {
+      "rule": "Rules",
+      "condition": "Conditions",
+      "spell": "Spells",
+      "magic-item": "Magic items",
+      "feature": "Class features",
+      "trait": "Racial traits",
+      "feat": "Feats"
+    }
   }
 }

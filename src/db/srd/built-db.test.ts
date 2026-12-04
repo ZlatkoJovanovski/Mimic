@@ -15,7 +15,7 @@ describe('assets/db/srd.db', () => {
   afterAll(() => db.close());
 
   it('stays within the size budget', () => {
-    expect(fs.statSync(file).size).toBeLessThan(20 * 1024 * 1024);
+    expect(fs.statSync(file).size).toBeLessThan(24 * 1024 * 1024);
   });
 
   it('records its version and sources in srd_meta', () => {

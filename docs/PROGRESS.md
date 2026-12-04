@@ -91,6 +91,16 @@ This file is the task checklist for the development plan in [PLAN.md](PLAN.md). 
 - [ ] P6.5 Store listing
 - [ ] P6.6 Closed test
 
+## Phase 7+: post-MVP
+
+- [x] X2 Rules oracle, stage A (search-first, no language model): Ask screen in the Compendium tab, questions in plain words with abbreviations spelled out, quoted SRD passages with sources, optional voice input (needs a build with the speech module, not Expo Go). Evaluation: 51 hand-written questions in src/features/oracle/eval-questions.ts, measured by oracle.test.ts (recall@1 0.80, recall@5 0.98, MRR 0.87, median 3 ms on the PC; phone timings still to measure).
+- [ ] X1 Combat Mode glance view
+- [ ] X2 stage B (on-device language model)
+- [ ] X3 Live party sync
+- [ ] X4 Voice commands (beyond asking questions)
+- [ ] X5 Session recap
+- [ ] X6 DM encounter tools
+
 ## Known rules gaps
 
 Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, saves, skills, encumbrance, currency, multiclass spell slots, multiclass prerequisites and proficiencies (applied on level-up), armor proficiency and Stealth penalties, hit point roll limits, Primal Champion, plain ability checks (with manual bonuses), armor without proficiency (disadvantage on Strength and Dexterity rolls, no spellcasting), homebrew features given to a character (bonuses, text and a tracked resource), multiclass skill choices at level-up, and the ten golden characters.
@@ -98,6 +108,8 @@ Verified correct: modifiers and proficiency, XP, point buy, HP, armor class, sav
 Nothing in the rules review is still open. Possible future refinements: automatic disadvantage on initiative rolls (initiative has no roll button yet), and feats as a choice at ability score improvements.
 
 ## Change log
+
+- 2026-12-04: rules oracle (library version 4 adds a stemmed passage index, srd.db is now about 19 MB), voice questions with expo-speech-recognition (microphone permission no longer blocked in app.json), explained results when adding items and spells, 3D dice, pull to refresh, two-handed weapons, bonus dice modifiers.
 
 - 2026-11-25: removed the Combat tab (encounter tracker screens, hooks, Maestro flow). The character sheet keeps its own Combat tab.
 - 2026-11-25: deleted the encounter tracker code, its tables (migration 0002) and its backup entries. Older backup files that contain encounters still import (unknown tables are ignored).

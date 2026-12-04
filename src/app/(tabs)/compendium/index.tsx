@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Tile } from '@/components/ui/Tile';
 import { useRefreshControl } from '@/components/ui/use-refresh-control';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AttributionFooter } from '@/features/compendium/components/AttributionFooter';
@@ -71,6 +72,12 @@ export default function Compendium() {
           renderItem={() => null}
           ListHeaderComponent={
             <View style={styles.categories}>
+              <Tile
+                title={t('oracle.entryTitle')}
+                subtitle={t('oracle.entryHint')}
+                icon={{ ios: 'questionmark.bubble.fill', android: 'live_help' }}
+                onPress={() => router.push('/compendium/ask' as Href)}
+              />
               <CategoryGrid onSelect={(kind) => router.push(`/compendium/${kind}` as Href)} />
               <AttributionFooter onPress={() => router.push('/more/licenses' as Href)} />
             </View>
