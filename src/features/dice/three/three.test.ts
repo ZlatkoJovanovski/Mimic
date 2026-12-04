@@ -1,5 +1,5 @@
 import { durationOf, frameAt, rotate, simulateThrow, topFace } from './physics';
-import { faceFor, faceLabels, polyhedron, relabel } from './polyhedra';
+import { d4CornerValues, faceFor, faceLabels, polyhedron, relabel } from './polyhedra';
 import { specsFor } from './specs';
 
 const FACES: Record<number, [number, number]> = {
@@ -95,6 +95,17 @@ describe('relabelling', () => {
   });
 });
 
+describe('d4 corner numbers', () => {
+  it('puts the rolled number on the top corner and the other three elsewhere', () => {
+    for (let apex = 0; apex < 4; apex++)
+      for (let value = 1; value <= 4; value++) {
+        const v = d4CornerValues(apex, value);
+        expect(v[apex]).toBe(value);
+        expect([...v].sort()).toEqual([1, 2, 3, 4]);
+      }
+  });
+});
+
 describe('thrown dice physics', () => {
   const seeded = (seed: number) => () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -109,10 +120,19 @@ describe('thrown dice physics', () => {
         const poly = polyhedron(sides);
         const [track] = simulateThrow([poly], { ...opts, random: seeded(seed) });
         const last = track!.frames[track!.frames.length - 1]!;
-        // Lying on a face: that face's normal points straight up, and nothing is below the table.
-        const up = rotate(last.quat, poly.faces[track!.upFace]!.normal);
-        expect(up[1]).toBeGreaterThan(0.999);
-        expect(topFace(poly, last.quat)).toBe(track!.upFace);
+        if (sides === 4) {
+          // Resting on a face, one corner pointing up: that corner is the result.
+          const down = rotate(last.quat, poly.faces[track!.upFace]!.normal);
+          expect(down[1]).toBeLessThan(-0.999);
+          expect(track!.apex).toBeGreaterThanOrEqual(0);
+          const heights = poly.vertices.map((v) => rotate(last.quat, v)[1]);
+          expect(heights.indexOf(Math.max(...heights))).toBe(track!.apex);
+        } else {
+          // Lying on a face: that face's normal points straight up.
+          const up = rotate(last.quat, poly.faces[track!.upFace]!.normal);
+          expect(up[1]).toBeGreaterThan(0.999);
+          expect(topFace(poly, last.quat)).toBe(track!.upFace);
+        }
         let low = Infinity;
         for (const v of poly.vertices)
           low = Math.min(low, last.pos[1] + rotate(last.quat, v)[1] * opts.size);

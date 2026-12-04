@@ -28,6 +28,8 @@ export interface DieTrack {
   frames: Frame[];
   /** Index (into `polyhedron.faces`) of the face that ended up on top. */
   upFace: number;
+  /** Four-sided dice only: the corner pointing up (the result), else -1. `upFace` is then the face lying down. */
+  apex: number;
 }
 
 export const FPS = 60;
@@ -174,6 +176,20 @@ function lowestCorner(q: Quat, corners: Vec3[]): number {
 }
 
 /** The face whose normal points most nearly up when the die has orientation `q`. */
+/** The face lying on the table (its normal points most nearly down). */
+export function bottomFace(poly: Polyhedron, q: Quat): number {
+  let best = 0;
+  let bestDown = Infinity;
+  poly.faces.forEach((f, i) => {
+    const y = rotate(q, f.normal)[1];
+    if (y < bestDown) {
+      bestDown = y;
+      best = i;
+    }
+  });
+  return best;
+}
+
 export function topFace(poly: Polyhedron, q: Quat): number {
   let best = 0;
   let bestUp = -Infinity;
@@ -210,7 +226,7 @@ export function simulateThrow(polys: Polyhedron[], opts: SimOptions): DieTrack[]
     };
   });
 
-  const tracks: DieTrack[] = polys.map(() => ({ frames: [], upFace: 0 }));
+  const tracks: DieTrack[] = polys.map(() => ({ frames: [], upFace: 0, apex: -1 }));
   const record = () =>
     bodies.forEach((b, i) =>
       tracks[i]!.frames.push({ pos: [...b.pos] as Vec3, quat: [...b.quat] as Quat }),
@@ -265,10 +281,18 @@ export function simulateThrow(polys: Polyhedron[], opts: SimOptions): DieTrack[]
   // Settle each die flat on its top face (they can end a few degrees off), over a few frames.
   bodies.forEach((b, i) => {
     const poly = polys[i]!;
-    const face = topFace(poly, b.quat);
+    // A four-sided die rests on a face with a corner up; every other die has a face up.
+    const d4 = poly.sides === 4;
+    const face = d4 ? bottomFace(poly, b.quat) : topFace(poly, b.quat);
     tracks[i]!.upFace = face;
+    if (d4) {
+      const onTable = poly.faces[face]!.indices;
+      tracks[i]!.apex = poly.vertices.findIndex((_, k) => !onTable.includes(k));
+    }
     const normal = rotate(b.quat, poly.faces[face]!.normal);
-    const flat = quatNormalize(quatMul(quatBetween(normal, [0, 1, 0]), b.quat)) as Quat;
+    const flat = quatNormalize(
+      quatMul(quatBetween(normal, d4 ? [0, -1, 0] : [0, 1, 0]), b.quat),
+    ) as Quat;
     const from = tracks[i]!.frames[tracks[i]!.frames.length - 1]!;
     const lowFrom = lowestCorner(from.quat, cornersOf[i]!);
     const lowTo = lowestCorner(flat, cornersOf[i]!);

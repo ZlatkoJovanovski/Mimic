@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
 import { durationOf, frameAt, simulateThrow, type DieTrack } from './physics';
-import { faceLabels, polyhedron, relabel } from './polyhedra';
+import { d4CornerValues, faceLabels, polyhedron, relabel, type Vec3 } from './polyhedra';
 
 // Droid Sans Bold, from the three.js examples (Apache License 2.0): the digits are filled shapes.
 const FONT_DATA = require('three/examples/fonts/droid/droid_sans_bold.typeface.json');
@@ -93,9 +93,14 @@ export function trayFor(count: number): { halfX: number; halfZ: number } {
   };
 }
 
-function buildDie(spec: DieSpec, upFace: number, colors: SceneColors): Omit<DieObject, 'shadow'> {
+function buildDie(spec: DieSpec, track: DieTrack, colors: SceneColors): Omit<DieObject, 'shadow'> {
   const poly = polyhedron(spec.sides);
-  const labels = relabel(poly, faceLabels(poly, spec.tens), upFace, spec.value, spec.tens);
+  const d4 = spec.sides === 4;
+  const labels = d4
+    ? []
+    : relabel(poly, faceLabels(poly, spec.tens), track.upFace, spec.value, spec.tens);
+  // The four-sided die has a number at each corner (the top one is the result).
+  const corner = d4 ? d4CornerValues(track.apex, spec.value) : [];
   const fade = spec.kept ? 1 : 0.4;
 
   const pos: number[] = [];
@@ -104,29 +109,20 @@ function buildDie(spec: DieSpec, upFace: number, colors: SceneColors): Omit<DieO
   const edges: number[] = [];
   const v = (i: number): [number, number, number] => poly.vertices[i]!;
 
-  poly.faces.forEach((face, fi) => {
-    const [a, ...rest] = face.indices;
-    for (let k = 0; k + 1 < rest.length; k++) {
-      for (const idx of [a!, rest[k]!, rest[k + 1]!]) {
-        pos.push(...v(idx));
-        nor.push(...face.normal);
-      }
-    }
-    for (let k = 0; k < face.indices.length; k++) {
-      const p = v(face.indices[k]!);
-      const q = v(face.indices[(k + 1) % face.indices.length]!);
-      edges.push(p[0], p[1], p[2], q[0], q[1], q[2]);
-    }
-
-    // The number, laid flat on the face with its top towards a corner.
-    const text = labels[fi]!.text;
+  /** Lay a number flat on a face around `at`, its top pointing along `up`. */
+  const placeNumber = (
+    text: string,
+    n: Vec3,
+    at: Vec3,
+    up: Vec3,
+    maxHeight: number,
+    maxWidth: number,
+  ) => {
     const g = glyphsFor(text);
     const gw = g.maxX - g.minX;
     const gh = g.maxY - g.minY;
-    const scale = Math.min((face.inradius * 1.15) / gh, (face.inradius * 1.75) / gw);
-    const n = face.normal;
-    const up = face.up;
-    const right: [number, number, number] = [
+    const scale = Math.min(maxHeight / gh, maxWidth / gw);
+    const right: Vec3 = [
       up[1] * n[2] - up[2] * n[1],
       up[2] * n[0] - up[0] * n[2],
       up[0] * n[1] - up[1] * n[0],
@@ -138,9 +134,9 @@ function buildDie(spec: DieSpec, upFace: number, colors: SceneColors): Omit<DieO
       const gx = (x - cx) * scale;
       const gy = (y - cy) * scale;
       digits.push(
-        face.center[0] + n[0] * lift + right[0] * gx + up[0] * gy,
-        face.center[1] + n[1] * lift + right[1] * gx + up[1] * gy,
-        face.center[2] + n[2] * lift + right[2] * gx + up[2] * gy,
+        at[0] + n[0] * lift + right[0] * gx + up[0] * gy,
+        at[1] + n[1] * lift + right[1] * gx + up[1] * gy,
+        at[2] + n[2] * lift + right[2] * gx + up[2] * gy,
       );
     };
     for (let t = 0; t < g.tri.length; t += 2) put(g.tri[t]!, g.tri[t + 1]!);
@@ -159,6 +155,56 @@ function buildDie(spec: DieSpec, upFace: number, colors: SceneColors): Omit<DieO
         [x0, y1],
       ] as const)
         put(x, y);
+    }
+  };
+
+  poly.faces.forEach((face, fi) => {
+    const [a, ...rest] = face.indices;
+    for (let k = 0; k + 1 < rest.length; k++) {
+      for (const idx of [a!, rest[k]!, rest[k + 1]!]) {
+        pos.push(...v(idx));
+        nor.push(...face.normal);
+      }
+    }
+    for (let k = 0; k < face.indices.length; k++) {
+      const p = v(face.indices[k]!);
+      const q = v(face.indices[(k + 1) % face.indices.length]!);
+      edges.push(p[0], p[1], p[2], q[0], q[1], q[2]);
+    }
+
+    // Numbers lie flat on the face. A d4 has three, one near each corner and pointing at it.
+    if (d4) {
+      for (const idx of face.indices) {
+        const vertex = v(idx);
+        const toward: Vec3 = [
+          vertex[0] - face.center[0],
+          vertex[1] - face.center[1],
+          vertex[2] - face.center[2],
+        ];
+        const l = Math.hypot(...toward);
+        const at: Vec3 = [
+          face.center[0] + toward[0] * 0.5,
+          face.center[1] + toward[1] * 0.5,
+          face.center[2] + toward[2] * 0.5,
+        ];
+        placeNumber(
+          String(corner[idx]),
+          face.normal,
+          at,
+          [toward[0] / l, toward[1] / l, toward[2] / l],
+          face.inradius * 0.62,
+          face.inradius * 0.8,
+        );
+      }
+    } else {
+      placeNumber(
+        labels[fi]!.text,
+        face.normal,
+        face.center,
+        face.up,
+        face.inradius * 1.15,
+        face.inradius * 1.75,
+      );
     }
   });
 
@@ -277,7 +323,7 @@ export class DiceScene {
     camera.lookAt(0, 0, 0);
 
     specs.forEach((spec, i) => {
-      const built = buildDie(spec, tracks[i]!.upFace, options.colors);
+      const built = buildDie(spec, tracks[i]!, options.colors);
       const shadow = new THREE.Mesh(this.shadowGeometry, this.shadowMaterial.clone());
       shadow.position.y = 0.01;
       scene.add(shadow, built.group);

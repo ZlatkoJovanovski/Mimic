@@ -280,3 +280,15 @@ export function faceFor(labels: FaceLabel[], value: number): number {
   const i = labels.findIndex((l) => l.value === value);
   return i >= 0 ? i : 0;
 }
+
+/**
+ * The four-sided die is read at its corners, not its faces: every face carries three numbers, one
+ * near each corner, and the number at the corner pointing up is the result. Returns the number of
+ * each corner, with `value` on the corner `apex` (the one that ended up on top).
+ */
+export function d4CornerValues(apex: number, value: number): number[] {
+  const rest = [1, 2, 3, 4].filter((v) => v !== value);
+  const out: number[] = [];
+  for (let i = 0, k = 0; i < 4; i++) out.push(i === apex ? value : rest[k++]!);
+  return out;
+}
