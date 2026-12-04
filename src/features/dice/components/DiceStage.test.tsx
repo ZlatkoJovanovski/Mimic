@@ -107,6 +107,16 @@ describe('DiceStage', () => {
     expect(screen.getByTestId('dice-stage')).toBeTruthy();
   });
 
+  it('shows a flat amount as a number straight away, with no dice to wait for', async () => {
+    await renderWithTheme(<DiceStage />);
+    await act(async () => useDiceStage.getState().show(roll('1+3'), 'Unarmed strike damage'));
+    expect(screen.getByText('4')).toBeTruthy();
+    expect(screen.queryByTestId('stage-die-0')).toBeNull();
+    expect(screen.getByText('Unarmed strike damage')).toBeTruthy();
+    const total = screen.getByText('4');
+    expect(total.props.style).toBeDefined();
+  });
+
   it('stays hidden when the animation is switched off', async () => {
     useSettings.getState().setDiceAnimation(false);
     await renderWithTheme(<DiceStage />);

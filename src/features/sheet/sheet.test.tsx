@@ -248,9 +248,9 @@ describe('Combat tab', () => {
       expect.objectContaining({ name: 'Unarmed strike' }),
     );
     await fireEvent.press(screen.getByLabelText('Roll damage for Unarmed strike'));
-    expect(mockRoller.damage).toHaveBeenLastCalledWith(expect.anything(), false);
+    expect(mockRoller.damage).toHaveBeenLastCalledWith(expect.anything(), false, false);
     await fireEvent.press(screen.getByLabelText('Roll critical hit damage for Unarmed strike'));
-    expect(mockRoller.damage).toHaveBeenLastCalledWith(expect.anything(), true);
+    expect(mockRoller.damage).toHaveBeenLastCalledWith(expect.anything(), true, false);
   });
 
   it('damage goes through the HP rules and is saved', async () => {

@@ -57,7 +57,11 @@ export function ResultRow({ hit, onPress }: Props) {
           {hit.source === 'hb' ? ` · ${t('homebrew.badge')}` : ''}
         </Text>
       </View>
-      {parts.length > 0 ? (
+      {hit.detail ? (
+        <Text variant="label" tone="primary" numberOfLines={2}>
+          {hit.detail}
+        </Text>
+      ) : parts.length > 0 ? (
         <Text variant="label" tone="muted" numberOfLines={2}>
           {parts.map((p, i) => (
             <RNText key={i} style={p.hit ? styles.hit : undefined}>

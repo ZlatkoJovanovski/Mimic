@@ -236,7 +236,6 @@ export function DiceStage() {
   const [failed3D, setFailed3D] = useState(false);
   // The total appears once the dice have landed; until then only the dice are shown.
   const [revealedId, setRevealedId] = useState<number | null>(null);
-  const revealed = reduce || (rollId !== undefined && revealedId === rollId);
   // The flat dice reveal after their tumble; the 3D dice say when they have come to rest (the timer
   // is only a safety net for them).
   const use3D = Dice3D !== null && !failed3D;
@@ -270,6 +269,9 @@ export function DiceStage() {
   );
   const theme = useTheme();
   if (!roll || !enabled) return null;
+  // With no dice to wait for (a flat damage amount) the number is shown straight away.
+  const revealed =
+    reduce || shownDice.length === 0 || (rollId !== undefined && revealedId === rollId);
   const extra = roll.dice.length - shownDice.length;
 
   const label = `${roll.label ? `${roll.label}: ` : ''}${roll.total}`;

@@ -229,5 +229,43 @@ export function describeArmor(armor: unknown): string {
   return `${str(a.category)} armor: AC ${base}${dex}${str_}${stealth}`;
 }
 
+/** A short line for lists: a weapon's damage die and handedness, or an armor's AC. */
+export function equipmentBrief(e: {
+  weapon?: unknown;
+  armor?: unknown;
+  properties?: string[] | null;
+}): string {
+  const props = e.properties ?? [];
+  const w = rec(e.weapon);
+  if (Object.keys(w).length > 0) {
+    const d = rec(w.damage);
+    const dmg = str(d.dice) ? `${str(d.dice)} ${str(d.type)}` : '';
+    const two = rec(w.twoHandedDamage);
+    const hands = str(two.dice)
+      ? `versatile (${str(two.dice)} two-handed)`
+      : props.includes('two-handed')
+        ? 'two-handed'
+        : 'one-handed';
+    const traits = ['finesse', 'light', 'heavy', 'reach', 'thrown', 'ammunition', 'loading']
+      .filter((p) => props.includes(p))
+      .join(', ');
+    const range = rec(w.range);
+    const r = numOrNull(range.long) ? `range ${num(range.normal)}/${num(range.long)}` : '';
+    return [dmg, hands, traits, r].filter(Boolean).join(' · ');
+  }
+  const a = rec(e.armor);
+  if (Object.keys(a).length > 0) {
+    const dex =
+      a.dexBonus === true
+        ? numOrNull(a.maxBonus) !== null
+          ? ` + Dex (max ${num(a.maxBonus)})`
+          : ' + Dex'
+        : '';
+    const stealth = a.stealthDisadvantage === true ? 'Stealth disadvantage' : '';
+    return [`AC ${num(a.base)}${dex}`, str(a.category), stealth].filter(Boolean).join(' · ');
+  }
+  return '';
+}
+
 export const propertyLabels = (indexes: string[] | null | undefined): string =>
   (indexes ?? []).map((i) => cap(i.replace(/-/g, ' '))).join(', ');

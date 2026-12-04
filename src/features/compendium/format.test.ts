@@ -9,6 +9,7 @@ import {
   crLabel,
   describeArmor,
   describeWeapon,
+  equipmentBrief,
   formatCp,
   formatModifier,
   ordinal,
@@ -110,5 +111,26 @@ describe('equipment text', () => {
     expect(describeArmor(getEquipment(db, 'half-plate-armor')!.armor)).toContain('+ Dex (max 2)');
     expect(describeWeapon(null)).toBe('');
     expect(propertyLabels(['two-handed', 'heavy'])).toBe('Two handed, Heavy');
+  });
+});
+
+describe('equipment brief', () => {
+  const brief = (index: string) => equipmentBrief(getEquipment(db, index)!);
+
+  it('gives a weapon its damage die and how it is held', () => {
+    expect(brief('longsword')).toBe('1d8 slashing · versatile (1d10 two-handed)');
+    expect(brief('dagger')).toContain('1d4 piercing · one-handed');
+    expect(brief('dagger')).toContain('finesse');
+    expect(brief('greatsword')).toBe('2d6 slashing · two-handed · heavy');
+    expect(brief('longbow')).toContain('range 150/600');
+  });
+
+  it('gives armor its AC', () => {
+    expect(brief('chain-mail')).toBe('AC 16 · Heavy · Stealth disadvantage');
+    expect(brief('half-plate-armor')).toContain('AC 15 + Dex (max 2)');
+  });
+
+  it('has nothing to say about plain gear', () => {
+    expect(brief('backpack')).toBe('');
   });
 });

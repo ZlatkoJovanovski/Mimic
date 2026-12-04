@@ -220,3 +220,17 @@ describe('bonus dice', () => {
     expect(unarmedStrike(3, 2, [aura]).damageBonusDice).toHaveLength(1);
   });
 });
+
+describe('two-handed versatile weapons', () => {
+  it('has two-handed numbers without the Dueling bonus', () => {
+    const a = attack({ modifiers: [dueling] });
+    expect(a.versatileDice).toBe('1d10');
+    expect(a.damageBonus.value).toBe(5); // Str 3 + Dueling 2
+    expect(a.twoHanded?.damageBonus.value).toBe(3);
+  });
+
+  it('is null for a weapon that is not versatile', () => {
+    expect(attack({ weapon: rapier }).twoHanded).toBeNull();
+    expect(attack({ weapon: greatsword }).twoHanded).toBeNull();
+  });
+});

@@ -93,3 +93,28 @@ describe('useSheetRoller bonus dice', () => {
     expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('1d20+5+1d4');
   });
 });
+
+describe('useSheetRoller two-handed damage', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const sword = {
+    name: 'Longsword',
+    damageDice: '1d8',
+    damageBonus: { value: 5 },
+    damageBonusDice: [],
+    attackBonus: { value: 5 },
+    attackBonusDice: [],
+    versatileDice: '1d10',
+    twoHanded: { damageBonus: { value: 3 }, damageBonusDice: [] },
+  } as never;
+
+  it('rolls the two-handed die with the two-handed bonus', async () => {
+    mockPerform.mockReturnValue(result(8, null));
+    const { result: hook } = await renderHook(() => useSheetRoller('c1'));
+    await act(async () => hook.current.damage(sword, false, true));
+    expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('1d10+3');
+    await act(async () => hook.current.damage(sword, false, false));
+    expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('1d8+5');
+    await act(async () => hook.current.damage(sword, true, true));
+    expect(mockPerform.mock.calls.at(-1)[0].expression).toBe('2d10+3');
+  });
+});

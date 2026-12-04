@@ -196,7 +196,7 @@ export default function CharacterSheet() {
             <AttacksList
               attacks={sheet.attacks}
               onAttack={roller.attack}
-              onDamage={roller.damage}
+              onDamage={(a, crit, two) => roller.damage(a, crit, two)}
             />
             <SectionHeader>{t('combat.conditions')}</SectionHeader>
             <ConditionsEditor

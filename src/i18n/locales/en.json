@@ -224,7 +224,9 @@
     "rollCrit": "Crit damage",
     "rollAttackFor": "Roll attack with {{name}}",
     "rollDamageFor": "Roll damage for {{name}}",
-    "rollCritFor": "Roll critical hit damage for {{name}}"
+    "rollCritFor": "Roll critical hit damage for {{name}}",
+    "twoHanded": "Two-handed ({{dice}})",
+    "twoHandedFor": "Hold {{name}} in two hands"
   },
   "sheet": {
     "hp": "HP",

@@ -31,6 +31,8 @@ export interface DerivedAttack {
   damageBonusDice: BonusDice[];
   /** Damage dice when a versatile weapon is held in two hands. */
   versatileDice: string | null;
+  /** The damage numbers when a versatile weapon is held in two hands (no Dueling bonus), else null. */
+  twoHanded: { damageBonus: Derived; damageBonusDice: BonusDice[] } | null;
   properties: string[];
   /** "5 ft." for melee, "80/320 ft." for ranged and thrown. */
   range: string;
@@ -101,6 +103,22 @@ export function weaponAttack(i: AttackInput): DerivedAttack {
     i.modifiers.filter((m) => m.target === 'damage' && applies(m)),
   );
 
+  // Held in two hands the weapon is no longer "one-handed with nothing else", so Dueling stops.
+  const versatileDice = w.properties.includes('versatile')
+    ? (w.twoHandedDamage?.dice ?? null)
+    : null;
+  const appliesTwo = (m: Modifier) =>
+    (!m.appliesTo || tags.has(m.appliesTo)) && m.appliesTo !== 'dueling';
+  const twoHanded = versatileDice
+    ? {
+        damageBonus: applyModifiers(
+          derived([{ label: `${ABILITY_NAMES[ability]} modifier`, value: i.abilityMods[ability] }]),
+          i.modifiers.filter((m) => m.target === 'damage' && appliesTwo(m)),
+        ),
+        damageBonusDice: bonusDiceFor(i.modifiers, 'damage', appliesTwo),
+      }
+    : null;
+
   return {
     name: i.name,
     itemIndex: i.itemIndex,
@@ -113,7 +131,8 @@ export function weaponAttack(i: AttackInput): DerivedAttack {
     damageBonus,
     attackBonusDice: bonusDiceFor(i.modifiers, 'attack', applies),
     damageBonusDice: bonusDiceFor(i.modifiers, 'damage', applies),
-    versatileDice: w.properties.includes('versatile') ? (w.twoHandedDamage?.dice ?? null) : null,
+    versatileDice,
+    twoHanded,
     properties: w.properties,
     range: rangeText(w),
   };
@@ -152,6 +171,7 @@ export function unarmedStrike(
       (m) => !m.appliesTo || m.appliesTo === 'melee',
     ),
     versatileDice: null,
+    twoHanded: null,
     properties: [],
     range: '5 ft.',
   };

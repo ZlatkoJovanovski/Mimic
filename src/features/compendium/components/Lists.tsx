@@ -25,7 +25,7 @@ import {
   simpleFilterReducer,
   spellFilterReducer,
 } from '../filters';
-import { crLabel, formatCp, spellSubtitle } from '../format';
+import { crLabel, equipmentBrief, formatCp, spellSubtitle } from '../format';
 import {
   useEquipmentCategories,
   useEquipmentList,
@@ -284,7 +284,9 @@ export function EquipmentList() {
   const rows = flat(q.data).map((e) => ({
     key: e.index,
     title: e.name,
-    subtitle: [refLabel(e.category), formatCp(e.costCp)].filter(Boolean).join(' · '),
+    subtitle: [refLabel(e.category), formatCp(e.costCp), equipmentBrief(e)]
+      .filter(Boolean)
+      .join(' · '),
     href: hrefForEntity('equipment', e.index),
   }));
   const main = ['weapon', 'armor', 'adventuring-gear', 'tools', 'mounts-and-vehicles'];

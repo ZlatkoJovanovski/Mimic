@@ -224,7 +224,9 @@
     "rollCrit": "Критична штета",
     "rollAttackFor": "Фрли напад со {{name}}",
     "rollDamageFor": "Фрли штета за {{name}}",
-    "rollCritFor": "Фрли штета од критичен погодок за {{name}}"
+    "rollCritFor": "Фрли штета од критичен погодок за {{name}}",
+    "twoHanded": "Со две раце ({{dice}})",
+    "twoHandedFor": "Држи {{name}} со две раце"
   },
   "sheet": {
     "hp": "ПЖ",

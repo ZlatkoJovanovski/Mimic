@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -26,12 +27,14 @@ const makeStyles = (t: Theme) =>
 /** Total damage text such as "1d8 + 5 slashing". */
 export function damageText(
   a: Pick<DerivedAttack, 'damageDice' | 'damageBonus' | 'damageType'> &
-    Partial<Pick<DerivedAttack, 'damageBonusDice'>>,
+    Partial<Pick<DerivedAttack, 'damageBonusDice' | 'versatileDice' | 'twoHanded'>>,
+  twoHanded = false,
 ): string {
-  const bonus = a.damageBonus.value;
+  const two = twoHanded && a.versatileDice && a.twoHanded ? a.twoHanded : null;
+  const bonus = (two ?? a).damageBonus.value;
   const flat = bonus === 0 ? '' : bonus > 0 ? ` + ${bonus}` : ` − ${Math.abs(bonus)}`;
-  const extra = (a.damageBonusDice ?? []).map((d) => ` + ${d.dice}`).join('');
-  return `${a.damageDice}${extra}${flat} ${a.damageType}`;
+  const extra = ((two ?? a).damageBonusDice ?? []).map((d) => ` + ${d.dice}`).join('');
+  return `${two ? a.versatileDice : a.damageDice}${extra}${flat} ${a.damageType}`;
 }
 
 /** Weapon attacks with buttons to roll to hit, damage and critical-hit damage. */
@@ -42,56 +45,72 @@ export function AttacksList({
 }: {
   attacks: DerivedAttack[];
   onAttack: (a: DerivedAttack) => void;
-  onDamage: (a: DerivedAttack, crit: boolean) => void;
+  onDamage: (a: DerivedAttack, crit: boolean, twoHanded: boolean) => void;
 }) {
   const t = useT();
   const styles = useStyles(makeStyles);
+  // Versatile weapons can be swung in one or two hands; remembered per weapon while the tab is open.
+  const [twoHanded, setTwoHanded] = useState<Record<string, boolean>>({});
   return (
     <View style={{ gap: 8 }}>
-      {attacks.map((a) => (
-        <Card key={`${a.itemIndex ?? 'unarmed'}-${a.name}`}>
-          <View style={styles.row}>
-            <View style={styles.attack}>
-              <Text>{a.name}</Text>
-              <Text variant="label" tone="muted">
-                {a.range}
-                {a.versatileDice ? ` · ${t('combat.versatile', { dice: a.versatileDice })}` : ''}
-              </Text>
+      {attacks.map((a) => {
+        const key = `${a.itemIndex ?? 'unarmed'}-${a.name}`;
+        const two = !!a.versatileDice && twoHanded[key] === true;
+        return (
+          <Card key={key}>
+            <View style={styles.row}>
+              <View style={styles.attack}>
+                <Text>{a.name}</Text>
+                <Text variant="label" tone="muted">
+                  {a.range}
+                  {a.versatileDice ? ` · ${t('combat.versatile', { dice: a.versatileDice })}` : ''}
+                </Text>
+              </View>
+              <View style={{ alignItems: 'flex-end' }}>
+                <Text
+                  variant="title"
+                  accessibilityLabel={t('combat.toHit', {
+                    bonus: formatModifier(a.attackBonus.value),
+                  })}
+                >
+                  {formatModifier(a.attackBonus.value)}
+                </Text>
+                <Text variant="label">{damageText(a, two)}</Text>
+              </View>
             </View>
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text
-                variant="title"
-                accessibilityLabel={t('combat.toHit', {
-                  bonus: formatModifier(a.attackBonus.value),
-                })}
-              >
-                {formatModifier(a.attackBonus.value)}
-              </Text>
-              <Text variant="label">{damageText(a)}</Text>
+            {a.versatileDice ? (
+              <View style={styles.chips}>
+                <Chip
+                  label={t('combat.twoHanded', { dice: a.versatileDice })}
+                  selected={two}
+                  onPress={() => setTwoHanded((s) => ({ ...s, [key]: !two }))}
+                  accessibilityLabel={t('combat.twoHandedFor', { name: a.name })}
+                />
+              </View>
+            ) : null}
+            <View style={styles.chips}>
+              <Button
+                label={t('combat.rollAttack')}
+                variant="secondary"
+                onPress={() => onAttack(a)}
+                accessibilityLabel={t('combat.rollAttackFor', { name: a.name })}
+              />
+              <Button
+                label={t('combat.rollDamage')}
+                variant="secondary"
+                onPress={() => onDamage(a, false, two)}
+                accessibilityLabel={t('combat.rollDamageFor', { name: a.name })}
+              />
+              <Button
+                label={t('combat.rollCrit')}
+                variant="secondary"
+                onPress={() => onDamage(a, true, two)}
+                accessibilityLabel={t('combat.rollCritFor', { name: a.name })}
+              />
             </View>
-          </View>
-          <View style={styles.chips}>
-            <Button
-              label={t('combat.rollAttack')}
-              variant="secondary"
-              onPress={() => onAttack(a)}
-              accessibilityLabel={t('combat.rollAttackFor', { name: a.name })}
-            />
-            <Button
-              label={t('combat.rollDamage')}
-              variant="secondary"
-              onPress={() => onDamage(a, false)}
-              accessibilityLabel={t('combat.rollDamageFor', { name: a.name })}
-            />
-            <Button
-              label={t('combat.rollCrit')}
-              variant="secondary"
-              onPress={() => onDamage(a, true)}
-              accessibilityLabel={t('combat.rollCritFor', { name: a.name })}
-            />
-          </View>
-        </Card>
-      ))}
+          </Card>
+        );
+      })}
     </View>
   );
 }

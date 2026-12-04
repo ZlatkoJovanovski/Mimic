@@ -52,15 +52,21 @@ export function useSheetRoller(characterId: string) {
         true,
         a.disadvantage === true,
       ),
-    damage: (a: DerivedAttack, crit: boolean) =>
-      run(
+    /** Damage; `twoHanded` uses the two-handed die of a versatile weapon. */
+    damage: (a: DerivedAttack, crit: boolean, twoHanded = false) => {
+      const two = twoHanded && a.versatileDice && a.twoHanded ? a.twoHanded : null;
+      return run(
         `${a.name} ${t(crit ? 'combat.rollCrit' : 'combat.rollDamage')}`,
         damageExpression(
-          [a.damageDice, ...a.damageBonusDice.map((d) => d.dice)].join('+'),
-          a.damageBonus.value,
+          [
+            two ? a.versatileDice! : a.damageDice,
+            ...(two ?? a).damageBonusDice.map((d) => d.dice),
+          ].join('+'),
+          (two ?? a).damageBonus.value,
           crit,
         ),
         false,
-      ),
+      );
+    },
   };
 }

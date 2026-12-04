@@ -20,6 +20,8 @@ export interface SearchHit {
   /** bm25 rank: lower is better. Comparable across srd and homebrew results. */
   score: number;
   source: 'srd' | 'hb';
+  /** One line of facts for the result (a weapon's damage and handedness, an armor's AC). */
+  detail?: string;
 }
 
 export interface SearchOptions {
