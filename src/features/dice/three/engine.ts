@@ -1,14 +1,19 @@
 /**
- * The 3D dice scene: real polyhedra with numbers on every face, thrown onto a table and lit like
- * the real thing. Drawn with three.js on an expo-gl surface. Everything here is imperative on
- * purpose (it owns the GL context); the React side only starts and stops it.
+ * The 3D dice scene: real polyhedra with numbers on every face, thrown onto a table. The throw is
+ * a recorded rigid-body simulation (see physics.ts) that this file plays back and draws with
+ * three.js on an expo-gl surface. Everything here is imperative on purpose (it owns the GL
+ * context); the React side only starts and stops it.
  */
 import type { ExpoWebGLRenderingContext } from 'expo-gl';
 import * as THREE from 'three';
+import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 
-import { strokeTriangles, textStrokes, textWidth } from './glyphs';
-import { layout, poseAt, THROW_SECONDS, type Throw } from './motion';
-import { faceFor, faceLabels, polyhedron } from './polyhedra';
+import { durationOf, frameAt, simulateThrow, type DieTrack } from './physics';
+import { faceLabels, polyhedron, relabel } from './polyhedra';
+
+// Droid Sans Bold, from the three.js examples (Apache License 2.0): the digits are filled shapes.
+const FONT_DATA = require('three/examples/fonts/droid/droid_sans_bold.typeface.json');
+let font: Font | null = null;
 
 export interface DieSpec {
   /** 4, 6, 8, 10, 12 or 20. */
@@ -37,26 +42,60 @@ export interface SceneOptions {
   onSettled?: () => void;
 }
 
-const SIZE = 0.95;
-const UP = new THREE.Vector3(0, 1, 0);
+/** Circumradius of a die in world units. */
+export const DIE_SIZE = 0.95;
+
+interface Glyphs {
+  /** x, y pairs, three vertices per triangle, in font units. */
+  tri: number[];
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+const glyphCache = new Map<string, Glyphs>();
+
+/** The filled outline of a number, triangulated. Cached per text. */
+function glyphsFor(text: string): Glyphs {
+  const hit = glyphCache.get(text);
+  if (hit) return hit;
+  font ??= new Font(FONT_DATA);
+  const geometry = new THREE.ShapeGeometry(font.generateShapes(text, 1), 5);
+  const p = geometry.attributes.position!;
+  const index = geometry.index;
+  const tri: number[] = [];
+  const count = index ? index.count : p.count;
+  for (let i = 0; i < count; i++) {
+    const v = index ? index.getX(i) : i;
+    tri.push(p.getX(v), p.getY(v));
+  }
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox!;
+  geometry.dispose();
+  const result = { tri, minX: box.min.x, maxX: box.max.x, minY: box.min.y, maxY: box.max.y };
+  glyphCache.set(text, result);
+  return result;
+}
 
 interface DieObject {
   group: THREE.Group;
   shadow: THREE.Mesh;
-  throwing: Throw;
   corners: THREE.Vector3[];
-  final: THREE.Quaternion;
-  axis: THREE.Vector3;
   materials: THREE.Material[];
   geometries: THREE.BufferGeometry[];
 }
 
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
+/** The tray size (half width, half depth) for a number of dice. */
+export function trayFor(count: number): { halfX: number; halfZ: number } {
+  return {
+    halfX: Math.min(2.4 + 0.65 * count, 6.4),
+    halfZ: Math.min(2.4 + 0.3 * count, 4),
+  };
+}
 
-function buildDie(spec: DieSpec, colors: SceneColors): Omit<DieObject, 'throwing' | 'shadow'> {
+function buildDie(spec: DieSpec, upFace: number, colors: SceneColors): Omit<DieObject, 'shadow'> {
   const poly = polyhedron(spec.sides);
-  const labels = faceLabels(poly, spec.tens);
-  const target = poly.faces[faceFor(labels, spec.value)]!;
+  const labels = relabel(poly, faceLabels(poly, spec.tens), upFace, spec.value, spec.tens);
   const fade = spec.kept ? 1 : 0.4;
 
   const pos: number[] = [];
@@ -78,12 +117,13 @@ function buildDie(spec: DieSpec, colors: SceneColors): Omit<DieObject, 'throwing
       const q = v(face.indices[(k + 1) % face.indices.length]!);
       edges.push(p[0], p[1], p[2], q[0], q[1], q[2]);
     }
-    // The number: stroke triangles in the plane of the face, top pointing to a corner.
+
+    // The number, laid flat on the face with its top towards a corner.
     const text = labels[fi]!.text;
-    const strokes = textStrokes(text);
-    const width = textWidth(text);
-    const height = Math.min(face.inradius * 1.25, (face.inradius * 1.9) / width);
-    const tri = strokeTriangles(strokes, 0.16);
+    const g = glyphsFor(text);
+    const gw = g.maxX - g.minX;
+    const gh = g.maxY - g.minY;
+    const scale = Math.min((face.inradius * 1.15) / gh, (face.inradius * 1.75) / gw);
     const n = face.normal;
     const up = face.up;
     const right: [number, number, number] = [
@@ -91,15 +131,34 @@ function buildDie(spec: DieSpec, colors: SceneColors): Omit<DieObject, 'throwing
       up[2] * n[0] - up[0] * n[2],
       up[0] * n[1] - up[1] * n[0],
     ];
-    const lift = 0.004;
-    for (let t = 0; t < tri.length; t += 2) {
-      const gx = tri[t]! * height;
-      const gy = tri[t + 1]! * height;
+    const cx = (g.minX + g.maxX) / 2;
+    const cy = (g.minY + g.maxY) / 2;
+    const lift = 0.006;
+    const put = (x: number, y: number) => {
+      const gx = (x - cx) * scale;
+      const gy = (y - cy) * scale;
       digits.push(
         face.center[0] + n[0] * lift + right[0] * gx + up[0] * gy,
         face.center[1] + n[1] * lift + right[1] * gx + up[1] * gy,
         face.center[2] + n[2] * lift + right[2] * gx + up[2] * gy,
       );
+    };
+    for (let t = 0; t < g.tri.length; t += 2) put(g.tri[t]!, g.tri[t + 1]!);
+    // A bar under 6 and 9 so they can be told apart upside down, like on real dice.
+    if (/^[69]$|^[69]\d$|^\d[69]$/.test(text) && text.length < 3) {
+      const y0 = g.minY - gh * 0.16;
+      const y1 = y0 - gh * 0.07;
+      const x0 = cx - gw * 0.3;
+      const x1 = cx + gw * 0.3;
+      for (const [x, y] of [
+        [x0, y0],
+        [x1, y0],
+        [x0, y1],
+        [x1, y0],
+        [x1, y1],
+        [x0, y1],
+      ] as const)
+        put(x, y);
     }
   });
 
@@ -115,8 +174,8 @@ function buildDie(spec: DieSpec, colors: SceneColors): Omit<DieObject, 'throwing
     spec.tint === 'crit' ? colors.crit : spec.tint === 'fumble' ? colors.fumble : colors.die;
   const bodyMaterial = new THREE.MeshStandardMaterial({
     color: tint,
-    roughness: 0.3,
-    metalness: 0.2,
+    roughness: 0.22,
+    metalness: 0.15,
     transparent: fade < 1,
     opacity: fade,
   });
@@ -129,26 +188,18 @@ function buildDie(spec: DieSpec, colors: SceneColors): Omit<DieObject, 'throwing
   const edgeMaterial = new THREE.LineBasicMaterial({
     color: colors.edge,
     transparent: true,
-    opacity: 0.55 * fade,
+    opacity: 0.4 * fade,
   });
 
   const group = new THREE.Group();
   group.add(new THREE.Mesh(bodyGeometry, bodyMaterial));
   group.add(new THREE.Mesh(digitGeometry, digitMaterial));
   group.add(new THREE.LineSegments(edgeGeometry, edgeMaterial));
-  group.scale.setScalar(SIZE);
-
-  // Resting orientation: the chosen face up, turned by a random amount about the vertical.
-  const n = new THREE.Vector3(...target.normal);
-  const final = new THREE.Quaternion()
-    .setFromUnitVectors(n, UP)
-    .premultiply(new THREE.Quaternion().setFromAxisAngle(UP, rand(0, Math.PI * 2)));
+  group.scale.setScalar(DIE_SIZE);
 
   return {
     group,
     corners: poly.vertices.map((p) => new THREE.Vector3(...p)),
-    final,
-    axis: new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(),
     materials: [bodyMaterial, digitMaterial, edgeMaterial],
     geometries: [bodyGeometry, digitGeometry, edgeGeometry],
   };
@@ -203,75 +254,60 @@ export class DiceScene {
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
-    sun.position.set(4, 10, 6);
-    scene.add(sun);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x404060, 0.9));
+    const key = new THREE.DirectionalLight(0xfff2e0, 2.4);
+    key.position.set(4, 10, 6);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xa0b8ff, 0.8);
+    fill.position.set(-6, 5, -3);
+    scene.add(fill);
 
-    const perRow = 4;
-    const spacing = 2.5;
-    const spots = layout(specs.length, perRow, spacing);
-    const rows = Math.ceil(specs.length / perRow);
-    const cols = Math.min(perRow, specs.length);
-    const extentX = (cols - 1) * spacing + 2.8;
-    const extentZ = (rows - 1) * spacing + 2.8;
+    // Throw the dice first (a recorded simulation), then play it back.
+    const { halfX, halfZ } = trayFor(specs.length);
+    const polys = specs.map((s) => polyhedron(s.sides));
+    const tracks: DieTrack[] = simulateThrow(polys, { halfX, halfZ, size: DIE_SIZE });
+
     const aspect = width / height;
     const tanHalf = Math.tan((38 * Math.PI) / 360);
-    const distance = Math.max(
-      8,
-      Math.max(extentX / (2 * tanHalf * aspect), extentZ / (2 * tanHalf)) * 1.2 + 1.5,
-    );
+    const needX = halfX * 2 + 1.8;
+    const needZ = halfZ * 2 + 1.8;
+    const distance = Math.max(8, Math.max(needX / (2 * tanHalf * aspect), needZ / (2 * tanHalf)));
     const camera = new THREE.PerspectiveCamera(38, aspect, 0.1, 200);
-    camera.position.set(0, distance * 0.93, distance * 0.37);
+    camera.position.set(0, distance * 0.95, distance * 0.3);
     camera.lookAt(0, 0, 0);
 
     specs.forEach((spec, i) => {
-      const built = buildDie(spec, options.colors);
+      const built = buildDie(spec, tracks[i]!.upFace, options.colors);
       const shadow = new THREE.Mesh(this.shadowGeometry, this.shadowMaterial.clone());
       shadow.position.y = 0.01;
       scene.add(shadow, built.group);
-      const to = spots[i]!;
-      this.dice.push({
-        ...built,
-        shadow,
-        throwing: {
-          from: [-extentX / 2 - 6, rand(-extentZ / 2 - 1, extentZ / 2)],
-          to,
-          delay: i * 0.09,
-          axis: [built.axis.x, built.axis.y, built.axis.z],
-          turns: rand(2, 3.5) * (Math.random() < 0.5 ? -1 : 1),
-          bounce: rand(2.2, 3),
-        },
-      });
+      this.dice.push({ ...built, shadow });
     });
 
     const begin = Date.now();
-    const total = THROW_SECONDS + specs.length * 0.09 + 0.1;
+    const total = durationOf(tracks) + 0.15;
     const tmp = new THREE.Vector3();
-    const spin = new THREE.Quaternion();
     let settledCalled = false;
 
     const frame = () => {
       if (this.disposed) return;
       const t = options.instant ? total : (Date.now() - begin) / 1000;
-      for (const die of this.dice) {
-        const pose = poseAt(die.throwing, t);
-        spin.setFromAxisAngle(die.axis, pose.spin);
-        die.group.quaternion.copy(spin).multiply(die.final);
-        // Rest the lowest corner on the table (plus the bounce height) so it never sinks in.
+      this.dice.forEach((die, i) => {
+        const f = frameAt(tracks[i]!, t);
+        die.group.position.set(f.pos[0], f.pos[1], f.pos[2]);
+        die.group.quaternion.set(f.quat[0], f.quat[1], f.quat[2], f.quat[3]);
+        // Height of the lowest corner above the table drives the shadow.
         let lowest = Infinity;
         for (const c of die.corners) {
           tmp.copy(c).applyQuaternion(die.group.quaternion);
           lowest = Math.min(lowest, tmp.y);
         }
-        const y = pose.lift - lowest * SIZE;
-        die.group.position.set(pose.x, y, pose.z);
-        die.shadow.position.x = pose.x;
-        die.shadow.position.z = pose.z;
-        const high = Math.max(0, pose.lift);
-        die.shadow.scale.setScalar(SIZE * 1.05 * (1 / (1 + high * 0.35)));
-        (die.shadow.material as THREE.MeshBasicMaterial).opacity = 0.32 / (1 + high * 0.8);
-      }
+        const lift = Math.max(0, f.pos[1] + lowest * DIE_SIZE);
+        die.shadow.position.x = f.pos[0];
+        die.shadow.position.z = f.pos[2];
+        die.shadow.scale.setScalar(DIE_SIZE * 1.05 * (1 / (1 + lift * 0.3)));
+        (die.shadow.material as THREE.MeshBasicMaterial).opacity = 0.34 / (1 + lift * 0.7);
+      });
       renderer.render(scene, camera);
       gl.endFrameEXP();
       if (t >= total) {

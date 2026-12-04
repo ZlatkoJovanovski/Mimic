@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 
 import { Button } from '@/components/ui/Button';
+import { PullRefresh } from '@/components/ui/PullRefresh';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Sheet } from '@/components/ui/Sheet';
 import { ListSkeleton } from '@/components/ui/Skeleton';
@@ -94,6 +95,7 @@ export default function Characters() {
   return (
     <SafeAreaView style={styles.safe} edges={['left', 'right']}>
       <FlatList
+        refreshControl={<PullRefresh />}
         data={data ?? []}
         keyExtractor={(c) => c.id}
         contentContainerStyle={styles.list}

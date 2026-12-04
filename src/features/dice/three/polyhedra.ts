@@ -215,6 +215,12 @@ export interface FaceLabel {
   text: string;
 }
 
+/** What is printed for `value` on a die with `n` faces. */
+export function labelText(value: number, n: number, tens = false): string {
+  if (tens) return value === 10 ? '00' : String(value * 10);
+  return value === 10 && n === 10 ? '0' : String(value);
+}
+
 /**
  * The number on each face: opposite faces add up to sides + 1 like a real die, and a ten-sided die
  * prints 10 as "0". With `tens` the faces read 10, 20 ... 90, 00 (the percentile die).
@@ -232,16 +238,40 @@ export function faceLabels(poly: Polyhedron, tens = false): FaceLabel[] {
     if (opposite >= 0) labels[opposite] = n + 1 - next;
     next++;
   }
-  return labels.map((v) => {
-    const value = v!;
-    const text = tens
-      ? value === 10
-        ? '00'
-        : String(value * 10)
-      : value === 10 && n === 10
-        ? '0'
-        : String(value);
-    return { value, text };
+  return labels.map((v) => ({ value: v!, text: labelText(v!, n, tens) }));
+}
+
+/**
+ * Renumber the faces so that face `upIndex` (the one the physics left on top) shows `value`.
+ * Two numbers swap places, together with their opposites, so the die stays a valid die.
+ */
+export function relabel(
+  poly: Polyhedron,
+  labels: FaceLabel[],
+  upIndex: number,
+  value: number,
+  tens = false,
+): FaceLabel[] {
+  const n = labels.length;
+  const a = labels[upIndex]!.value;
+  if (a === value) return labels;
+  const map = new Map<number, number>();
+  map.set(value, a);
+  map.set(a, value);
+  const hasOpposites = poly.faces.some(
+    (f, j) => j !== 0 && dot(f.normal, poly.faces[0]!.normal) < -0.999,
+  );
+  if (hasOpposites) {
+    const v2 = n + 1 - value;
+    const a2 = n + 1 - a;
+    if (!map.has(v2) && !map.has(a2)) {
+      map.set(v2, a2);
+      map.set(a2, v2);
+    }
+  }
+  return labels.map((l) => {
+    const v = map.get(l.value) ?? l.value;
+    return { value: v, text: labelText(v, n, tens) };
   });
 }
 

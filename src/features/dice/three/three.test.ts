@@ -1,6 +1,5 @@
-import { strokeTriangles, textStrokes, textWidth } from './glyphs';
-import { THROW_SECONDS, layout, poseAt, type Throw } from './motion';
-import { faceFor, faceLabels, polyhedron } from './polyhedra';
+import { durationOf, frameAt, rotate, simulateThrow, topFace } from './physics';
+import { faceFor, faceLabels, polyhedron, relabel } from './polyhedra';
 import { specsFor } from './specs';
 
 const FACES: Record<number, [number, number]> = {
@@ -66,53 +65,92 @@ describe('polyhedra', () => {
   });
 });
 
-describe('number strokes', () => {
-  it('draws every digit', () => {
-    for (const d of '0123456789') expect(textStrokes(d).length).toBeGreaterThan(0);
-  });
-
-  it('lays two digits side by side and turns strokes into triangles', () => {
-    expect(textWidth('20')).toBeGreaterThan(textWidth('2'));
-    const tri = strokeTriangles(textStrokes('20'), 0.15);
-    expect(tri.length).toBeGreaterThan(0);
-    expect(tri.length % 6).toBe(0);
+describe('relabelling', () => {
+  it('puts the rolled value on the face that landed up and keeps a valid die', () => {
+    for (const sides of [4, 6, 8, 10, 12, 20]) {
+      const p = polyhedron(sides);
+      const base = faceLabels(p);
+      for (const up of [0, 1, p.faces.length - 1]) {
+        for (const value of [1, 2, sides]) {
+          const l = relabel(p, base, up, value);
+          expect(l[up]!.value).toBe(value);
+          expect(l.map((x) => x.value).sort((x, y) => x - y)).toEqual(
+            Array.from({ length: sides }, (_, i) => i + 1),
+          );
+          if (sides > 4) {
+            p.faces.forEach((f, i) => {
+              const o = p.faces.findIndex(
+                (g) =>
+                  g.normal[0] * f.normal[0] +
+                    g.normal[1] * f.normal[1] +
+                    g.normal[2] * f.normal[2] <
+                  -0.999,
+              );
+              expect(l[i]!.value + l[o]!.value).toBe(sides + 1);
+            });
+          }
+        }
+      }
+    }
   });
 });
 
-describe('throw motion', () => {
-  const t: Throw = {
-    from: [-9, 1],
-    to: [0, 0],
-    delay: 0.1,
-    axis: [0, 1, 0],
-    turns: 3,
-    bounce: 2.5,
+describe('thrown dice physics', () => {
+  const seeded = (seed: number) => () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
   };
+  const opts = { halfX: 4, halfZ: 3, size: 0.95 };
 
-  it('starts away from the target, ends exactly on it and lies still', () => {
-    const start = poseAt(t, 0);
-    expect(start.x).toBe(-9);
-    expect(start.settled).toBe(false);
-    const end = poseAt(t, 0.1 + THROW_SECONDS);
-    expect(end).toMatchObject({ x: 0, z: 0, lift: 0, spin: 0, settled: true });
+  it.each([4, 6, 8, 10, 12, 20])(
+    'a d%i comes to rest flat on the table inside the tray',
+    (sides) => {
+      for (let seed = 1; seed <= 4; seed++) {
+        const poly = polyhedron(sides);
+        const [track] = simulateThrow([poly], { ...opts, random: seeded(seed) });
+        const last = track!.frames[track!.frames.length - 1]!;
+        // Lying on a face: that face's normal points straight up, and nothing is below the table.
+        const up = rotate(last.quat, poly.faces[track!.upFace]!.normal);
+        expect(up[1]).toBeGreaterThan(0.999);
+        expect(topFace(poly, last.quat)).toBe(track!.upFace);
+        let low = Infinity;
+        for (const v of poly.vertices)
+          low = Math.min(low, last.pos[1] + rotate(last.quat, v)[1] * opts.size);
+        expect(low).toBeGreaterThan(-0.02);
+        expect(low).toBeLessThan(0.05);
+        expect(Math.abs(last.pos[0])).toBeLessThanOrEqual(opts.halfX + 0.2);
+        expect(Math.abs(last.pos[2])).toBeLessThanOrEqual(opts.halfZ + 0.2);
+        expect(durationOf([track!])).toBeLessThan(6);
+      }
+    },
+  );
+
+  it('throws several dice together, all the same length, without ending inside each other', () => {
+    const polys = [20, 20, 6, 8].map(polyhedron);
+    const tracks = simulateThrow(polys, { halfX: 5, halfZ: 3.4, size: 0.95, random: seeded(9) });
+    expect(new Set(tracks.map((t) => t.frames.length)).size).toBe(1);
+    const ends = tracks.map((t) => t.frames[t.frames.length - 1]!.pos);
+    for (let i = 0; i < ends.length; i++)
+      for (let j = i + 1; j < ends.length; j++)
+        expect(Math.hypot(ends[i]![0] - ends[j]![0], ends[i]![2] - ends[j]![2])).toBeGreaterThan(
+          0.9,
+        );
   });
 
-  it('never goes below the table and bounces lower over time', () => {
-    let early = 0;
-    let late = 0;
-    for (let s = 0; s <= 1; s += 0.01) {
-      const p = poseAt(t, 0.1 + s * THROW_SECONDS);
-      expect(p.lift).toBeGreaterThanOrEqual(0);
-      if (s < 0.5) early = Math.max(early, p.lift);
-      else late = Math.max(late, p.lift);
-    }
-    expect(early).toBeGreaterThan(late);
+  it('gives different outcomes for different throws', () => {
+    const poly = polyhedron(20);
+    const faces = new Set<number>();
+    for (let seed = 1; seed <= 12; seed++)
+      faces.add(simulateThrow([poly], { ...opts, random: seeded(seed * 7) })[0]!.upFace);
+    expect(faces.size).toBeGreaterThan(3);
   });
 
-  it('keeps dice apart on the table', () => {
-    const spots = layout(6, 4, 2.5);
-    expect(new Set(spots.map((s) => s.join(','))).size).toBe(6);
-    expect(layout(1)[0]).toEqual([0, 0]);
+  it('starts in the air and plays back smoothly', () => {
+    const [track] = simulateThrow([polyhedron(20)], { ...opts, random: seeded(3) });
+    expect(frameAt(track!, 0).pos[1]).toBeGreaterThan(2);
+    const mid = frameAt(track!, 0.5);
+    expect(mid.pos[0]).toBeGreaterThan(frameAt(track!, 0).pos[0]);
+    expect(frameAt(track!, 99)).toEqual(track!.frames[track!.frames.length - 1]);
   });
 });
 

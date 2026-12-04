@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PullRefresh } from '@/components/ui/PullRefresh';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AttributionFooter } from '@/features/compendium/components/AttributionFooter';
 import { CategoryGrid } from '@/features/compendium/components/CategoryGrid';
@@ -40,6 +41,7 @@ export default function Compendium() {
 
       {searching ? (
         <FlatList
+          refreshControl={<PullRefresh />}
           data={data ?? []}
           keyExtractor={(h) => `${h.source}:${h.kind}:${h.ref}`}
           keyboardShouldPersistTaps="handled"
@@ -63,6 +65,7 @@ export default function Compendium() {
         />
       ) : (
         <FlatList
+          refreshControl={<PullRefresh />}
           data={[]}
           renderItem={() => null}
           ListHeaderComponent={

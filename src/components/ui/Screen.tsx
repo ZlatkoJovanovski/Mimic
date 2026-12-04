@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PullRefresh } from './PullRefresh';
+
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
 
@@ -30,6 +32,7 @@ export function Screen({ children, scroll = true }: Props) {
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
+            refreshControl={<PullRefresh />}
           >
             {children}
           </ScrollView>

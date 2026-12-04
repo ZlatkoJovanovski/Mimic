@@ -7,6 +7,7 @@ export interface Dice3DProps {
   colors: SceneColors;
   instant: boolean;
   onError: () => void;
+  onSettled?: () => void;
 }
 
 /**

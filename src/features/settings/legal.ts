@@ -23,6 +23,10 @@ export const DATA_CREDITS = [
     name: 'Open5e',
     text: 'Additional open-licensed content is taken from the Open5e project, https://github.com/open5e/open5e-api. Each document keeps its own licence, listed below.',
   },
+  {
+    name: 'three.js',
+    text: 'The 3D dice are drawn with three.js (MIT licence), https://threejs.org. The numbers on the dice use the Droid Sans Bold typeface data shipped with its examples (Apache License 2.0, Copyright The Android Open Source Project).',
+  },
 ] as const;
 
 export const OGL_NOTICE =

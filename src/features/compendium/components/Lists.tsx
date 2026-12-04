@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/ui/Chip';
+import { PullRefresh } from '@/components/ui/PullRefresh';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ListItem } from '@/components/ui/ListItem';
 import { useT } from '@/i18n';
@@ -92,6 +93,7 @@ function ListShell({
   return (
     <SafeAreaView style={styles.safe} edges={['left', 'right']}>
       <FlatList
+        refreshControl={<PullRefresh />}
         data={rows}
         keyExtractor={(r) => r.key}
         keyboardShouldPersistTaps="handled"

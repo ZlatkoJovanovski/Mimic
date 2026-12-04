@@ -28,8 +28,10 @@ const makeStyles = (t: Theme) =>
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.55)',
       alignItems: 'center',
-      justifyContent: 'center',
+      justifyContent: 'flex-start',
       padding: t.space.xl,
+      paddingTop: t.space.xxl * 2,
+      paddingBottom: t.space.xxl,
       gap: t.space.xl,
     },
     canvas: { flex: 1, alignSelf: 'stretch' },
@@ -58,6 +60,8 @@ const makeStyles = (t: Theme) =>
       backgroundColor: '#000000',
     },
     summary: { alignItems: 'center', gap: t.space.xs },
+    summaryAlone: { flex: 1, justifyContent: 'center' },
+    flatDice: { flex: 1, alignItems: 'center', justifyContent: 'center' },
     total: { color: '#FFFFFF' },
     sub: { color: '#FFFFFF' },
   });
@@ -233,11 +237,14 @@ export function DiceStage() {
   // The total appears once the dice have landed; until then only the dice are shown.
   const [revealedId, setRevealedId] = useState<number | null>(null);
   const revealed = reduce || (rollId !== undefined && revealedId === rollId);
+  // The flat dice reveal after their tumble; the 3D dice say when they have come to rest (the timer
+  // is only a safety net for them).
+  const use3D = Dice3D !== null && !failed3D;
   useEffect(() => {
     if (rollId === undefined) return;
-    const timer = setTimeout(() => setRevealedId(rollId), 1500);
+    const timer = setTimeout(() => setRevealedId(rollId), use3D ? 8000 : 1500);
     return () => clearTimeout(timer);
-  }, [rollId]);
+  }, [rollId, use3D]);
 
   const shownDice = useMemo(() => roll?.dice.slice(0, MAX_STAGE_DICE) ?? [], [roll]);
   const highlightOf = (i: number, die: { sides: number }): 'crit' | 'fumble' | null =>
@@ -276,37 +283,12 @@ export function DiceStage() {
         accessibilityLabel={t('dice.stageClose', { result: label })}
       >
         <Animated.View style={[styles.scrim, { opacity }]}>
-          {Dice3D && specs && !failed3D ? (
-            <View style={styles.canvas} testID="dice-3d">
-              <Dice3D
-                key={roll.id}
-                specs={specs}
-                instant={reduce}
-                onError={() => setFailed3D(true)}
-                colors={{
-                  die: hexToNumber(theme.colors.primary),
-                  crit: hexToNumber(theme.colors.accent),
-                  fumble: hexToNumber(theme.colors.danger),
-                  ink: hexToNumber(theme.colors.onPrimary),
-                  edge: 0x000000,
-                }}
-              />
-            </View>
-          ) : (
-            <View key={roll.id} style={styles.row}>
-              {shownDice.map((die, i) => (
-                <TumblingDie
-                  key={`${roll.id}-${i}`}
-                  die={die}
-                  index={i}
-                  reduce={reduce}
-                  highlight={highlightOf(i, die)}
-                />
-              ))}
-            </View>
-          )}
           <View
-            style={[styles.summary, { opacity: revealed ? 1 : 0 }]}
+            style={[
+              styles.summary,
+              shownDice.length === 0 && styles.summaryAlone,
+              { opacity: revealed ? 1 : 0 },
+            ]}
             accessibilityLiveRegion="polite"
           >
             {roll.label ? (
@@ -322,6 +304,38 @@ export function DiceStage() {
               {extra > 0 ? ` · ${t('dice.stageMore', { count: extra })}` : ''}
             </Text>
           </View>
+          {shownDice.length === 0 ? null : Dice3D && specs && specs.length > 0 && !failed3D ? (
+            <View style={styles.canvas} testID="dice-3d">
+              <Dice3D
+                key={roll.id}
+                specs={specs}
+                instant={reduce}
+                onError={() => setFailed3D(true)}
+                onSettled={() => setRevealedId(roll.id)}
+                colors={{
+                  die: hexToNumber(theme.colors.primary),
+                  crit: hexToNumber(theme.colors.accent),
+                  fumble: hexToNumber(theme.colors.danger),
+                  ink: hexToNumber(theme.colors.onPrimary),
+                  edge: 0x000000,
+                }}
+              />
+            </View>
+          ) : (
+            <View key={roll.id} style={styles.flatDice}>
+              <View style={styles.row}>
+                {shownDice.map((die, i) => (
+                  <TumblingDie
+                    key={`${roll.id}-${i}`}
+                    die={die}
+                    index={i}
+                    reduce={reduce}
+                    highlight={highlightOf(i, die)}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
         </Animated.View>
       </Pressable>
     </Modal>
