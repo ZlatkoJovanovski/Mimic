@@ -70,7 +70,6 @@ describe('useSheetRoller bonus dice', () => {
     attackBonus: { value: 5 },
     attackBonusDice: [{ label: 'Bless', dice: '1d4' }],
   };
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const a = weapon as any;
 
   it('rolls the weapon dice together with the bonus dice', async () => {

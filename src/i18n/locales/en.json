@@ -15,10 +15,7 @@
     "backup": "Backup",
     "settings": "Settings",
     "about": "About",
-    "licenses": "Licenses and attribution",
-    "uiKit": "UI kit (dev)",
-    "database": "Database (dev)",
-    "perf": "Performance (dev)"
+    "licenses": "Licenses and attribution"
   },
   "compendium": {
     "searchPlaceholder": "Search spells, monsters, items, rules...",
@@ -396,7 +393,6 @@
     "deleted": "{{name}} deleted",
     "duplicated": "Character duplicated",
     "undo": "Undo",
-    "addTest": "Add test character (dev)",
     "exported": "Character exported.",
     "moreActions": "More actions: duplicate, export, delete"
   },

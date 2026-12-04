@@ -13,7 +13,6 @@ import { backupErrorMessage, useBackupActions } from '@/features/backup/use-back
 import { CharacterCard } from '@/features/characters/components/CharacterCard';
 import { useCharacterCards } from '@/features/characters/hooks/use-character-cards';
 import {
-  useCreateCharacter,
   useDeleteCharacter,
   useDuplicateCharacter,
   useRestoreCharacter,
@@ -57,7 +56,6 @@ export default function Characters() {
   const duplicate = useDuplicateCharacter();
   const remove = useDeleteCharacter();
   const restore = useRestoreCharacter();
-  const create = useCreateCharacter();
   const { exportCharacter } = useBackupActions();
 
   const [menuFor, setMenuFor] = useState<{ id: string; name: string } | null>(null);
@@ -118,22 +116,6 @@ export default function Characters() {
               onAction={newCharacter}
             />
           )
-        }
-        ListFooterComponent={
-          __DEV__ ? (
-            <Button
-              variant="secondary"
-              label={t('characters.addTest')}
-              onPress={() =>
-                create.mutate({
-                  name: `Test Hero ${(data?.length ?? 0) + 1}`,
-                  raceRef: 'srd:human',
-                  classes: [{ classRef: 'srd:fighter', level: 1 }],
-                  hpCurrent: 11,
-                })
-              }
-            />
-          ) : undefined
         }
       />
 
