@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PullRefresh } from './PullRefresh';
+import { useRefreshControl } from './use-refresh-control';
 
 import type { Theme } from '@/theme/tokens';
 import { useStyles } from '@/theme/use-styles';
@@ -23,6 +23,7 @@ const makeStyles = (t: Theme) =>
 
 export function Screen({ children, scroll = true }: Props) {
   const styles = useStyles(makeStyles);
+  const refreshControl = useRefreshControl();
   return (
     <SafeAreaView style={styles.safe}>
       {scroll ? (
@@ -32,7 +33,7 @@ export function Screen({ children, scroll = true }: Props) {
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
             automaticallyAdjustKeyboardInsets
-            refreshControl={<PullRefresh />}
+            refreshControl={refreshControl}
           >
             {children}
           </ScrollView>

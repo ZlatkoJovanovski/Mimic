@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView } from 'expo-symbols';
 
 import { Button } from '@/components/ui/Button';
-import { PullRefresh } from '@/components/ui/PullRefresh';
+import { useRefreshControl } from '@/components/ui/use-refresh-control';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Sheet } from '@/components/ui/Sheet';
 import { ListSkeleton } from '@/components/ui/Skeleton';
@@ -52,6 +52,7 @@ export default function Characters() {
   const theme = useTheme();
   const router = useRouter();
   const styles = useStyles(makeStyles);
+  const refreshControl = useRefreshControl();
   const { data, isPending, error } = useCharacterCards();
 
   const duplicate = useDuplicateCharacter();
@@ -95,7 +96,7 @@ export default function Characters() {
   return (
     <SafeAreaView style={styles.safe} edges={['left', 'right']}>
       <FlatList
-        refreshControl={<PullRefresh />}
+        refreshControl={refreshControl}
         data={data ?? []}
         keyExtractor={(c) => c.id}
         contentContainerStyle={styles.list}
