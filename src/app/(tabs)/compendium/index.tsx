@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/ui/EmptyState';
-import { ListItem } from '@/components/ui/ListItem';
+import { AttributionFooter } from '@/features/compendium/components/AttributionFooter';
 import { CategoryGrid } from '@/features/compendium/components/CategoryGrid';
 import { ResultRow } from '@/features/compendium/components/ResultRow';
 import { SearchBar } from '@/features/compendium/components/SearchBar';
@@ -68,10 +68,7 @@ export default function Compendium() {
           ListHeaderComponent={
             <View style={styles.categories}>
               <CategoryGrid onSelect={(kind) => router.push(`/compendium/${kind}` as Href)} />
-              <ListItem
-                title={t('compendium.attribution')}
-                onPress={() => router.push('/more/licenses' as Href)}
-              />
+              <AttributionFooter onPress={() => router.push('/more/licenses' as Href)} />
             </View>
           }
         />

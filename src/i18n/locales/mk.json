@@ -15,7 +15,13 @@
     "backup": "Резервна копија",
     "settings": "Поставки",
     "about": "За апликацијата",
-    "licenses": "Лиценци и заслуги"
+    "licenses": "Заслуги",
+    "journalHint": "Белешки од сесии",
+    "homebrewHint": "Твоја содржина",
+    "backupHint": "Зачувај и врати",
+    "settingsHint": "Изглед, правила, коцки",
+    "aboutHint": "Верзија и лиценца",
+    "licensesHint": "Заслуги и извори"
   },
   "compendium": {
     "searchPlaceholder": "Барај магии, чудовишта, предмети, правила...",
@@ -93,7 +99,8 @@
       "category": "Категорија",
       "rarity": "Реткост",
       "reset": "Врати ги филтрите"
-    }
+    },
+    "attributionNote": "Содржина од SRD 5.1 (CC-BY 4.0) и книги со отворена лиценца."
   },
   "about": {
     "title": "Mimic",

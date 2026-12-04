@@ -29,7 +29,7 @@ const makeStyles = (t: Theme) =>
       minHeight: t.minTouch,
       padding: t.space.md,
       borderRadius: t.radius.lg,
-      borderWidth: 1,
+      borderWidth: t.scheme === 'dark' ? 1 : 0,
       borderColor: t.colors.border,
       backgroundColor: t.colors.surfaceAlt,
       ...t.elevation.card,
@@ -63,12 +63,15 @@ export function NoteList({ notes, snippets = {}, onOpen }: Props) {
             onPress={() => onOpen(n.id)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
-            <Text>
-              {n.pinned ? '📌 ' : ''}
-              {title}
-            </Text>
+            <Text>{title}</Text>
             <Text variant="label" tone="muted">
-              {[n.sessionDate, n.tags.map((x) => `#${x}`).join(' ')].filter(Boolean).join(' · ')}
+              {[
+                n.pinned ? t('journal.pinned') : null,
+                n.sessionDate,
+                n.tags.map((x) => `#${x}`).join(' '),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </Text>
             <Text variant="label" tone="muted" numberOfLines={2}>
               {snippet

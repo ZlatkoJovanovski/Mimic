@@ -15,7 +15,13 @@
     "backup": "Backup",
     "settings": "Settings",
     "about": "About",
-    "licenses": "Licenses and attribution"
+    "licenses": "Credits",
+    "journalHint": "Session notes",
+    "homebrewHint": "Your own content",
+    "backupHint": "Save and restore",
+    "settingsHint": "Look, rules, dice",
+    "aboutHint": "Version and licence",
+    "licensesHint": "Credits and sources"
   },
   "compendium": {
     "searchPlaceholder": "Search spells, monsters, items, rules...",
@@ -93,7 +99,8 @@
       "category": "Category",
       "rarity": "Rarity",
       "reset": "Reset filters"
-    }
+    },
+    "attributionNote": "Rules content from the SRD 5.1 (CC-BY 4.0) and open-licensed books."
   },
   "about": {
     "title": "Mimic",
