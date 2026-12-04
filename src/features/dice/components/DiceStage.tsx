@@ -12,6 +12,8 @@ import { useStyles } from '@/theme/use-styles';
 import { useTheme } from '@/theme/use-theme';
 
 import { dieFacets, dieOutline } from '../die-shape';
+import { loadDice3D } from '../three/load';
+import { hexToNumber, specsFor } from '../three/specs';
 import { MAX_STAGE_DICE, type StageDie } from '../stage';
 
 /** How long the dice tumble, and how long the fade-out after a tap takes. */
@@ -30,6 +32,7 @@ const makeStyles = (t: Theme) =>
       padding: t.space.xl,
       gap: t.space.xl,
     },
+    canvas: { flex: 1, alignSelf: 'stretch' },
     row: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -224,7 +227,41 @@ export function DiceStage() {
     setTimeout(dismiss, FADE_MS);
   };
 
+  // The 3D dice, if the graphics library is there; the flat dice below are the fallback.
+  const [Dice3D] = useState(() => loadDice3D());
+  const [failed3D, setFailed3D] = useState(false);
+  // The total appears once the dice have landed; until then only the dice are shown.
+  const [revealedId, setRevealedId] = useState<number | null>(null);
+  const revealed = reduce || (rollId !== undefined && revealedId === rollId);
+  useEffect(() => {
+    if (rollId === undefined) return;
+    const timer = setTimeout(() => setRevealedId(rollId), 1500);
+    return () => clearTimeout(timer);
+  }, [rollId]);
+
   const shownDice = useMemo(() => roll?.dice.slice(0, MAX_STAGE_DICE) ?? [], [roll]);
+  const highlightOf = (i: number, die: { sides: number }): 'crit' | 'fumble' | null =>
+    roll && i === 0 && roll.natural !== null && die.sides === 20
+      ? roll.natural === 20
+        ? 'crit'
+        : roll.natural === 1
+          ? 'fumble'
+          : null
+      : null;
+  const specs = useMemo(
+    () =>
+      specsFor(
+        shownDice.map((d, i) => ({
+          sides: d.sides,
+          value: d.value,
+          kept: d.kept,
+          tint: highlightOf(i, d) ?? 'normal',
+        })),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shownDice],
+  );
+  const theme = useTheme();
   if (!roll || !enabled) return null;
   const extra = roll.dice.length - shownDice.length;
 
@@ -239,26 +276,39 @@ export function DiceStage() {
         accessibilityLabel={t('dice.stageClose', { result: label })}
       >
         <Animated.View style={[styles.scrim, { opacity }]}>
-          <View key={roll.id} style={styles.row}>
-            {shownDice.map((die, i) => (
-              <TumblingDie
-                key={`${roll.id}-${i}`}
-                die={die}
-                index={i}
-                reduce={reduce}
-                highlight={
-                  i === 0 && roll.natural !== null && die.sides === 20
-                    ? roll.natural === 20
-                      ? 'crit'
-                      : roll.natural === 1
-                        ? 'fumble'
-                        : null
-                    : null
-                }
+          {Dice3D && specs && !failed3D ? (
+            <View style={styles.canvas} testID="dice-3d">
+              <Dice3D
+                key={roll.id}
+                specs={specs}
+                instant={reduce}
+                onError={() => setFailed3D(true)}
+                colors={{
+                  die: hexToNumber(theme.colors.primary),
+                  crit: hexToNumber(theme.colors.accent),
+                  fumble: hexToNumber(theme.colors.danger),
+                  ink: hexToNumber(theme.colors.onPrimary),
+                  edge: 0x000000,
+                }}
               />
-            ))}
-          </View>
-          <View style={styles.summary} accessibilityLiveRegion="polite">
+            </View>
+          ) : (
+            <View key={roll.id} style={styles.row}>
+              {shownDice.map((die, i) => (
+                <TumblingDie
+                  key={`${roll.id}-${i}`}
+                  die={die}
+                  index={i}
+                  reduce={reduce}
+                  highlight={highlightOf(i, die)}
+                />
+              ))}
+            </View>
+          )}
+          <View
+            style={[styles.summary, { opacity: revealed ? 1 : 0 }]}
+            accessibilityLiveRegion="polite"
+          >
             {roll.label ? (
               <Text variant="label" style={styles.sub}>
                 {roll.label}

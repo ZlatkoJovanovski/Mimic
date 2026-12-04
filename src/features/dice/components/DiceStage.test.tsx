@@ -11,6 +11,8 @@ import { renderWithTheme } from '@/test/render';
 import { stageFromResult } from '../stage';
 import { DiceStage, TUMBLE_MS } from './DiceStage';
 
+jest.mock('../three/load', () => ({ loadDice3D: () => null }));
+
 jest.mock('expo-sqlite/kv-store', () => {
   const mem = new Map<string, string>();
   return {
