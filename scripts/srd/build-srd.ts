@@ -205,9 +205,12 @@ function main() {
     .all() as { ref: string }[];
   if (!hit.some((h) => h.ref === 'fireball')) fail(`FTS5 MATCH 'fire*' did not return fireball`);
   const grapple = sqlite
-    .prepare(`SELECT ref FROM srd_passages WHERE srd_passages MATCH 'grappling' AND kind = 'condition'`)
+    .prepare(
+      `SELECT ref FROM srd_passages WHERE srd_passages MATCH 'grappling' AND kind = 'condition'`,
+    )
     .all() as { ref: string }[];
-  if (!grapple.some((h) => h.ref === 'grappled')) fail('passage search for grappling did not find grappled');
+  if (!grapple.some((h) => h.ref === 'grappled'))
+    fail('passage search for grappling did not find grappled');
 
   sqlite.close();
 
