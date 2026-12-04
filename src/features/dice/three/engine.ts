@@ -180,12 +180,23 @@ export class DiceScene {
       removeEventListener: () => {},
       getContext: () => gl,
     } as unknown as HTMLCanvasElement;
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      context: gl as unknown as WebGLRenderingContext,
-      antialias: true,
-      alpha: true,
-    });
+    // three.js refuses a context that is an instance of the global WebGLRenderingContext, and
+    // expo-gl's context counts as one although it supports WebGL 2. Hide the global while the
+    // renderer is built so that check does not trip.
+    const g = globalThis as { WebGLRenderingContext?: unknown };
+    const hidden = g.WebGLRenderingContext;
+    g.WebGLRenderingContext = undefined;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        context: gl as unknown as WebGLRenderingContext,
+        antialias: true,
+        alpha: true,
+      });
+    } finally {
+      g.WebGLRenderingContext = hidden;
+    }
     renderer.setPixelRatio(1);
     renderer.setSize(width, height, false);
     renderer.setClearColor(0x000000, 0);

@@ -25,7 +25,8 @@ export function Dice3D({ specs, colors, instant, onError }: Props) {
       onContextCreate={(gl) => {
         try {
           scene.start(gl, specs, { instant, colors });
-        } catch {
+        } catch (e) {
+          console.warn('[dice3d] could not start the scene', e);
           onError();
         }
       }}

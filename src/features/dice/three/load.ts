@@ -17,7 +17,8 @@ export function loadDice3D(): ComponentType<Dice3DProps> | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     return (require('./Dice3D') as { Dice3D: ComponentType<Dice3DProps> }).Dice3D;
-  } catch {
+  } catch (e) {
+    console.warn('[dice3d] could not load the 3D view', e);
     return null;
   }
 }
