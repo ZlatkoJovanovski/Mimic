@@ -12,6 +12,6 @@ Mimic: 5e Companion ("Mimic") is a free, open-source app. It does not collect, t
 - **Deleting your data.** More > Settings > Reset all data, or uninstall the app.
 - **Children.** The app collects nothing from anyone, including children.
 
-Contact: TODO (project contact address, to be set before publishing).
+Contact: zlatko.jovanovski@students.finki.ukim.mk
 
 Rules content is from the System Reference Document 5.1 and other open-licensed sources; see More > About.
