@@ -1,5 +1,7 @@
 /** @jest-environment node */
 import { getEquipment } from '@/db/srd/repos/equipment';
+import { getMagicItem } from '@/db/srd/repos/magic-items';
+import { getSpell } from '@/db/srd/repos/spells';
 import { getMonster } from '@/db/srd/repos/monsters';
 import { createTestSrdDb } from '@/test/srd-db';
 
@@ -10,6 +12,10 @@ import {
   describeArmor,
   describeWeapon,
   equipmentBrief,
+  excerpt,
+  magicItemBrief,
+  propertyHelp,
+  spellBrief,
   formatCp,
   formatModifier,
   ordinal,
@@ -132,5 +138,41 @@ describe('equipment brief', () => {
 
   it('has nothing to say about plain gear', () => {
     expect(brief('backpack')).toBe('');
+  });
+});
+
+describe('spell and magic item briefs', () => {
+  it('says what a spell does and how it is cast', () => {
+    const fireball = spellBrief(getSpell(db, 'fireball')!);
+    expect(fireball.effect).toBe('8d6 fire damage · DEX save, half on success');
+    expect(fireball.casting).toContain('150 feet');
+    expect(fireball.casting).toContain('V, S, M');
+    const guidance = spellBrief(getSpell(db, 'guidance')!);
+    expect(guidance.effect).toBe('');
+    expect(guidance.casting).toContain('(concentration)');
+    expect(spellBrief(getSpell(db, 'sacred-flame')!).effect).toBe(
+      '1d8 radiant damage · DEX save, none on success',
+    );
+  });
+
+  it('gives magic items their rarity, attunement and a short description', () => {
+    const cloak = getMagicItem(db, 'cloak-of-protection')!;
+    expect(magicItemBrief(cloak)).toMatch(/Uncommon · requires attunement/);
+    expect(excerpt(cloak.desc, 80).length).toBeLessThanOrEqual(81);
+    expect(magicItemBrief({ rarity: null, requiresAttunement: 0 })).toBe('no attunement');
+  });
+
+  it('cuts descriptions at a sentence and removes formatting', () => {
+    expect(excerpt('**Bold** start. Second sentence is here. Third one.', 40)).toBe(
+      'Bold start. Second sentence is here.',
+    );
+    expect(excerpt('', 30)).toBe('');
+    expect(excerpt('short', 30)).toBe('short');
+    expect(excerpt('one two three four five six seven', 15)).toBe('one two three…');
+  });
+
+  it('explains weapon properties', () => {
+    expect(propertyHelp(['finesse', 'light', 'nonsense'])).toHaveLength(2);
+    expect(propertyHelp(null)).toEqual([]);
   });
 });

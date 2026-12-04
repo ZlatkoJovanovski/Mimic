@@ -1,3 +1,11 @@
+import {
+  equipmentBrief,
+  excerpt,
+  formatCp,
+  magicItemBrief,
+  propertyHelp,
+} from '@/features/compendium/format';
+import { refLabel } from '@/lib/ref-label';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
@@ -54,7 +62,14 @@ export function useInventoryActions(characterId: string) {
 export interface ItemChoice {
   ref: string;
   name: string;
+  /** Short line for the old one-line list (kept for homebrew rows). */
   detail: string;
+  kind?: string;
+  keyFacts?: string;
+  facts?: string;
+  summary?: string;
+  details?: string;
+  help?: string[];
 }
 
 /** Search bundled equipment and magic items by name for the add-item screen. */
@@ -67,6 +82,12 @@ export function useItemSearch(kind: 'equipment' | 'magic', query: string) {
             ref: `srd:${e.index}`,
             name: e.name,
             detail: [e.category, e.weight ? `${e.weight} lb` : null].filter(Boolean).join(' · '),
+            kind: refLabel(e.category),
+            keyFacts: equipmentBrief(e),
+            facts: [formatCp(e.costCp), e.weight ? `${e.weight} lb` : '']
+              .filter(Boolean)
+              .join(' · '),
+            help: propertyHelp(e.properties),
           }))
         : listMagicItems(getSrdDb(), { query }, { limit: 40 }).map((m) => ({
             ref: `srd:${m.index}`,
@@ -74,6 +95,10 @@ export function useItemSearch(kind: 'equipment' | 'magic', query: string) {
             detail: [m.rarity, m.requiresAttunement ? 'attunement' : null]
               .filter(Boolean)
               .join(' · '),
+            kind: 'Magic item',
+            keyFacts: magicItemBrief(m),
+            summary: excerpt(m.desc, 170),
+            details: m.desc,
           })),
     staleTime: Infinity,
   });

@@ -8,6 +8,8 @@ import { Screen } from '@/components/ui/Screen';
 import { ScreenSkeleton } from '@/components/ui/Skeleton';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
+import { ExplainedRow } from '@/features/compendium/components/ExplainedRow';
+import { excerpt, spellBrief } from '@/features/compendium/format';
 import { useSpells } from '@/features/compendium/hooks/use-srd';
 import { useHomebrewList } from '@/features/homebrew/hooks/use-homebrew';
 import { LabeledInput } from '@/features/creation/components/LabeledInput';
@@ -102,37 +104,31 @@ export default function AddSpell() {
           })}
           {(spells.data ?? []).map((s) => {
             const added = have.has(`srd:${caster!.classIndex}|srd:${s.index}`);
+            const brief = spellBrief(s);
             return (
-              <View
+              <ExplainedRow
                 key={s.index}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                }}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text>{s.name}</Text>
-                  <Text variant="label" tone="muted">
-                    {s.level === 0 ? t('spells.cantrip') : t('spells.levelN', { level: s.level })}
-                    {s.school ? ` · ${s.school}` : ''}
-                  </Text>
-                </View>
-                <Button
-                  label={added ? t('spells.added') : t('spells.addShort')}
-                  accessibilityLabel={t('spells.addSpell', { name: s.name })}
-                  variant="secondary"
-                  disabled={added}
-                  onPress={() =>
-                    actions.add.mutate({
-                      spellRef: `srd:${s.index}`,
-                      classRef: `srd:${caster!.classIndex}`,
-                      prepared: caster!.style === 'known' || s.level === 0,
-                    })
-                  }
-                />
-              </View>
+                title={s.name}
+                kind={`${s.level === 0 ? t('spells.cantrip') : t('spells.levelN', { level: s.level })}${
+                  s.school ? ` · ${s.school}` : ''
+                }`}
+                highlights={brief.effect}
+                facts={brief.casting}
+                summary={excerpt(s.desc, 180)}
+                details={[s.desc, s.higherLevel ? `**At higher levels.** ${s.higherLevel}` : '']
+                  .filter(Boolean)
+                  .join('\n\n')}
+                actionLabel={added ? t('spells.added') : t('spells.addShort')}
+                actionAccessibilityLabel={t('spells.addSpell', { name: s.name })}
+                actionDisabled={added}
+                onAction={() =>
+                  actions.add.mutate({
+                    spellRef: `srd:${s.index}`,
+                    classRef: `srd:${caster!.classIndex}`,
+                    prepared: caster!.style === 'known' || s.level === 0,
+                  })
+                }
+              />
             );
           })}
         </View>

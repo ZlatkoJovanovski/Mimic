@@ -100,7 +100,11 @@
       "rarity": "Rarity",
       "reset": "Reset filters"
     },
-    "attributionNote": "Rules content from the SRD 5.1 (CC-BY 4.0) and open-licensed books."
+    "attributionNote": "Rules content from the SRD 5.1 (CC-BY 4.0) and open-licensed books.",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "showDetailsFor": "Show details for {{name}}",
+    "hideDetailsFor": "Hide details for {{name}}"
   },
   "about": {
     "title": "Mimic",

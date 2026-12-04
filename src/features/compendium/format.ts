@@ -267,5 +267,90 @@ export function equipmentBrief(e: {
   return '';
 }
 
+/** Plain text start of a (markdown) description: formatting removed, cut at a sentence end. */
+export function excerpt(text: string | null | undefined, max = 150): string {
+  const plain = (text ?? '')
+    .replace(/\|[^\n]*\|/g, ' ') // table rows
+    .replace(/[#*_>`]/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (plain.length <= max) return plain;
+  const cut = plain.slice(0, max);
+  const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+  if (stop > max * 0.5) return cut.slice(0, stop + 1);
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '') + '…';
+}
+
+/** What each weapon property means in play, in a sentence. */
+export const PROPERTY_HELP: Record<string, string> = {
+  finesse: 'Finesse: use Strength or Dexterity for the attack and damage.',
+  light: 'Light: good for fighting with two weapons.',
+  heavy: 'Heavy: Small creatures have disadvantage on attacks with it.',
+  reach: 'Reach: attacks from 10 feet away instead of 5.',
+  thrown: 'Thrown: can be thrown for a ranged attack, using the same ability.',
+  versatile: 'Versatile: one-handed damage, or the larger die in two hands.',
+  loading:
+    'Loading: one shot per action, bonus action or reaction, whatever your attacks per turn.',
+  ammunition: 'Ammunition: needs ammunition, and drawing it is part of the attack.',
+  'two-handed': 'Two-handed: needs both hands to attack with it.',
+  special: 'Special: has its own rule, see its description.',
+};
+
+/** Explanations of the properties a weapon has, one line each. */
+export const propertyHelp = (properties: string[] | null | undefined): string[] =>
+  (properties ?? []).map((p) => PROPERTY_HELP[p]).filter((x): x is string => !!x);
+
+/** Facts that help decide whether to take a spell: effect first, then the casting. */
+export function spellBrief(s: {
+  castingTime?: string | null;
+  range?: string | null;
+  duration?: string | null;
+  concentration?: number | null;
+  ritual?: number | null;
+  components?: string[] | null;
+  damage?: unknown;
+  dc?: unknown;
+}): { effect: string; casting: string } {
+  const d = rec(arr(s.damage)[0]);
+  const table = rec(d.damage_at_slot_level ?? d.damage_at_character_level);
+  const first = Object.values(table).find((v) => typeof v === 'string') as string | undefined;
+  const type = str(rec(d.damage_type).name).toLowerCase();
+  const dc = rec(s.dc);
+  const save = str(rec(dc.dc_type).name)
+    ? `${str(rec(dc.dc_type).name)} save${
+        str(dc.dc_success) === 'half'
+          ? ', half on success'
+          : str(dc.dc_success) === 'none'
+            ? ', none on success'
+            : ''
+      }`
+    : '';
+  const effect = [first ? `${first} ${type}`.trim() + ' damage' : '', save]
+    .filter(Boolean)
+    .join(' · ');
+  const casting = [
+    s.castingTime,
+    s.range,
+    s.duration ? (s.concentration ? `${s.duration} (concentration)` : s.duration) : '',
+    (s.components ?? []).join(', '),
+    s.ritual ? 'ritual' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return { effect, casting };
+}
+
+/** A magic item's rarity and attunement on one line. */
+export function magicItemBrief(m: {
+  rarity?: string | null;
+  requiresAttunement?: number | null;
+}): string {
+  const rarity = m.rarity ? cap(m.rarity.replace(/-/g, ' ')) : '';
+  return [rarity, m.requiresAttunement ? 'requires attunement' : 'no attunement']
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export const propertyLabels = (indexes: string[] | null | undefined): string =>
   (indexes ?? []).map((i) => cap(i.replace(/-/g, ' '))).join(', ');

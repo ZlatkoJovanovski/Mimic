@@ -6,9 +6,14 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
+import { ExplainedRow } from '@/features/compendium/components/ExplainedRow';
 import { LabeledInput } from '@/features/creation/components/LabeledInput';
 import { useHomebrewList } from '@/features/homebrew/hooks/use-homebrew';
-import { useInventoryActions, useItemSearch } from '@/features/inventory/hooks/use-inventory';
+import {
+  useInventoryActions,
+  useItemSearch,
+  type ItemChoice,
+} from '@/features/inventory/hooks/use-inventory';
 import { useT } from '@/i18n';
 
 type Mode = 'equipment' | 'magic' | 'homebrew' | 'custom';
@@ -90,40 +95,31 @@ export default function AddItem() {
           <View style={{ gap: 12 }}>
             <LabeledInput label={t('inventory.search')} value={query} onChangeText={setQuery} />
             {(mode === 'homebrew'
-              ? (homebrew.data ?? []).map((h) => ({
+              ? (homebrew.data ?? []).map((h): ItemChoice => ({
                   ref: `hb:${h.id}`,
                   name: h.name,
                   detail: h.kind === 'item' ? `${h.data.category} · ${t('homebrew.badge')}` : '',
                 }))
               : (search.data ?? [])
             ).map((item) => (
-              <View
+              <ExplainedRow
                 key={item.ref}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 8,
-                }}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text>{item.name}</Text>
-                  <Text variant="label" tone="muted">
-                    {item.detail}
-                  </Text>
-                </View>
-                <Button
-                  label={t('inventory.addShort')}
-                  accessibilityLabel={t('inventory.addItem', { name: item.name })}
-                  variant="secondary"
-                  onPress={() =>
-                    actions.add.mutate(
-                      { itemRef: item.ref },
-                      { onSuccess: () => setAdded(item.name) },
-                    )
-                  }
-                />
-              </View>
+                title={item.name}
+                kind={item.kind}
+                highlights={item.keyFacts}
+                facts={item.facts ?? item.detail}
+                summary={item.summary}
+                details={item.details}
+                help={item.help}
+                actionLabel={t('inventory.addShort')}
+                actionAccessibilityLabel={t('inventory.addItem', { name: item.name })}
+                onAction={() =>
+                  actions.add.mutate(
+                    { itemRef: item.ref },
+                    { onSuccess: () => setAdded(item.name) },
+                  )
+                }
+              />
             ))}
           </View>
         )}
